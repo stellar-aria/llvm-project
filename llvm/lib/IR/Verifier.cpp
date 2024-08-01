@@ -3534,7 +3534,7 @@ void Verifier::visitFunction(const Function &F) {
     std::string ErrMsg;
     raw_string_ostream ErrOS(ErrMsg);
     SmallVector<Type *, 4> OverloadTys;
-    bool IsValid = Intrinsic::isSignatureValid(IID, FT, OverloadTys, ErrOS);
+    bool IsValid = Intrinsic::isSignatureValid(DL, IID, FT, OverloadTys, ErrOS);
     Printable PrintDecl([&F](raw_ostream &OS) { F.print(OS); });
     Check(IsValid, ErrMsg, PrintDecl);
 
@@ -6294,7 +6294,7 @@ void Verifier::visitIntrinsicCall(Intrinsic::ID ID, CallBase &Call) {
   // Verify intrinsic signature, so following checks can rely on it. The actual
   // error is reported at the intrinsic declaration.
   SmallVector<Type *, 4> OverloadTys;
-  if (!Intrinsic::isSignatureValid(ID, Call.getFunctionType(), OverloadTys))
+  if (!Intrinsic::isSignatureValid(DL, ID, Call.getFunctionType(), OverloadTys))
     return;
 
   switch (ID) {

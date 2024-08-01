@@ -672,7 +672,8 @@ Value *NVPTXTTIImpl::rewriteIntrinsicWithAddressSpace(IntrinsicInst *II,
     ArgTypes[Info->PointerOperand] = NewV->getType();
     FunctionType *FT = FunctionType::get(II->getType(), ArgTypes, false);
     SmallVector<Type *, 4> OverloadTypes;
-    if (!Intrinsic::isSignatureValid(Info->SpecificID, FT, OverloadTypes))
+    if (!Intrinsic::isSignatureValid(II->getDataLayout(), Info->SpecificID, FT,
+                                     OverloadTypes))
       return nullptr;
     Function *Decl = Intrinsic::getOrInsertDeclaration(
         II->getModule(), Info->SpecificID, OverloadTypes);
