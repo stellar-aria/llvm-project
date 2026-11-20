@@ -694,12 +694,15 @@ static Value *getAvailableLoadStore(Instruction *Inst, const Value *Ptr,
       return nullptr;
 
     // Make sure the read bytes are contained in the memset.
+    unsigned ByteWidth = DL.getByteWidth();
     uint64_t LoadSize = LoadTypeSize.getFixedValue();
-    if ((Len->getValue() * 8).ult(LoadSize + (LoadOffset - StoreOffset) * 8))
+    if ((Len->getValue() * ByteWidth)
+            .ult(LoadSize + (LoadOffset - StoreOffset) * ByteWidth))
       return nullptr;
 
-    APInt Splat = LoadSize >= 8 ? APInt::getSplat(LoadSize, Val->getValue())
-                                : Val->getValue().trunc(LoadSize);
+    APInt Splat = LoadSize >= ByteWidth
+                      ? APInt::getSplat(LoadSize, Val->getValue())
+                      : Val->getValue().trunc(LoadSize);
     ConstantInt *SplatC = ConstantInt::get(MSI->getContext(), Splat);
     if (CastInst::isBitOrNoopPointerCastable(SplatC->getType(), AccessTy, DL))
       return SplatC;
