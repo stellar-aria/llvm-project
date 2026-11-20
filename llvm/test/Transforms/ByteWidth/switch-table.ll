@@ -4,6 +4,9 @@
 ; RUN: opt -passes='simplifycfg<switch-to-lookup>' -S %s | FileCheck %s --check-prefixes=CHECK,SCFG
 ; RUN: opt -O2 -verify-each -disable-output %s
 ; RUN: opt -O2 -S %s | FileCheck %s --check-prefixes=CHECK,O2
+; RUN: opt -O0 -verify-each -disable-output %s
+; RUN: opt -O1 -verify-each -disable-output %s
+; RUN: opt -O3 -verify-each -disable-output %s
 
 target datalayout = "e-m:e-b:32-p:32:32-i64:32-f32:32-f64:32-a:0:32-n32"
 

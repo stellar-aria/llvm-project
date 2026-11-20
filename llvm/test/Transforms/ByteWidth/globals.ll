@@ -3,6 +3,9 @@
 ; RUN: opt -passes=gvn -S %s | FileCheck %s --check-prefix=GVN
 ; RUN: opt -O2 -verify-each -disable-output %s
 ; RUN: opt -O2 -S %s | FileCheck %s --check-prefixes=IC,GVN
+; RUN: opt -O0 -verify-each -disable-output %s
+; RUN: opt -O1 -verify-each -disable-output %s
+; RUN: opt -O3 -verify-each -disable-output %s
 
 target datalayout = "e-m:e-b:32-p:32:32-i64:32-f32:32-f64:32-a:0:32-n32"
 
