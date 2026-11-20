@@ -46,7 +46,7 @@ bool VNCoercion::canCoerceMustAliasedValueToLoad(Value *StoredVal, Type *LoadTy,
   }
 
   // The store size must be byte-aligned to support future type casts.
-  if (llvm::alignTo(MinStoreSize, 8) != MinStoreSize)
+  if (llvm::alignTo(MinStoreSize, DL.getByteWidth()) != MinStoreSize)
     return false;
 
   // The store has to be at least as big as the load.
@@ -213,10 +213,11 @@ static int analyzeLoadFromClobberingWrite(Type *LoadTy, Value *LoadPtr,
 
   uint64_t LoadSize = DL.getTypeSizeInBits(LoadTy).getFixedValue();
 
-  if ((WriteSizeInBits & 7) | (LoadSize & 7))
+  unsigned ByteWidth = DL.getByteWidth();
+  if ((WriteSizeInBits % ByteWidth) | (LoadSize % ByteWidth))
     return -1;
-  uint64_t StoreSize = WriteSizeInBits / 8; // Convert to bytes.
-  LoadSize /= 8;
+  uint64_t StoreSize = WriteSizeInBits / ByteWidth; // Convert to bytes.
+  LoadSize /= ByteWidth;
 
   // If the Load isn't completely contained within the stored bits, we don't
   // have all the bits to feed it.  We could do something crazy in the future
@@ -277,7 +278,7 @@ int VNCoercion::analyzeLoadFromClobberingMemInst(Type *LoadTy, Value *LoadPtr,
   ConstantInt *SizeCst = dyn_cast<ConstantInt>(MI->getLength());
   if (!SizeCst)
     return -1;
-  uint64_t MemSizeInBits = SizeCst->getZExtValue() * 8;
+  uint64_t MemSizeInBits = SizeCst->getZExtValue() * DL.getByteWidth();
 
   // If this is memset, we just need to see if the offset is valid in the size
   // of the memset..
@@ -349,16 +350,18 @@ static Value *getStoreValueForLoadHelper(Value *SrcVal, unsigned Offset,
     return SrcVal;
   }
 
-  uint64_t StoreSize =
-      (DL.getTypeSizeInBits(SrcVal->getType()).getFixedValue() + 7) / 8;
-  uint64_t LoadSize = (DL.getTypeSizeInBits(LoadTy).getFixedValue() + 7) / 8;
+  unsigned ByteWidth = DL.getByteWidth();
+  uint64_t StoreSize = divideCeil(
+      DL.getTypeSizeInBits(SrcVal->getType()).getFixedValue(), ByteWidth);
+  uint64_t LoadSize =
+      divideCeil(DL.getTypeSizeInBits(LoadTy).getFixedValue(), ByteWidth);
 
   // Shift the bits to the least significant depending on endianness.
   unsigned ShiftAmt;
   if (DL.isLittleEndian())
-    ShiftAmt = Offset * 8;
+    ShiftAmt = Offset * ByteWidth;
   else
-    ShiftAmt = (StoreSize - LoadSize - Offset) * 8;
+    ShiftAmt = (StoreSize - LoadSize - Offset) * ByteWidth;
 
   Type *SrcTy = SrcVal->getType();
   // Integers drop provenance, and one poison bit poisons the whole value.
@@ -383,16 +386,16 @@ static Value *getStoreValueForLoadHelper(Value *SrcVal, unsigned Offset,
     SrcVal =
         Builder.CreatePtrToInt(SrcVal, DL.getIntPtrType(SrcVal->getType()));
   if (!SrcVal->getType()->isIntegerTy())
-    SrcVal =
-        Builder.CreateBitCast(SrcVal, IntegerType::get(Ctx, StoreSize * 8));
+    SrcVal = Builder.CreateBitCast(
+        SrcVal, IntegerType::get(Ctx, StoreSize * ByteWidth));
 
   if (ShiftAmt)
     SrcVal = Builder.CreateLShr(SrcVal,
                                 ConstantInt::get(SrcVal->getType(), ShiftAmt));
 
   if (LoadSize != StoreSize)
-    SrcVal = Builder.CreateTruncOrBitCast(SrcVal,
-                                          IntegerType::get(Ctx, LoadSize * 8));
+    SrcVal = Builder.CreateTruncOrBitCast(
+        SrcVal, IntegerType::get(Ctx, LoadSize * ByteWidth));
   return SrcVal;
 }
 
@@ -435,7 +438,8 @@ Value *VNCoercion::getMemInstValueForLoad(MemIntrinsic *SrcInst,
                                           Instruction *InsertPt,
                                           const DataLayout &DL) {
   LLVMContext &Ctx = LoadTy->getContext();
-  uint64_t LoadSize = DL.getTypeSizeInBits(LoadTy).getFixedValue() / 8;
+  unsigned ByteWidth = DL.getByteWidth();
+  uint64_t LoadSize = DL.getTypeSizeInBits(LoadTy).getFixedValue() / ByteWidth;
   IRBuilder<> Builder(InsertPt);
 
   // We know that this method is only called when the mem transfer fully
@@ -445,8 +449,8 @@ Value *VNCoercion::getMemInstValueForLoad(MemIntrinsic *SrcInst,
     // independently of what the offset is.
     Value *Val = MSI->getValue();
     if (LoadSize != 1)
-      Val =
-          Builder.CreateZExtOrBitCast(Val, IntegerType::get(Ctx, LoadSize * 8));
+      Val = Builder.CreateZExtOrBitCast(
+          Val, IntegerType::get(Ctx, LoadSize * ByteWidth));
     Value *OneElt = Val;
 
     // Splat the value out to the right number of bits.
@@ -454,7 +458,7 @@ Value *VNCoercion::getMemInstValueForLoad(MemIntrinsic *SrcInst,
       // If we can double the number of bytes set, do it.
       if (NumBytesSet * 2 <= LoadSize) {
         Value *ShVal = Builder.CreateShl(
-            Val, ConstantInt::get(Val->getType(), NumBytesSet * 8));
+            Val, ConstantInt::get(Val->getType(), NumBytesSet * ByteWidth));
         Val = Builder.CreateOr(Val, ShVal);
         NumBytesSet <<= 1;
         continue;
@@ -462,7 +466,7 @@ Value *VNCoercion::getMemInstValueForLoad(MemIntrinsic *SrcInst,
 
       // Otherwise insert one byte at a time.
       Value *ShVal =
-          Builder.CreateShl(Val, ConstantInt::get(Val->getType(), 1 * 8));
+          Builder.CreateShl(Val, ConstantInt::get(Val->getType(), ByteWidth));
       Val = Builder.CreateOr(OneElt, ShVal);
       ++NumBytesSet;
     }
@@ -484,7 +488,8 @@ Constant *VNCoercion::getConstantMemInstValueForLoad(MemIntrinsic *SrcInst,
                                                      Type *LoadTy,
                                                      const DataLayout &DL) {
   LLVMContext &Ctx = LoadTy->getContext();
-  uint64_t LoadSize = DL.getTypeSizeInBits(LoadTy).getFixedValue() / 8;
+  unsigned ByteWidth = DL.getByteWidth();
+  uint64_t LoadSize = DL.getTypeSizeInBits(LoadTy).getFixedValue() / ByteWidth;
 
   // We know that this method is only called when the mem transfer fully
   // provides the bits for the load.
@@ -493,7 +498,8 @@ Constant *VNCoercion::getConstantMemInstValueForLoad(MemIntrinsic *SrcInst,
     if (!Val)
       return nullptr;
 
-    Val = ConstantInt::get(Ctx, APInt::getSplat(LoadSize * 8, Val->getValue()));
+    Val = ConstantInt::get(
+        Ctx, APInt::getSplat(LoadSize * ByteWidth, Val->getValue()));
     return ConstantFoldLoadFromConst(Val, LoadTy, DL);
   }
 
