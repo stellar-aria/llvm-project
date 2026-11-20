@@ -45,6 +45,15 @@ TEST(DataLayoutByteWidth, Sizes) {
   EXPECT_EQ(DL.getTypeAllocSize(A).getFixedValue(), 6u);
 }
 
+TEST(DataLayoutByteWidth, NarrowFloatFallbackAlign) {
+  LLVMContext C;
+  DataLayout DL = cantFail(DataLayout::parse(Layout32));
+  // No f16 spec: the fallback is the store size rounded up to a power of
+  // two, here 16 bits -> one 32-bit byte.
+  EXPECT_EQ(DL.getABITypeAlign(Type::getHalfTy(C)), Align(1));
+  EXPECT_EQ(DL.getTypeAllocSize(Type::getHalfTy(C)).getFixedValue(), 1u);
+}
+
 TEST(DataLayoutByteWidth, RoundTrip) {
   DataLayout DL = cantFail(DataLayout::parse(Layout32));
   DataLayout Again = cantFail(DataLayout::parse(DL.getStringRepresentation()));

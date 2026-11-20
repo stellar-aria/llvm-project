@@ -966,7 +966,7 @@ Align DataLayout::getAlignment(Type *Ty, bool abi_or_pref) const {
     // approximation of reality, and if the user wanted something less
     // less conservative, they should have specified it explicitly in the data
     // layout.
-    return Align(PowerOf2Ceil(BitWidth / ByteWidth));
+    return Align(PowerOf2Ceil(divideCeil(BitWidth, ByteWidth)));
   }
   case Type::FixedVectorTyID:
   case Type::ScalableVectorTyID: {
