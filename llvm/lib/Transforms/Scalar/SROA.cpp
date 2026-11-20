@@ -6519,6 +6519,13 @@ std::pair<bool /*Changed*/, bool /*CFGChanged*/> SROA::runSROA(Function &F) {
   for (BasicBlock::iterator I = EntryBB.begin(), E = std::prev(EntryBB.end());
        I != E; ++I) {
     if (AllocaInst *AI = dyn_cast<AllocaInst>(I)) {
+      // Slicing and rewriting assume 8-bit bytes. With other byte widths,
+      // only promote allocas that mem2reg handles as they are.
+      if (DL.getByteWidth() != 8) {
+        if (isAllocaPromotable(AI))
+          PromotableAllocas.insert(AI);
+        continue;
+      }
       std::optional<TypeSize> Size = AI->getAllocationSize(DL);
       if (Size && Size->isScalable() && isAllocaPromotable(AI))
         PromotableAllocas.insert(AI);
