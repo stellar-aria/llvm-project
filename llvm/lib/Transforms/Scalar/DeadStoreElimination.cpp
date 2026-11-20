@@ -753,7 +753,7 @@ tryToMergePartialOverlappingStores(StoreInst *KillingI, StoreInst *DeadI,
   KillingValue = KillingValue.zext(DeadValue.getBitWidth());
 
   // Offset of the smaller store inside the larger store
-  unsigned BitOffsetDiff = (KillingOffset - DeadOffset) * 8;
+  unsigned BitOffsetDiff = (KillingOffset - DeadOffset) * DL.getByteWidth();
   unsigned LShiftAmount =
       DL.isBigEndian() ? DeadValue.getBitWidth() - BitOffsetDiff - KillingBits
                        : BitOffsetDiff;
