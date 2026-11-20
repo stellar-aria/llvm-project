@@ -6969,8 +6969,9 @@ struct AAHeapToStackFunction final : public AAHeapToStack {
         Alloca = BitCastInst::CreatePointerBitCastOrAddrSpaceCast(
             Alloca, AI.CB->getType(), "malloc_cast", AI.CB->getIterator());
 
-      auto *I8Ty = Type::getInt8Ty(F->getContext());
-      auto *InitVal = getInitialValueOfAllocation(AI.CB, TLI, I8Ty);
+      auto *ByteTy =
+          Type::getIntNTy(F->getContext(), F->getDataLayout().getByteWidth());
+      auto *InitVal = getInitialValueOfAllocation(AI.CB, TLI, ByteTy);
       assert(InitVal &&
              "Must be able to materialize initial memory state of allocation");
 
