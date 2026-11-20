@@ -534,11 +534,12 @@ namespace {
 
 /// Recursive helper to read bits out of global. C is the constant being copied
 /// out of. ByteOffset is an offset into C. CurPtr is the pointer to copy
-/// results into and BytesLeft is the number of bytes left in
-/// the CurPtr buffer. DL is the DataLayout. When IsByteLoad is true, do not
-/// unwrap inttoptr constant expressions. The caller would reconstruct those
-/// bits as a ConstantByte, dropping the pointer's provenance.
-bool ReadDataFromGlobal(Constant *C, uint64_t ByteOffset, unsigned char *CurPtr,
+/// results into, one element per byte of DL's byte width, and BytesLeft is the
+/// number of bytes left in the CurPtr buffer. DL is the DataLayout. When
+/// IsByteLoad is true, do not unwrap inttoptr constant expressions. The caller
+/// would reconstruct those bits as a ConstantByte, dropping the pointer's
+/// provenance.
+bool ReadDataFromGlobal(Constant *C, uint64_t ByteOffset, uint32_t *CurPtr,
                         unsigned BytesLeft, const DataLayout &DL,
                         bool IsByteLoad = false) {
   assert(ByteOffset <= DL.getTypeAllocSize(C->getType()) &&
@@ -555,16 +556,17 @@ bool ReadDataFromGlobal(Constant *C, uint64_t ByteOffset, unsigned char *CurPtr,
 
   auto *CI = dyn_cast<ConstantInt>(C);
   if (CI && CI->getType()->isIntegerTy()) {
-    if ((CI->getBitWidth() & 7) != 0)
+    unsigned ByteWidth = DL.getByteWidth();
+    if (CI->getBitWidth() % ByteWidth != 0)
       return false;
     const APInt &Val = CI->getValue();
-    unsigned IntBytes = unsigned(CI->getBitWidth()/8);
+    unsigned IntBytes = CI->getBitWidth() / ByteWidth;
 
     for (unsigned i = 0; i != BytesLeft && ByteOffset != IntBytes; ++i) {
       unsigned n = ByteOffset;
       if (!DL.isLittleEndian())
         n = IntBytes - n - 1;
-      CurPtr[i] = Val.extractBits(8, n * 8).getZExtValue();
+      CurPtr[i] = Val.extractBitsAsZExtValue(ByteWidth, n * ByteWidth);
       ++ByteOffset;
     }
     return true;
@@ -726,7 +728,8 @@ Constant *FoldReinterpretLoadFromConst(Constant *C, Type *LoadTy,
     return nullptr;
   }
 
-  unsigned BytesLoaded = (IntType->getBitWidth() + 7) / 8;
+  unsigned ByteWidth = DL.getByteWidth();
+  unsigned BytesLoaded = divideCeil(IntType->getBitWidth(), ByteWidth);
   // Allow folding of large type loads (e.g. <16 x double>).
   if (BytesLoaded > 128 || BytesLoaded == 0)
     return nullptr;
@@ -749,8 +752,8 @@ Constant *FoldReinterpretLoadFromConst(Constant *C, Type *LoadTy,
   if (Offset >= (int64_t)InitializerSize.getFixedValue())
     return PoisonValue::get(IntType);
 
-  SmallVector<unsigned char, 64> RawBytes(BytesLoaded);
-  unsigned char *CurPtr = RawBytes.data();
+  SmallVector<uint32_t, 64> RawBytes(BytesLoaded);
+  uint32_t *CurPtr = RawBytes.data();
   unsigned BytesLeft = BytesLoaded;
 
   // If we're loading off the beginning of the global, some bytes may be valid.
@@ -768,13 +771,13 @@ Constant *FoldReinterpretLoadFromConst(Constant *C, Type *LoadTy,
   if (DL.isLittleEndian()) {
     ResultVal = RawBytes[BytesLoaded - 1];
     for (unsigned i = 1; i != BytesLoaded; ++i) {
-      ResultVal <<= 8;
+      ResultVal <<= ByteWidth;
       ResultVal |= RawBytes[BytesLoaded - 1 - i];
     }
   } else {
     ResultVal = RawBytes[0];
     for (unsigned i = 1; i != BytesLoaded; ++i) {
-      ResultVal <<= 8;
+      ResultVal <<= ByteWidth;
       ResultVal |= RawBytes[i];
     }
   }
@@ -793,6 +796,9 @@ Constant *llvm::ReadByteArrayFromGlobal(const GlobalVariable *GV,
     return nullptr;
 
   const DataLayout &DL = GV->getDataLayout();
+  // The result is an array of i8, one per byte.
+  if (DL.getByteWidth() != 8)
+    return nullptr;
   Constant *Init = const_cast<Constant *>(GV->getInitializer());
   TypeSize InitSize = DL.getTypeAllocSize(Init->getType());
   if (InitSize < Offset)
@@ -806,13 +812,14 @@ Constant *llvm::ReadByteArrayFromGlobal(const GlobalVariable *GV,
     // is enforced in ReadDataFromGlobal).
     return nullptr;
 
-  SmallVector<unsigned char, 256> RawBytes(static_cast<size_t>(NBytes));
-  unsigned char *CurPtr = RawBytes.data();
+  SmallVector<uint32_t, 256> RawBytes(static_cast<size_t>(NBytes));
+  uint32_t *CurPtr = RawBytes.data();
 
   if (!ReadDataFromGlobal(Init, Offset, CurPtr, NBytes, DL))
     return nullptr;
 
-  return ConstantDataArray::get(GV->getContext(), RawBytes);
+  SmallVector<uint8_t, 256> Bytes(RawBytes.begin(), RawBytes.end());
+  return ConstantDataArray::get(GV->getContext(), Bytes);
 }
 
 /// If this Offset points exactly to the start of an aggregate element, return
