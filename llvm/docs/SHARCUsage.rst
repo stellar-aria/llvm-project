@@ -307,7 +307,8 @@ it would be wrong) or unaffected (correct without a change):
      - Outcome
      - Test
    * - DataLayout
-     - fixed (integer allocation size)
+     - fixed (integer allocation size; fallback alignment of ``half``
+       without an ``f16`` spec was 0)
      - ``unittests/IR/DataLayoutByteWidthTest.cpp``
    * - SROA
      - guarded: only allocas that mem2reg handles as they are are promoted;
@@ -315,10 +316,26 @@ it would be wrong) or unaffected (correct without a change):
      - ``Transforms/SROA/byte-width-32.ll``, ``ByteWidth/sroa.ll``
    * - InstCombine
      - fixed (GEPs over the byte type are canonical ptradds; it used to
-       loop forever); memcpy/memset lowering and GEP strides unaffected
+       loop forever. Replacing a copy from a calloc built an ``i8`` memset
+       and asserted); memcpy/memset lowering and GEP strides unaffected
      - ``Transforms/InstCombine/byte-width-32-gep.ll``,
+       ``Transforms/InstCombine/byte-width-32-calloc.ll``,
        ``ByteWidth/aggregates.ll``, ``ByteWidth/pointers.ll``,
        ``ByteWidth/store-merge.ll``
+   * - Load forwarding from memset (``Loads.cpp``, used by InstCombine)
+     - fixed (an ``i8`` load from a memset asserted; bounds in 8-bit units)
+     - ``Transforms/InstCombine/byte-width-32-memset-load.ll``
+   * - DeadStoreElimination
+     - fixed (merging a partial store into a constant store shifted by 8 per
+       byte: a miscompile)
+     - ``Transforms/DeadStoreElimination/byte-width-32.ll``
+   * - GlobalOpt
+     - fixed (promoting a ``calloc`` stored to a global built an ``i8``
+       memset and asserted)
+     - ``Transforms/GlobalOpt/byte-width-32-calloc.ll``
+   * - Attributor
+     - fixed (heap-to-stack of a ``calloc``, same as GlobalOpt)
+     - ``Transforms/Attributor/byte-width-32-calloc.ll``
    * - GVN (VNCoercion)
      - fixed (load forwarding shifted by 8 per byte; memsets were not
        forwarded)
@@ -339,13 +356,17 @@ it would be wrong) or unaffected (correct without a change):
        contents are not folded
      - ``ByteWidth/strings.ll``
    * - LoopStrengthReduce
-     - unaffected
+     - no miscompile seen; not exercised with a target cost model (M4).
+       SCEVExpander reuses increments only for ``gep i8``, so ``b:32``
+       ptradds are not reused
      - ``ByteWidth/loop-idioms.ll``
    * - SimplifyCFG (switch tables)
      - unaffected
      - ``ByteWidth/switch-table.ll``
    * - AggressiveInstCombine
-     - unaffected
+     - not exercised: nothing transforms without a target. ``mergePartStores``
+       still computes bit offsets as bytes times 8; audit it before M4's TTI
+       allows misaligned accesses
      - ``ByteWidth/store-merge.ll``
 
 The corpus checks each fact after the single pass and, for the facts that
@@ -368,6 +389,14 @@ Deferred:
   memory; the threshold and alignment should scale with the byte width.
 - SimplifyCFG narrows switch tables to ``i8`` when the values fit. Under
   ``b:32`` that saves no space and costs an extension on each load.
+- Narrow loads (``i1``, ``i8``, ``i16``) are not forwarded from wider
+  stores or memsets: VNCoercion and ConstantFolding refuse values narrower
+  than a byte. Correct, but together with the SROA guard ``bool`` and
+  ``char`` struct fields stay in memory.
+- Other byte arithmetic not reached with the default TTI/TLI:
+  LoopIdiomRecognize's ``memset_pattern`` path (``PatternRepsPerTrip``) and
+  its memmove check, a MemCpyOpt heuristic, debug-info fragment offsets in
+  DSE and GlobalOpt.
 - Not covered by M3: SelectionDAG, GlobalISel, AsmPrinter and debug info
   (M4); Clang's ``CHAR_BIT``, ``sizeof`` and string literals (M5).
 

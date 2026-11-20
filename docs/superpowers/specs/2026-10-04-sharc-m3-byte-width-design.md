@@ -127,10 +127,20 @@ The LangRef text for `b:` comes with #106536.
 - **Switch table narrowing.** SimplifyCFG narrows lookup tables to `i8`
   when the values fit, which under `b:32` saves no space and adds an
   extension per lookup.
-- **Upstream report.** The `getTypeAllocSize` integer case (fixed on the
-  branch) is also wrong in the upstream series' own base; worth reporting on
-  #106536, along with the eight `-b16` tests whose expectations depend on
-  it.
+- **Narrow loads not forwarded.** VNCoercion and ConstantFolding refuse
+  `i1`/`i8`/`i16` values narrower than a byte, so such loads are not
+  forwarded from wider stores or memsets. Correct; with the SROA guard it
+  keeps `bool`/`char` struct fields in memory.
+- **Unreached byte arithmetic.** `AggressiveInstCombine::mergePartStores`
+  (bit offset as bytes times 8; would be wrong under `b:32` once TTI allows
+  misaligned accesses — audit in M4), LoopIdiomRecognize's `memset_pattern`
+  repetition count and memmove check, a MemCpyOpt heuristic, and debug-info
+  fragment offsets in DSE and GlobalOpt SRA.
+- **Upstream report.** Worth raising on the series: the `getTypeAllocSize`
+  integer case and the `half` fallback alignment (#106536; both also wrong
+  in the series' own base), the eight `-b16` tests whose expectations depend
+  on the former (#106542), and the calloc callers of `CreateMemSet` that
+  still pass an `i8` value (#106537).
 
 ## 7. Completion criteria
 
@@ -162,15 +172,22 @@ M3 is implemented on the `sharc` branch. Against §7:
    and their facts hold after the single pass and, where they should
    survive, after `-O2`/`-O3`.
 3. **Met.** Every §4 pass has an outcome and a test (table in
-   `SHARCUsage.rst`): fixed — InstCombine (GEP canonicalization; it never
-   terminated), GVN (VNCoercion), ConstantFolding; guarded — SROA;
-   unaffected — MemCpyOpt, LoopIdiomRecognize, LSR; SimplifyLibCalls is
-   covered by #106542 with constant string folding deferred. Also fixed:
-   DataLayout's integer allocation size; also checked and unaffected:
-   SimplifyCFG switch tables, AggressiveInstCombine.
-4. **Met.** `llvm/test` and `lld/test`: 73951 tests, no failures (the 11
-   Examples tests need `LLVM_BUILD_EXAMPLES` binaries; built, they pass).
-   IRTests 935/935, AnalysisTests 724/724, UtilsTests 189/189. 8-bit
+   `SHARCUsage.rst`): fixed — InstCombine (GEP canonicalization, which
+   never terminated; calloc-copy memset), GVN (VNCoercion),
+   ConstantFolding; guarded — SROA; unaffected — MemCpyOpt,
+   LoopIdiomRecognize; LSR shows no miscompile but is not exercised without
+   a target cost model; SimplifyLibCalls is covered by #106542 with constant
+   string folding deferred. Beyond §4, the final review found and the
+   branch fixed: DSE partial-store merging (a miscompile), memset-to-load
+   forwarding in `Loads.cpp` (an assertion), and the calloc paths in
+   GlobalOpt and the Attributor (an `i8` memset value against the new
+   prototype); DataLayout fixes cover the integer allocation size and the
+   fallback alignment of `half`. SimplifyCFG switch tables are correct;
+   AggressiveInstCombine is not exercised without a target.
+4. **Met.** After the review fixes, `llvm/test` and `lld/test`: 73957
+   tests, no failures, with the example binaries built
+   (`LLVM_BUILD_EXAMPLES` is off, so the 18 Examples tests need them).
+   IRTests 936/936, AnalysisTests 724/724, UtilsTests 189/189. 8-bit
    behaviour is unchanged: every touched pass's test directory passes.
 5. **Met.** "Non-8-bit bytes" is in `llvm/docs/SHARCUsage.rst`.
 
