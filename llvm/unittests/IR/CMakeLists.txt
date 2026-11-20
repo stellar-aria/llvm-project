@@ -20,6 +20,7 @@ add_llvm_unittest(IRTests
   ConstantRangeTest.cpp
   ConstantRangeListTest.cpp
   ConstantsTest.cpp
+  DataLayoutByteWidthTest.cpp
   DataLayoutTest.cpp
   DiagnosticInfoTest.cpp
   DebugInfoTest.cpp
