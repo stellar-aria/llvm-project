@@ -197,10 +197,10 @@ Value *InstCombinerImpl::EmitGEPOffset(GEPOperator *GEP, bool RewriteGEP) {
   Value *Offset = EmitGEPOffset(GEP);
   // Rewrite non-trivial GEPs to avoid duplicating the offset arithmetic.
   if (Inst && !GEP->hasAllConstantIndices() &&
-      !GEP->getSourceElementType()->isIntegerTy(8)) {
+      !GEP->getSourceElementType()->isIntegerTy(DL.getByteWidth())) {
     replaceInstUsesWith(
-        *Inst, Builder.CreateGEP(Builder.getInt8Ty(), GEP->getPointerOperand(),
-                                 Offset, "", GEP->getNoWrapFlags()));
+        *Inst, Builder.CreatePtrAdd(GEP->getPointerOperand(), Offset, "",
+                                    GEP->getNoWrapFlags()));
     eraseInstFromFunction(*Inst);
   }
   return Offset;
@@ -251,7 +251,7 @@ Value *InstCombinerImpl::EmitGEPOffsets(ArrayRef<GEPOperator *> GEPs,
       // offsets from preceding one-use GEPs of matched type.
       if (RewriteGEPs && Inst &&
           Offset->getType()->isVectorTy() == GEP->getType()->isVectorTy() &&
-          !(GEP->getSourceElementType()->isIntegerTy(8) &&
+          !(GEP->getSourceElementType()->isIntegerTy(DL.getByteWidth()) &&
             GEP->getOperand(1) == Offset)) {
         replaceInstUsesWith(
             *Inst,
@@ -3212,11 +3212,12 @@ Value *InstCombiner::getFreelyInvertedImpl(Value *V, bool WillInvertAllUses,
   return nullptr;
 }
 
-/// Return true if we should canonicalize the gep to an i8 ptradd.
+/// Return true if we should canonicalize the gep to a ptradd (a gep over the
+/// byte type).
 static bool shouldCanonicalizeGEPToPtrAdd(GetElementPtrInst &GEP) {
   Value *PtrOp = GEP.getOperand(0);
   Type *GEPEltType = GEP.getSourceElementType();
-  if (GEPEltType->isIntegerTy(8))
+  if (GEPEltType->isIntegerTy(GEP.getDataLayout().getByteWidth()))
     return false;
 
   // Canonicalize scalable GEPs to an explicit offset using the llvm.vscale
