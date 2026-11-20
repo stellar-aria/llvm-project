@@ -918,9 +918,9 @@ OptimizeGlobalAddressOfAllocation(GlobalVariable *GV, CallInst *CI,
   LLVM_DEBUG(errs() << "PROMOTING GLOBAL: " << *GV << "  CALL = " << *CI
                     << '\n');
 
-  // Create global of type [AllocSize x i8].
-  Type *GlobalType = ArrayType::get(Type::getInt8Ty(GV->getContext()),
-                                    AllocSize);
+  // Create global of type [AllocSize x iN], N being the byte width.
+  Type *GlobalType = ArrayType::get(
+      Type::getIntNTy(GV->getContext(), DL.getByteWidth()), AllocSize);
 
   // Create the new global variable.  The contents of the allocated memory is
   // undefined initially, so initialize with an undef value.
@@ -1082,8 +1082,9 @@ static bool tryToOptimizeStoreOfAllocationToGlobal(GlobalVariable *GV,
     // Must be able to remove the call when we get done..
     return false;
 
-  Type *Int8Ty = Type::getInt8Ty(CI->getFunction()->getContext());
-  Constant *InitVal = getInitialValueOfAllocation(CI, TLI, Int8Ty);
+  Type *ByteTy =
+      Type::getIntNTy(CI->getFunction()->getContext(), DL.getByteWidth());
+  Constant *InitVal = getInitialValueOfAllocation(CI, TLI, ByteTy);
   if (!InitVal)
     // Must be able to emit a memset for initialization
     return false;
