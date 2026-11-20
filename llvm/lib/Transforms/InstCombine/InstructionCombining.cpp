@@ -4000,8 +4000,7 @@ Instruction *InstCombinerImpl::visitAllocSite(Instruction &MI) {
             IRBuilderBase::InsertPointGuard Guard(Builder);
             Builder.SetInsertPoint(MTI);
             auto *M = Builder.CreateMemSet(
-                MTI->getRawDest(),
-                ConstantInt::get(Type::getInt8Ty(MI.getContext()), 0),
+                MTI->getRawDest(), ConstantInt::get(Builder.getByteTy(), 0),
                 MTI->getLength(), MTI->getDestAlign());
             M->copyMetadata(*MTI);
           }
