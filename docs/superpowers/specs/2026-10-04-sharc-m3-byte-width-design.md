@@ -109,7 +109,28 @@ The LangRef text for `b:` comes with #106536.
 
 ## 6. Deferred items
 
-Filled in during M3 with each guarded pass and any other gap found.
+- **SROA slicing (guarded).** `runSROA` promotes only allocas that mem2reg
+  handles as they are when the byte width is not 8, and slices nothing.
+  A fix makes slice offsets, integer widening and the extract/insert shifts
+  in `SROA.cpp` use the byte width (about 40 sites). Until then struct
+  allocas stay in memory unless GVN forwards their fields: a code-quality
+  cost for M4, not a correctness one.
+- **Constant string folding.** `getConstantStringInfo` (upstream #106541)
+  returns false unless the character width is 8, so SimplifyLibCalls does
+  not fold `strcmp`, `strchr` and similar calls on constant strings under
+  `b:32` (`strlen` and the memory calls are handled). A fix needs a
+  width-aware replacement for `StringRef` there.
+- **Preferred alignment of large globals.** `DataLayout::getPreferredAlign`
+  raises globals over 128 bits to `Align(16)`, which is 512 bits under
+  `b:32`. Wastes memory; the threshold and alignment should scale with the
+  byte width.
+- **Switch table narrowing.** SimplifyCFG narrows lookup tables to `i8`
+  when the values fit, which under `b:32` saves no space and adds an
+  extension per lookup.
+- **Upstream report.** The `getTypeAllocSize` integer case (fixed on the
+  branch) is also wrong in the upstream series' own base; worth reporting on
+  #106536, along with the eight `-b16` tests whose expectations depend on
+  it.
 
 ## 7. Completion criteria
 
@@ -122,3 +143,46 @@ Filled in during M3 with each guarded pass and any other gap found.
 4. `check-llvm`, `check-lld` and the SHARC tests pass; 8-bit behaviour is
    unchanged.
 5. The "Non-8-bit bytes" section of `SHARCUsage.rst` is written.
+
+## 8. Status (2026-11-20)
+
+M3 is implemented on the `sharc` branch. Against §7:
+
+1. **Met.** All 8 upstream commits are imported with `-x` and Sergei
+   Barannikov's authorship, from the series as force-pushed on 2026-10-07
+   (2a95820c83d1 … e6453a8b16a4, rebased onto 7f9b09dab4c7) rather than the
+   May hashes in §2: same commits, adapted to newer main, and closer to the
+   branch's base. One textual conflict (memset operand types in
+   `Intrinsics.td`) and new callers on main of changed APIs (IRBuilder,
+   Verifier, NVPTX) are described under "Conflicts:" in the commit
+   messages. Each builds and passes its own tests, with one ordering note:
+   commit 4's `IRBuilderTest.CreatePtrAdd` needs commit 5 (constant GEPs
+   fold through `ConstantExpr::getPtrAdd`), as in upstream's own order.
+2. **Met.** All 8 corpus files pass `-O0` to `-O3` with `-verify-each`,
+   and their facts hold after the single pass and, where they should
+   survive, after `-O2`/`-O3`.
+3. **Met.** Every §4 pass has an outcome and a test (table in
+   `SHARCUsage.rst`): fixed — InstCombine (GEP canonicalization; it never
+   terminated), GVN (VNCoercion), ConstantFolding; guarded — SROA;
+   unaffected — MemCpyOpt, LoopIdiomRecognize, LSR; SimplifyLibCalls is
+   covered by #106542 with constant string folding deferred. Also fixed:
+   DataLayout's integer allocation size; also checked and unaffected:
+   SimplifyCFG switch tables, AggressiveInstCombine.
+4. **Met.** `llvm/test` and `lld/test`: 73951 tests, no failures (the 11
+   Examples tests need `LLVM_BUILD_EXAMPLES` binaries; built, they pass).
+   IRTests 935/935, AnalysisTests 724/724, UtilsTests 189/189. 8-bit
+   behaviour is unchanged: every touched pass's test directory passes.
+5. **Met.** "Non-8-bit bytes" is in `llvm/docs/SHARCUsage.rst`.
+
+Changes against the design made during M3:
+
+- Before the stack, the branch needed a SHARC build fix after its
+  October rebase (`MCAsmInfo::ExceptionsType` removed upstream; a missing
+  include).
+- The plan's string facts expected `strcmp`/`strchr` of constant strings
+  to fold; `getConstantStringInfo` supports only 8-bit characters, so the
+  corpus checks the correct unfolded forms (§6).
+- The corpus's `-O` runs originally only verified IR; a GVN miscompile at
+  `-O2` passed them, so end-to-end FileCheck runs were added.
+- Builds cover X86 and SHARC only; callers of changed APIs in other
+  targets, Clang and MLIR were checked by search, not compiled.

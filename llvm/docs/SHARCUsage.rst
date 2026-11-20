@@ -249,6 +249,128 @@ Errors
    * - *section ... holds 48-bit code but starts at ...*
      - Round the section start as above.
 
+Non-8-bit bytes
+===============
+
+Classic SHARC addresses memory in 32-bit words, so its DataLayout will say
+``b:32`` (M4): an IR byte is 32 bits, ``i32`` is one byte and ``i64`` two.
+An ``i8`` or ``i16`` still occupies one whole byte. With ``b:32`` the
+default type specifications are cleared (only the byte-sized integer is
+preset), so the layout must give every type it uses, for example
+``e-m:e-b:32-p:32:32-i64:32-f32:32-f64:32-a:0:32-n32``.
+
+Support comes from an open upstream patch series by Sergei Barannikov,
+imported on this branch from the series as rebased on 2026-10-07, plus
+fixes found by a ``b:32`` test corpus in ``llvm/test/Transforms/ByteWidth``.
+None of this touches ``llvm/lib/Target/SHARC``.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Upstream patch
+     - Status
+   * - #106536 [DataLayout] Add byte specification
+     - imported, plus a fix (below)
+   * - #106537 [IR] Make @llvm.memset prototype byte width dependent
+     - imported; adapted to newer callers on main
+   * - #106538 [ValueTracking] Make isBytewiseValue byte width agnostic
+     - imported
+   * - #106539 [IRBuilder] Add getByteTy and use it in CreatePtrAdd
+     - imported
+   * - Use DL in ConstantExpr::getPtrAdd() / getInBoundsPtrAdd()
+       (in #106539's branch)
+     - imported
+   * - #106540 [IR] Account for byte width in m_PtrAdd
+     - imported
+   * - #106541 [ValueTracking] Add CharWidth argument to
+       getConstantStringInfo (NFC)
+     - imported
+   * - #106542 [SimplifyLibCalls] Add initial support for non-8-bit bytes
+     - imported; eight of its ``-b16`` tests corrected (below)
+
+The series predates an out-of-line ``DataLayout::getTypeAllocSize`` whose
+integer case divided by 8, so under ``b:32`` an ``i64`` was allocated
+8 bytes and every aggregate of integers was sized in 8-bit units; the
+branch fixes this ("[DataLayout] Use the byte width in the integer case of
+getTypeAllocSize"). Eight ``-b16`` string tests of #106542 had expected
+``align 16`` on a ``[6 x i16]`` global only because of that bug; they now
+expect ``align 1``.
+
+Each pass that does byte arithmetic was tested under ``b:32`` and is fixed
+(a generic commit makes it correct), guarded (it skips ``b:32`` code where
+it would be wrong) or unaffected (correct without a change):
+
+.. list-table::
+   :header-rows: 1
+
+   * - Pass
+     - Outcome
+     - Test
+   * - DataLayout
+     - fixed (integer allocation size)
+     - ``unittests/IR/DataLayoutByteWidthTest.cpp``
+   * - SROA
+     - guarded: only allocas that mem2reg handles as they are are promoted;
+       nothing is sliced
+     - ``Transforms/SROA/byte-width-32.ll``, ``ByteWidth/sroa.ll``
+   * - InstCombine
+     - fixed (GEPs over the byte type are canonical ptradds; it used to
+       loop forever); memcpy/memset lowering and GEP strides unaffected
+     - ``Transforms/InstCombine/byte-width-32-gep.ll``,
+       ``ByteWidth/aggregates.ll``, ``ByteWidth/pointers.ll``,
+       ``ByteWidth/store-merge.ll``
+   * - GVN (VNCoercion)
+     - fixed (load forwarding shifted by 8 per byte; memsets were not
+       forwarded)
+     - ``Transforms/GVN/byte-width-32.ll``, ``ByteWidth/globals.ll``,
+       ``ByteWidth/sroa.ll``
+   * - MemCpyOpt
+     - unaffected
+     - ``ByteWidth/aggregates.ll``
+   * - LoopIdiomRecognize
+     - unaffected
+     - ``ByteWidth/loop-idioms.ll``
+   * - ConstantFolding
+     - fixed (loads from globals were reassembled from 8-bit bytes)
+     - ``Transforms/InstSimplify/ConstProp/byte-width-32-load.ll``,
+       ``ByteWidth/globals.ll``
+   * - SimplifyLibCalls
+     - from #106542: lengths and memory calls correct; constant string
+       contents are not folded
+     - ``ByteWidth/strings.ll``
+   * - LoopStrengthReduce
+     - unaffected
+     - ``ByteWidth/loop-idioms.ll``
+   * - SimplifyCFG (switch tables)
+     - unaffected
+     - ``ByteWidth/switch-table.ll``
+   * - AggressiveInstCombine
+     - unaffected
+     - ``ByteWidth/store-merge.ll``
+
+The corpus checks each fact after the single pass and, for the facts that
+should survive, after ``-O2`` or ``-O3``; every file also runs the ``-O``
+pipelines with ``-verify-each``.
+
+Deferred:
+
+- SROA slicing for non-8-bit bytes. Slice offsets, integer widening and
+  extract/insert shifts are computed in 8-bit units throughout
+  ``SROA.cpp``. Until it is fixed, struct allocas stay in memory unless GVN
+  forwards their fields, which matters for CodeGen quality in M4.
+- Constant string folding for non-8-bit characters.
+  ``getConstantStringInfo`` returns false unless the character width is 8,
+  so ``strcmp``, ``strchr`` and friends of constant strings are not folded
+  (``strlen`` is). A fix needs a width-aware alternative to ``StringRef``
+  in SimplifyLibCalls.
+- ``DataLayout::getPreferredAlign`` raises globals larger than 128 bits to
+  ``Align(16)``, which under ``b:32`` is 512 bits. Not wrong, but it wastes
+  memory; the threshold and alignment should scale with the byte width.
+- SimplifyCFG narrows switch tables to ``i8`` when the values fit. Under
+  ``b:32`` that saves no space and costs an extension on each load.
+- Not covered by M3: SelectionDAG, GlobalISel, AsmPrinter and debug info
+  (M4); Clang's ``CHAR_BIT``, ``sizeof`` and string literals (M5).
+
 Hardware loops
 ==============
 
