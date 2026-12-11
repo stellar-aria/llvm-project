@@ -610,3 +610,24 @@ define i32 @umul(i32 %arg) {
 
   ret i32 undef
 }
+
+define void @mul_overflow_v2i32() {
+; V8M-LABEL: 'mul_overflow_v2i32'
+; V8M-NEXT:  Cost Model: Found costs of 4 for: %S = call { <2 x i32>, <2 x i1> } @llvm.smul.with.overflow.v2i32(<2 x i32> undef, <2 x i32> undef)
+; V8M-NEXT:  Cost Model: Found costs of 4 for: %U = call { <2 x i32>, <2 x i1> } @llvm.umul.with.overflow.v2i32(<2 x i32> undef, <2 x i32> undef)
+; V8M-NEXT:  Cost Model: Found costs of 1 for: ret void
+;
+; NEON-LABEL: 'mul_overflow_v2i32'
+; NEON-NEXT:  Cost Model: Found costs of RThru:15 CodeSize:12 Lat:12 SizeLat:12 for: %S = call { <2 x i32>, <2 x i1> } @llvm.smul.with.overflow.v2i32(<2 x i32> undef, <2 x i32> undef)
+; NEON-NEXT:  Cost Model: Found costs of RThru:13 CodeSize:11 Lat:11 SizeLat:11 for: %U = call { <2 x i32>, <2 x i1> } @llvm.umul.with.overflow.v2i32(<2 x i32> undef, <2 x i32> undef)
+; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret void
+;
+; MVE-LABEL: 'mul_overflow_v2i32'
+; MVE-NEXT:  Cost Model: Found costs of RThru:142 CodeSize:116 Lat:142 SizeLat:142 for: %S = call { <2 x i32>, <2 x i1> } @llvm.smul.with.overflow.v2i32(<2 x i32> undef, <2 x i32> undef)
+; MVE-NEXT:  Cost Model: Found costs of RThru:100 CodeSize:86 Lat:100 SizeLat:100 for: %U = call { <2 x i32>, <2 x i1> } @llvm.umul.with.overflow.v2i32(<2 x i32> undef, <2 x i32> undef)
+; MVE-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret void
+;
+  %S = call {<2 x i32>, <2 x i1>} @llvm.smul.with.overflow.v2i32(<2 x i32> undef, <2 x i32> undef)
+  %U = call {<2 x i32>, <2 x i1>} @llvm.umul.with.overflow.v2i32(<2 x i32> undef, <2 x i32> undef)
+  ret void
+}
