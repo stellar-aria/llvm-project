@@ -39,10 +39,17 @@ define void @mul_sext(ptr %a, ptr %b, ptr %o) {
 define void @mul_i64(ptr %a, ptr %b, ptr %o) {
 ; CHECK-LABEL: define void @mul_i64(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]], ptr [[O:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[TMP1:%.*]] = load <2 x i64>, ptr [[A]], align 8
-; CHECK-NEXT:    [[TMP2:%.*]] = load <2 x i64>, ptr [[B]], align 8
-; CHECK-NEXT:    [[TMP3:%.*]] = mul nsw <2 x i64> [[TMP1]], [[TMP2]]
-; CHECK-NEXT:    store <2 x i64> [[TMP3]], ptr [[O]], align 8
+; CHECK-NEXT:    [[A1P:%.*]] = getelementptr inbounds i64, ptr [[A]], i32 1
+; CHECK-NEXT:    [[B1P:%.*]] = getelementptr inbounds i64, ptr [[B]], i32 1
+; CHECK-NEXT:    [[O1P:%.*]] = getelementptr inbounds i64, ptr [[O]], i32 1
+; CHECK-NEXT:    [[A0:%.*]] = load i64, ptr [[A]], align 8
+; CHECK-NEXT:    [[A1:%.*]] = load i64, ptr [[A1P]], align 8
+; CHECK-NEXT:    [[B0:%.*]] = load i64, ptr [[B]], align 8
+; CHECK-NEXT:    [[B1:%.*]] = load i64, ptr [[B1P]], align 8
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i64 [[A0]], [[B0]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i64 [[A1]], [[B1]]
+; CHECK-NEXT:    store i64 [[M0]], ptr [[O]], align 8
+; CHECK-NEXT:    store i64 [[M1]], ptr [[O1P]], align 8
 ; CHECK-NEXT:    ret void
 ;
   %a1p = getelementptr inbounds i64, ptr %a, i32 1

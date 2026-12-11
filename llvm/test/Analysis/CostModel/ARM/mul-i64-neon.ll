@@ -8,7 +8,7 @@
 
 define <2 x i64> @mul_v2i64(<2 x i64> %a, <2 x i64> %b) {
 ; CHECK-LABEL: 'mul_v2i64'
-; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <2 x i64> %a, %b
+; CHECK-NEXT:  Cost Model: Found costs of RThru:22 CodeSize:8 Lat:8 SizeLat:8 for: %r = mul <2 x i64> %a, %b
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
   %r = mul <2 x i64> %a, %b
@@ -17,7 +17,7 @@ define <2 x i64> @mul_v2i64(<2 x i64> %a, <2 x i64> %b) {
 
 define <4 x i64> @mul_v4i64(<4 x i64> %a, <4 x i64> %b) {
 ; CHECK-LABEL: 'mul_v4i64'
-; CHECK-NEXT:  Cost Model: Found costs of RThru:4 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <4 x i64> %a, %b
+; CHECK-NEXT:  Cost Model: Found costs of RThru:44 CodeSize:16 Lat:16 SizeLat:16 for: %r = mul <4 x i64> %a, %b
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <4 x i64> %r
 ;
   %r = mul <4 x i64> %a, %b
@@ -55,7 +55,7 @@ define <2 x i64> @mul_v2i64_sext_zext(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: 'mul_v2i64_sext_zext'
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %ea = sext <2 x i32> %a to <2 x i64>
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %eb = zext <2 x i32> %b to <2 x i64>
-; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <2 x i64> %ea, %eb
+; CHECK-NEXT:  Cost Model: Found costs of RThru:22 CodeSize:8 Lat:8 SizeLat:8 for: %r = mul <2 x i64> %ea, %eb
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
   %ea = sext <2 x i32> %a to <2 x i64>
@@ -72,7 +72,7 @@ define <4 x i64> @mul_v4i64_sext_splat(<4 x i32> %a, i32 %g) {
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %eg = sext i32 %g to i64
 ; CHECK-NEXT:  Cost Model: Found costs of 3 for: %ins = insertelement <4 x i64> poison, i64 %eg, i64 0
 ; CHECK-NEXT:  Cost Model: Found costs of 2 for: %splat = shufflevector <4 x i64> %ins, <4 x i64> poison, <4 x i32> zeroinitializer
-; CHECK-NEXT:  Cost Model: Found costs of RThru:4 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <4 x i64> %ea, %splat
+; CHECK-NEXT:  Cost Model: Found costs of RThru:44 CodeSize:16 Lat:16 SizeLat:16 for: %r = mul <4 x i64> %ea, %splat
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <4 x i64> %r
 ;
   %ea = sext <4 x i32> %a to <4 x i64>
@@ -121,7 +121,7 @@ define <2 x i64> @mul_v2i64_zext_const_u32(<2 x i32> %a) {
 define <2 x i64> @mul_v2i64_sext_const_u32(<2 x i32> %a) {
 ; CHECK-LABEL: 'mul_v2i64_sext_const_u32'
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %ea = sext <2 x i32> %a to <2 x i64>
-; CHECK-NEXT:  Cost Model: Found costs of RThru:6 CodeSize:5 Lat:5 SizeLat:5 for: %r = mul <2 x i64> %ea, splat (i64 4000000000)
+; CHECK-NEXT:  Cost Model: Found costs of RThru:22 CodeSize:8 Lat:8 SizeLat:8 for: %r = mul <2 x i64> %ea, splat (i64 4000000000)
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
   %ea = sext <2 x i32> %a to <2 x i64>
@@ -132,7 +132,7 @@ define <2 x i64> @mul_v2i64_sext_const_u32(<2 x i32> %a) {
 define <2 x i64> @mul_v2i64_sext_const_poison(<2 x i32> %a) {
 ; CHECK-LABEL: 'mul_v2i64_sext_const_poison'
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %ea = sext <2 x i32> %a to <2 x i64>
-; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <2 x i64> %ea, <i64 3, i64 poison>
+; CHECK-NEXT:  Cost Model: Found costs of RThru:22 CodeSize:8 Lat:8 SizeLat:8 for: %r = mul <2 x i64> %ea, <i64 3, i64 poison>
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
   %ea = sext <2 x i32> %a to <2 x i64>
@@ -187,7 +187,7 @@ define <2 x i64> @mul_v2i64_sext_i16(<2 x i16> %a, <2 x i16> %b) {
 ; CHECK-LABEL: 'mul_v2i64_sext_i16'
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %ea = sext <2 x i16> %a to <2 x i64>
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %eb = sext <2 x i16> %b to <2 x i64>
-; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <2 x i64> %ea, %eb
+; CHECK-NEXT:  Cost Model: Found costs of RThru:22 CodeSize:8 Lat:8 SizeLat:8 for: %r = mul <2 x i64> %ea, %eb
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
   %ea = sext <2 x i16> %a to <2 x i64>
@@ -220,7 +220,7 @@ define <2 x i64> @mul_v2i64_sext_i16_load_multiuse(ptr %p, ptr %q, ptr %s) {
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:7 CodeSize:1 Lat:1 SizeLat:1 for: store <2 x i16> %a, ptr %s, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %ea = sext <2 x i16> %a to <2 x i64>
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %eb = sext <2 x i16> %b to <2 x i64>
-; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <2 x i64> %ea, %eb
+; CHECK-NEXT:  Cost Model: Found costs of RThru:22 CodeSize:8 Lat:8 SizeLat:8 for: %r = mul <2 x i64> %ea, %eb
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
   %a = load <2 x i16>, ptr %p
@@ -288,7 +288,7 @@ define <2 x i64> @mul_v2i64_zext_i16_load_multiuse(ptr %p, ptr %q, ptr %s) {
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:7 CodeSize:1 Lat:1 SizeLat:1 for: store <2 x i16> %a, ptr %s, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %ea = zext <2 x i16> %a to <2 x i64>
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %eb = zext <2 x i16> %b to <2 x i64>
-; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <2 x i64> %ea, %eb
+; CHECK-NEXT:  Cost Model: Found costs of RThru:22 CodeSize:8 Lat:8 SizeLat:8 for: %r = mul <2 x i64> %ea, %eb
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
   %a = load <2 x i16>, ptr %p
@@ -306,7 +306,7 @@ define <4 x i64> @mul_v4i64_sext_i8_load(ptr %p, ptr %q) {
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %b = load <4 x i8>, ptr %q, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:7 CodeSize:1 Lat:1 SizeLat:1 for: %ea = sext <4 x i8> %a to <4 x i64>
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:7 CodeSize:1 Lat:1 SizeLat:1 for: %eb = sext <4 x i8> %b to <4 x i64>
-; CHECK-NEXT:  Cost Model: Found costs of RThru:4 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <4 x i64> %ea, %eb
+; CHECK-NEXT:  Cost Model: Found costs of RThru:44 CodeSize:16 Lat:16 SizeLat:16 for: %r = mul <4 x i64> %ea, %eb
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <4 x i64> %r
 ;
   %a = load <4 x i8>, ptr %p
@@ -323,7 +323,7 @@ define <4 x i64> @mul_v4i64_zext_i8_load(ptr %p, ptr %q) {
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %b = load <4 x i8>, ptr %q, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:7 CodeSize:1 Lat:1 SizeLat:1 for: %ea = zext <4 x i8> %a to <4 x i64>
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:7 CodeSize:1 Lat:1 SizeLat:1 for: %eb = zext <4 x i8> %b to <4 x i64>
-; CHECK-NEXT:  Cost Model: Found costs of RThru:4 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <4 x i64> %ea, %eb
+; CHECK-NEXT:  Cost Model: Found costs of RThru:44 CodeSize:16 Lat:16 SizeLat:16 for: %r = mul <4 x i64> %ea, %eb
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <4 x i64> %r
 ;
   %a = load <4 x i8>, ptr %p
@@ -352,7 +352,7 @@ define <2 x i64> @mul_v2i64_sext_i1(<2 x i1> %a, <2 x i1> %b) {
 ; CHECK-LABEL: 'mul_v2i64_sext_i1'
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %ea = sext <2 x i1> %a to <2 x i64>
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %eb = sext <2 x i1> %b to <2 x i64>
-; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <2 x i64> %ea, %eb
+; CHECK-NEXT:  Cost Model: Found costs of RThru:22 CodeSize:8 Lat:8 SizeLat:8 for: %r = mul <2 x i64> %ea, %eb
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
   %ea = sext <2 x i1> %a to <2 x i64>
@@ -419,7 +419,7 @@ define <2 x i64> @mul_v2i64_add_sext_multiuse(<2 x i32> %a, <2 x i32> %b, <2 x i
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %ec = sext <2 x i32> %c to <2 x i64>
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: store <2 x i64> %ea, ptr %p, align 8
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %s = add <2 x i64> %ea, %eb
-; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <2 x i64> %s, %ec
+; CHECK-NEXT:  Cost Model: Found costs of RThru:22 CodeSize:8 Lat:8 SizeLat:8 for: %r = mul <2 x i64> %s, %ec
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
   %ea = sext <2 x i32> %a to <2 x i64>
@@ -438,7 +438,7 @@ define <2 x i64> @mul_v2i64_sext_add(<2 x i32> %a, <2 x i32> %b, <2 x i32> %c) {
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %eb = sext <2 x i32> %b to <2 x i64>
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %ec = sext <2 x i32> %c to <2 x i64>
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %s = add <2 x i64> %ea, %eb
-; CHECK-NEXT:  Cost Model: Found costs of RThru:2 CodeSize:1 Lat:1 SizeLat:1 for: %r = mul <2 x i64> %ec, %s
+; CHECK-NEXT:  Cost Model: Found costs of RThru:22 CodeSize:8 Lat:8 SizeLat:8 for: %r = mul <2 x i64> %ec, %s
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
   %ea = sext <2 x i32> %a to <2 x i64>

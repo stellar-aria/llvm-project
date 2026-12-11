@@ -1428,6 +1428,99 @@ ARMTTIImpl::getNEONScalarizedCost(FixedVectorType *VTy,
   return VTy->getNumElements() * (LaneCost + 2 * ExtractCost + InsertCost);
 }
 
+namespace {
+/// The extensions that a VMULL can absorb from an operand of a v2i64 mul.
+enum VMULLExtKind : unsigned { VMULLNone = 0, VMULLSExt = 1, VMULLZExt = 2 };
+} // namespace
+
+/// Returns the VMULLExtKinds with which \p V is an extended operand of an
+/// i64 mul of \p NumElts lanes, mirroring isSignExtended and isZeroExtended in
+/// ARMISelLowering.cpp. \p V is a vector operand, or a scalar operand of one
+/// lane.
+static unsigned getVMULLExtKinds(const Value *V, unsigned NumElts) {
+  if (isa<SExtInst>(V) || isa<ZExtInst>(V)) {
+    const auto *Ext = cast<CastInst>(V);
+    unsigned Kind = isa<SExtInst>(Ext) ? VMULLSExt : VMULLZExt;
+    unsigned SrcBits = Ext->getSrcTy()->getScalarSizeInBits();
+    if (SrcBits > 32)
+      return VMULLNone;
+    // A source vector of 64 bits or more is legal, or is split into legal
+    // vectors, and is extended by VMOVLs.
+    if (SrcBits * NumElts >= 64)
+      return Kind;
+    // A narrower source vector is promoted. A load of two lanes folds into an
+    // extending load if it has no other uses; otherwise the lanes are
+    // scalarized.
+    if (const auto *Load = dyn_cast<LoadInst>(Ext->getOperand(0)))
+      return NumElts == 2 && Load->hasOneUse() ? Kind : VMULLNone;
+    // In a register, the promoted lanes are zero extended by an AND, but a
+    // sign extension becomes shifts that VMULL does not match.
+    return Kind == VMULLZExt ? Kind : VMULLNone;
+  }
+  const auto *C = dyn_cast<Constant>(V);
+  if (!C)
+    return VMULLNone;
+  // A constant is extended when every element fits in 32 bits.
+  auto GetEltKinds = [](const Constant *Elt) -> unsigned {
+    const auto *CI = dyn_cast_or_null<ConstantInt>(Elt);
+    if (!CI)
+      return VMULLNone;
+    return (CI->getValue().isSignedIntN(32) ? VMULLSExt : VMULLNone) |
+           (CI->getValue().isIntN(32) ? VMULLZExt : VMULLNone);
+  };
+  const auto *VTy = dyn_cast<FixedVectorType>(C->getType());
+  if (!VTy)
+    return GetEltKinds(C);
+  unsigned Kinds = VMULLSExt | VMULLZExt;
+  for (unsigned I = 0, E = VTy->getNumElements(); I != E; ++I)
+    Kinds &= GetEltKinds(C->getAggregateElement(I));
+  return Kinds;
+}
+
+/// Returns the VMULLExtKinds with which an i64 mul of \p A and \p B, of
+/// \p NumElts lanes, is lowered to VMULLs, mirroring LowerMUL in
+/// ARMISelLowering.cpp.
+static unsigned getVMULLKinds(const Value *A, const Value *B,
+                              unsigned NumElts) {
+  unsigned KindsB = getVMULLExtKinds(B, NumElts);
+  unsigned Kinds = getVMULLExtKinds(A, NumElts) & KindsB;
+  // (ext X +/- ext Y) * ext Z is a VMULL and a VMLAL or VMLSL.
+  const auto *AddSub = dyn_cast<BinaryOperator>(A);
+  if (!AddSub || (AddSub->getOpcode() != Instruction::Add &&
+                  AddSub->getOpcode() != Instruction::Sub))
+    return Kinds;
+  for (const Value *Op : AddSub->operands())
+    if (!isa<Constant>(Op) && !Op->hasOneUse())
+      return Kinds;
+  return Kinds | (KindsB & getVMULLExtKinds(AddSub->getOperand(0), NumElts) &
+                  getVMULLExtKinds(AddSub->getOperand(1), NumElts));
+}
+
+/// Returns true if an i64 mul of \p NumElts lanes, described as for
+/// getArithmeticInstrCost, is lowered to VMULLs.
+static bool isVMULL(unsigned NumElts, TTI::OperandValueInfo Op1Info,
+                    TTI::OperandValueInfo Op2Info, ArrayRef<const Value *> Args,
+                    ArrayRef<const Value *> Scalars) {
+  // A splat of a variable is not matched, nor is a loop-invariant operand,
+  // which reaches the loop in a register.
+  if ((Op1Info.isUniform() && !Op1Info.isConstant()) ||
+      (Op2Info.isUniform() && !Op2Info.isConstant()))
+    return false;
+  if (Args.size() == 2)
+    return getVMULLKinds(Args[0], Args[1], NumElts) != VMULLNone;
+  // SLP passes the scalar lanes instead of the operands.
+  if (Scalars.empty())
+    return false;
+  unsigned Kinds = VMULLSExt | VMULLZExt;
+  for (const Value *V : Scalars) {
+    const auto *Mul = dyn_cast<BinaryOperator>(V);
+    if (!Mul || Mul->getOpcode() != Instruction::Mul)
+      return false;
+    Kinds &= getVMULLKinds(Mul->getOperand(0), Mul->getOperand(1), NumElts);
+  }
+  return Kinds != VMULLNone;
+}
+
 InstructionCost ARMTTIImpl::getArithmeticInstrCost(
     unsigned Opcode, Type *Ty, TTI::TargetCostKind CostKind,
     TTI::OperandValueInfo Op1Info, TTI::OperandValueInfo Op2Info,
@@ -1497,6 +1590,20 @@ InstructionCost ARMTTIImpl::getArithmeticInstrCost(
 
     if (const auto *Entry = CostTableLookup(CostTbl, ISDOpcode, LT.second))
       return LT.first * Entry->Cost;
+
+    // NEON has no 64-bit vector multiply. LowerMUL turns a v2i64 mul into a
+    // VMULL when its operands are extended from 32 bits, and DAG combining
+    // turns a multiply by a power of two into shifts. Any other v2i64 mul is
+    // scalarized.
+    auto *VTy = dyn_cast<FixedVectorType>(Ty);
+    if (ISDOpcode == ISD::MUL && LT.second == MVT::v2i64 && VTy &&
+        !(Op2Info.isConstant() &&
+          (Op2Info.isPowerOf2() || Op2Info.isNegatedPowerOf2())) &&
+        !isVMULL(VTy->getNumElements(), Op1Info, Op2Info, Args, Scalars)) {
+      return getNEONScalarizedCost(
+          VTy, getArithmeticInstrCost(Opcode, VTy->getScalarType(), CostKind),
+          CostKind);
+    }
 
     InstructionCost Cost = BaseT::getArithmeticInstrCost(
         Opcode, Ty, CostKind, Op1Info, Op2Info);
@@ -2090,6 +2197,20 @@ ARMTTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
     if (ST->hasMVEIntegerOps())
       return 0;
     break;
+  case Intrinsic::smul_with_overflow:
+  case Intrinsic::umul_with_overflow: {
+    // On NEON, a v2i32 multiply with overflow is a VMULL, a VMOVN of the low
+    // halves and a VSHRN of the high halves, compared by a VCEQ (against the
+    // low halves shifted right by 31 if signed, else zero) and a VMVN. The
+    // generic cost would price its v2i64 multiply without operands, as if
+    // scalarized.
+    auto *VTy =
+        dyn_cast<FixedVectorType>(ICA.getReturnType()->getContainedType(0));
+    if (!ST->hasNEON() || !VTy || VTy->getNumElements() != 2 ||
+        !VTy->getElementType()->isIntegerTy(32))
+      break;
+    return Opc == Intrinsic::smul_with_overflow ? 6 : 5;
+  }
   case Intrinsic::smulh:
   case Intrinsic::umulh: {
     // NEON has no vector multiply-high. A 64-bit vector is a VMULL and a VSHRN
