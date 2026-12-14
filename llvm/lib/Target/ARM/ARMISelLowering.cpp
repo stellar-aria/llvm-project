@@ -840,6 +840,7 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
 
     for (auto VT : {MVT::v8i8, MVT::v4i16, MVT::v2i32, MVT::v16i8, MVT::v8i16,
                     MVT::v4i32}) {
+      setOperationAction(ISD::VECREDUCE_ADD, VT, Custom);
       setOperationAction(ISD::VECREDUCE_SMAX, VT, Custom);
       setOperationAction(ISD::VECREDUCE_UMAX, VT, Custom);
       setOperationAction(ISD::VECREDUCE_SMIN, VT, Custom);
@@ -10129,8 +10130,10 @@ static SDValue LowerVecReduceF(SDValue Op, SelectionDAG &DAG,
   return LowerVecReduce(Op, DAG, ST);
 }
 
-static SDValue LowerVecReduceMinMax(SDValue Op, SelectionDAG &DAG,
-                                    const ARMSubtarget *ST) {
+// Lower a NEON integer add or min/max reduction to a chain of pairwise
+// VPADD/VPMIN/VPMAX operations.
+static SDValue LowerVecReducePairwise(SDValue Op, SelectionDAG &DAG,
+                                      const ARMSubtarget *ST) {
   if (!ST->hasNEON())
     return SDValue();
 
@@ -10143,6 +10146,9 @@ static SDValue LowerVecReduceMinMax(SDValue Op, SelectionDAG &DAG,
   switch (Op->getOpcode()) {
   default:
     llvm_unreachable("Expected VECREDUCE opcode");
+  case ISD::VECREDUCE_ADD:
+    PairwiseIntrinsic = Intrinsic::arm_neon_vpadd;
+    break;
   case ISD::VECREDUCE_UMIN:
     PairwiseIntrinsic = Intrinsic::arm_neon_vpminu;
     break;
@@ -10165,7 +10171,7 @@ static SDValue LowerVecReduceMinMax(SDValue Op, SelectionDAG &DAG,
           NumActiveLanes == 2) &&
          "Only expected a power 2 vector size");
 
-  // Split 128-bit vectors, since vpmin/max takes 2 64-bit vectors.
+  // Split 128-bit vectors, since vpadd/vpmin/vpmax take 2 64-bit vectors.
   if (VT.is128BitVector()) {
     SDValue Lo, Hi;
     std::tie(Lo, Hi) = DAG.SplitVector(Op0, dl);
@@ -10189,6 +10195,9 @@ static SDValue LowerVecReduceMinMax(SDValue Op, SelectionDAG &DAG,
     switch (Op->getOpcode()) {
     default:
       llvm_unreachable("Expected VECREDUCE opcode");
+    case ISD::VECREDUCE_ADD:
+      Extend = ISD::ANY_EXTEND;
+      break;
     case ISD::VECREDUCE_UMIN:
     case ISD::VECREDUCE_UMAX:
       Extend = ISD::ZERO_EXTEND;
@@ -10580,11 +10589,12 @@ SDValue ARMTargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
   case ISD::VECREDUCE_FMIN:
   case ISD::VECREDUCE_FMAX:
     return LowerVecReduceF(Op, DAG, Subtarget);
+  case ISD::VECREDUCE_ADD:
   case ISD::VECREDUCE_UMIN:
   case ISD::VECREDUCE_UMAX:
   case ISD::VECREDUCE_SMIN:
   case ISD::VECREDUCE_SMAX:
-    return LowerVecReduceMinMax(Op, DAG, Subtarget);
+    return LowerVecReducePairwise(Op, DAG, Subtarget);
   case ISD::SDIVREM:
   case ISD::UDIVREM:       return LowerDivRem(Op, DAG);
   case ISD::DYNAMIC_STACKALLOC:
