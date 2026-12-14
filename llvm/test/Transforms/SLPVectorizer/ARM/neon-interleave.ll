@@ -8,69 +8,25 @@ define void @interleave_i16_8(ptr noalias %a, ptr noalias %b, ptr noalias %out) 
 ; CHECK-LABEL: define void @interleave_i16_8(
 ; CHECK-SAME: ptr noalias [[A:%.*]], ptr noalias [[B:%.*]], ptr noalias [[OUT:%.*]]) #[[ATTR0:[0-9]+]] {
 ; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i16, ptr [[A]], i32 0
-; CHECK-NEXT:    [[A0:%.*]] = load i16, ptr [[PA0]], align 2
 ; CHECK-NEXT:    [[PB0:%.*]] = getelementptr inbounds i16, ptr [[B]], i32 0
-; CHECK-NEXT:    [[B0:%.*]] = load i16, ptr [[PB0]], align 2
 ; CHECK-NEXT:    [[QA0:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 0
-; CHECK-NEXT:    store i16 [[A0]], ptr [[QA0]], align 2
-; CHECK-NEXT:    [[QB0:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 1
-; CHECK-NEXT:    store i16 [[B0]], ptr [[QB0]], align 2
-; CHECK-NEXT:    [[PA1:%.*]] = getelementptr inbounds i16, ptr [[A]], i32 1
-; CHECK-NEXT:    [[A1:%.*]] = load i16, ptr [[PA1]], align 2
-; CHECK-NEXT:    [[PB1:%.*]] = getelementptr inbounds i16, ptr [[B]], i32 1
-; CHECK-NEXT:    [[B1:%.*]] = load i16, ptr [[PB1]], align 2
-; CHECK-NEXT:    [[QA1:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 2
-; CHECK-NEXT:    store i16 [[A1]], ptr [[QA1]], align 2
-; CHECK-NEXT:    [[QB1:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 3
-; CHECK-NEXT:    store i16 [[B1]], ptr [[QB1]], align 2
-; CHECK-NEXT:    [[PA2:%.*]] = getelementptr inbounds i16, ptr [[A]], i32 2
-; CHECK-NEXT:    [[A2:%.*]] = load i16, ptr [[PA2]], align 2
-; CHECK-NEXT:    [[PB2:%.*]] = getelementptr inbounds i16, ptr [[B]], i32 2
-; CHECK-NEXT:    [[B2:%.*]] = load i16, ptr [[PB2]], align 2
-; CHECK-NEXT:    [[QA2:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 4
-; CHECK-NEXT:    store i16 [[A2]], ptr [[QA2]], align 2
-; CHECK-NEXT:    [[QB2:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 5
-; CHECK-NEXT:    store i16 [[B2]], ptr [[QB2]], align 2
-; CHECK-NEXT:    [[PA3:%.*]] = getelementptr inbounds i16, ptr [[A]], i32 3
-; CHECK-NEXT:    [[A3:%.*]] = load i16, ptr [[PA3]], align 2
-; CHECK-NEXT:    [[PB3:%.*]] = getelementptr inbounds i16, ptr [[B]], i32 3
-; CHECK-NEXT:    [[B3:%.*]] = load i16, ptr [[PB3]], align 2
-; CHECK-NEXT:    [[QA3:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 6
-; CHECK-NEXT:    store i16 [[A3]], ptr [[QA3]], align 2
-; CHECK-NEXT:    [[QB3:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 7
-; CHECK-NEXT:    store i16 [[B3]], ptr [[QB3]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = load <4 x i16>, ptr [[PA0]], align 2
+; CHECK-NEXT:    [[TMP2:%.*]] = load <4 x i16>, ptr [[PB0]], align 2
+; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <4 x i16> [[TMP1]], <4 x i16> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <4 x i16> [[TMP2]], <4 x i16> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
+; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i16> [[TMP1]], <4 x i16> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <8 x i16> [[TMP5]], <8 x i16> poison, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
+; CHECK-NEXT:    store <8 x i16> [[TMP6]], ptr [[QA0]], align 2
 ; CHECK-NEXT:    [[PA4:%.*]] = getelementptr inbounds i16, ptr [[A]], i32 4
-; CHECK-NEXT:    [[A4:%.*]] = load i16, ptr [[PA4]], align 2
 ; CHECK-NEXT:    [[PB4:%.*]] = getelementptr inbounds i16, ptr [[B]], i32 4
-; CHECK-NEXT:    [[B4:%.*]] = load i16, ptr [[PB4]], align 2
 ; CHECK-NEXT:    [[QA4:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 8
-; CHECK-NEXT:    store i16 [[A4]], ptr [[QA4]], align 2
-; CHECK-NEXT:    [[QB4:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 9
-; CHECK-NEXT:    store i16 [[B4]], ptr [[QB4]], align 2
-; CHECK-NEXT:    [[PA5:%.*]] = getelementptr inbounds i16, ptr [[A]], i32 5
-; CHECK-NEXT:    [[A5:%.*]] = load i16, ptr [[PA5]], align 2
-; CHECK-NEXT:    [[PB5:%.*]] = getelementptr inbounds i16, ptr [[B]], i32 5
-; CHECK-NEXT:    [[B5:%.*]] = load i16, ptr [[PB5]], align 2
-; CHECK-NEXT:    [[QA5:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 10
-; CHECK-NEXT:    store i16 [[A5]], ptr [[QA5]], align 2
-; CHECK-NEXT:    [[QB5:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 11
-; CHECK-NEXT:    store i16 [[B5]], ptr [[QB5]], align 2
-; CHECK-NEXT:    [[PA6:%.*]] = getelementptr inbounds i16, ptr [[A]], i32 6
-; CHECK-NEXT:    [[A6:%.*]] = load i16, ptr [[PA6]], align 2
-; CHECK-NEXT:    [[PB6:%.*]] = getelementptr inbounds i16, ptr [[B]], i32 6
-; CHECK-NEXT:    [[B6:%.*]] = load i16, ptr [[PB6]], align 2
-; CHECK-NEXT:    [[QA6:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 12
-; CHECK-NEXT:    store i16 [[A6]], ptr [[QA6]], align 2
-; CHECK-NEXT:    [[QB6:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 13
-; CHECK-NEXT:    store i16 [[B6]], ptr [[QB6]], align 2
-; CHECK-NEXT:    [[PA7:%.*]] = getelementptr inbounds i16, ptr [[A]], i32 7
-; CHECK-NEXT:    [[A7:%.*]] = load i16, ptr [[PA7]], align 2
-; CHECK-NEXT:    [[PB7:%.*]] = getelementptr inbounds i16, ptr [[B]], i32 7
-; CHECK-NEXT:    [[B7:%.*]] = load i16, ptr [[PB7]], align 2
-; CHECK-NEXT:    [[QA7:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 14
-; CHECK-NEXT:    store i16 [[A7]], ptr [[QA7]], align 2
-; CHECK-NEXT:    [[QB7:%.*]] = getelementptr inbounds i16, ptr [[OUT]], i32 15
-; CHECK-NEXT:    store i16 [[B7]], ptr [[QB7]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = load <4 x i16>, ptr [[PA4]], align 2
+; CHECK-NEXT:    [[TMP8:%.*]] = load <4 x i16>, ptr [[PB4]], align 2
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <4 x i16> [[TMP7]], <4 x i16> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <4 x i16> [[TMP8]], <4 x i16> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <4 x i16> [[TMP7]], <4 x i16> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <8 x i16> [[TMP11]], <8 x i16> poison, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
+; CHECK-NEXT:    store <8 x i16> [[TMP12]], ptr [[QA4]], align 2
 ; CHECK-NEXT:    ret void
 ;
   %pa0 = getelementptr inbounds i16, ptr %a, i32 0
@@ -144,37 +100,19 @@ define void @interleave_float_4(ptr noalias %a, ptr noalias %b, ptr noalias %out
 ; CHECK-LABEL: define void @interleave_float_4(
 ; CHECK-SAME: ptr noalias [[A:%.*]], ptr noalias [[B:%.*]], ptr noalias [[OUT:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds float, ptr [[A]], i32 0
-; CHECK-NEXT:    [[A0:%.*]] = load float, ptr [[PA0]], align 4
 ; CHECK-NEXT:    [[PB0:%.*]] = getelementptr inbounds float, ptr [[B]], i32 0
-; CHECK-NEXT:    [[B0:%.*]] = load float, ptr [[PB0]], align 4
 ; CHECK-NEXT:    [[QA0:%.*]] = getelementptr inbounds float, ptr [[OUT]], i32 0
-; CHECK-NEXT:    store float [[A0]], ptr [[QA0]], align 4
-; CHECK-NEXT:    [[QB0:%.*]] = getelementptr inbounds float, ptr [[OUT]], i32 1
-; CHECK-NEXT:    store float [[B0]], ptr [[QB0]], align 4
-; CHECK-NEXT:    [[PA1:%.*]] = getelementptr inbounds float, ptr [[A]], i32 1
-; CHECK-NEXT:    [[A1:%.*]] = load float, ptr [[PA1]], align 4
-; CHECK-NEXT:    [[PB1:%.*]] = getelementptr inbounds float, ptr [[B]], i32 1
-; CHECK-NEXT:    [[B1:%.*]] = load float, ptr [[PB1]], align 4
-; CHECK-NEXT:    [[QA1:%.*]] = getelementptr inbounds float, ptr [[OUT]], i32 2
-; CHECK-NEXT:    store float [[A1]], ptr [[QA1]], align 4
-; CHECK-NEXT:    [[QB1:%.*]] = getelementptr inbounds float, ptr [[OUT]], i32 3
-; CHECK-NEXT:    store float [[B1]], ptr [[QB1]], align 4
+; CHECK-NEXT:    [[TMP1:%.*]] = load <2 x float>, ptr [[PA0]], align 4
+; CHECK-NEXT:    [[TMP2:%.*]] = load <2 x float>, ptr [[PB0]], align 4
+; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <2 x float> [[TMP1]], <2 x float> [[TMP2]], <4 x i32> <i32 0, i32 2, i32 1, i32 3>
+; CHECK-NEXT:    store <4 x float> [[TMP3]], ptr [[QA0]], align 4
 ; CHECK-NEXT:    [[PA2:%.*]] = getelementptr inbounds float, ptr [[A]], i32 2
-; CHECK-NEXT:    [[A2:%.*]] = load float, ptr [[PA2]], align 4
 ; CHECK-NEXT:    [[PB2:%.*]] = getelementptr inbounds float, ptr [[B]], i32 2
-; CHECK-NEXT:    [[B2:%.*]] = load float, ptr [[PB2]], align 4
 ; CHECK-NEXT:    [[QA2:%.*]] = getelementptr inbounds float, ptr [[OUT]], i32 4
-; CHECK-NEXT:    store float [[A2]], ptr [[QA2]], align 4
-; CHECK-NEXT:    [[QB2:%.*]] = getelementptr inbounds float, ptr [[OUT]], i32 5
-; CHECK-NEXT:    store float [[B2]], ptr [[QB2]], align 4
-; CHECK-NEXT:    [[PA3:%.*]] = getelementptr inbounds float, ptr [[A]], i32 3
-; CHECK-NEXT:    [[A3:%.*]] = load float, ptr [[PA3]], align 4
-; CHECK-NEXT:    [[PB3:%.*]] = getelementptr inbounds float, ptr [[B]], i32 3
-; CHECK-NEXT:    [[B3:%.*]] = load float, ptr [[PB3]], align 4
-; CHECK-NEXT:    [[QA3:%.*]] = getelementptr inbounds float, ptr [[OUT]], i32 6
-; CHECK-NEXT:    store float [[A3]], ptr [[QA3]], align 4
-; CHECK-NEXT:    [[QB3:%.*]] = getelementptr inbounds float, ptr [[OUT]], i32 7
-; CHECK-NEXT:    store float [[B3]], ptr [[QB3]], align 4
+; CHECK-NEXT:    [[TMP4:%.*]] = load <2 x float>, ptr [[PA2]], align 4
+; CHECK-NEXT:    [[TMP5:%.*]] = load <2 x float>, ptr [[PB2]], align 4
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <2 x float> [[TMP4]], <2 x float> [[TMP5]], <4 x i32> <i32 0, i32 2, i32 1, i32 3>
+; CHECK-NEXT:    store <4 x float> [[TMP6]], ptr [[QA2]], align 4
 ; CHECK-NEXT:    ret void
 ;
   %pa0 = getelementptr inbounds float, ptr %a, i32 0

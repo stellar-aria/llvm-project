@@ -1242,6 +1242,38 @@ InstructionCost ARMTTIImpl::getMemcpyCost(const Instruction *I) const {
   return NumOps;
 }
 
+// Returns true if Mask is a VUZP, VZIP or VTRN of two VT registers: either
+// both results, or one result with the rest undefined (the generic cost model
+// pads a narrowing shuffle's mask that way). The two registers are either the
+// halves of a single source, or the low halves of two sources (the generic
+// cost model widens the sources of a widening shuffle that way).
+static bool isNEONTwoRegisterPermute(TTI::ShuffleKind Kind, ArrayRef<int> Mask,
+                                     MVT VT) {
+  if (Kind != TTI::SK_PermuteSingleSrc && Kind != TTI::SK_PermuteTwoSrc)
+    return false;
+
+  unsigned NumElts = VT.getVectorNumElements();
+  SmallVector<int, 32> M(Mask);
+  if (any_of(M, [&](int Elt) { return Elt >= (int)(2 * NumElts); })) {
+    // Use the low halves of both sources: move the second source's lanes
+    // [2N, 3N) down to [N, 2N).
+    for (int &Elt : M) {
+      if (Elt < 0 || (unsigned)Elt < NumElts)
+        continue;
+      if ((unsigned)Elt < 2 * NumElts || (unsigned)Elt >= 3 * NumElts)
+        return false;
+      Elt -= NumElts;
+    }
+  }
+
+  if (all_of(ArrayRef(M).drop_front(NumElts), [](int Elt) { return Elt < 0; }))
+    M.resize(NumElts);
+
+  unsigned Unused;
+  return isVUZPMask(M, VT, Unused) || isVZIPMask(M, VT, Unused) ||
+         isVTRNMask(M, VT, Unused);
+}
+
 InstructionCost ARMTTIImpl::getShuffleCost(
     TTI::ShuffleKind Kind, VectorType *DstTy, VectorType *SrcTy,
     TTI::TargetCostKind CostKind, ArrayRef<int> Mask, int Index,
@@ -1254,6 +1286,36 @@ InstructionCost ARMTTIImpl::getShuffleCost(
          "Expected the same scalar types");
 
   Kind = improveShuffleKindFromMask(Kind, Mask, SrcTy, Index, SubTp);
+
+  // On NEON, a subvector that is a whole D or Q register of the source is
+  // free to extract: it is just that register.
+  if (ST->hasNEON() && Kind == TTI::SK_ExtractSubvector && SubTp) {
+    std::pair<InstructionCost, MVT> SrcLT = getTypeLegalizationCost(SrcTy);
+    std::pair<InstructionCost, MVT> SubLT = getTypeLegalizationCost(SubTp);
+    if (SubLT.first == 1 && SubLT.second.isVector() &&
+        SrcLT.second.isVector() &&
+        SubLT.second.getScalarType() == SrcLT.second.getScalarType() &&
+        SubLT.second.getScalarSizeInBits() == SubTp->getScalarSizeInBits() &&
+        SubLT.second.getVectorNumElements() ==
+            cast<FixedVectorType>(SubTp)->getNumElements() &&
+        Index % SubLT.second.getVectorNumElements() == 0)
+      return 0;
+  }
+
+  // Inserting a whole D or Q register into the matching part of a wider
+  // vector is at most one register move.
+  if (ST->hasNEON() && Kind == TTI::SK_InsertSubvector && SubTp) {
+    std::pair<InstructionCost, MVT> DstLT = getTypeLegalizationCost(DstTy);
+    std::pair<InstructionCost, MVT> SubLT = getTypeLegalizationCost(SubTp);
+    if (SubLT.first == 1 && SubLT.second.isVector() && DstLT.second.isVector() &&
+        SubLT.second.getScalarType() == DstLT.second.getScalarType() &&
+        SubLT.second.getScalarSizeInBits() == SubTp->getScalarSizeInBits() &&
+        SubLT.second.getVectorNumElements() ==
+            cast<FixedVectorType>(SubTp)->getNumElements() &&
+        Index % SubLT.second.getVectorNumElements() == 0)
+      return 1;
+  }
+
   // Treat extractsubvector as single op permutation.
   bool IsExtractSubvector = Kind == TTI::SK_ExtractSubvector;
   if (IsExtractSubvector)
@@ -1341,6 +1403,38 @@ InstructionCost ARMTTIImpl::getShuffleCost(
            isVUZPMask(Mask, LT.second, Unused) ||
            isVUZP_v_undef_Mask(Mask, LT.second, Unused)))
         return LT.first;
+
+      // A source that legalizes to two registers can be split between them
+      // with one VUZP/VZIP/VTRN, which gives both results at once. This is
+      // how interleaved data is split and merged, e.g. a <16 x i16> of
+      // stereo frames. The same holds for two single-register sources
+      // interleaved into a two-register result.
+      // The source must fill its registers exactly, without promoted
+      // elements or padding lanes.
+      unsigned SrcElts = cast<FixedVectorType>(SrcTy)->getNumElements();
+      unsigned LegalElts =
+          LT.second.isVector() ? LT.second.getVectorNumElements() : 0;
+      bool ExactRegisters =
+          LT.second.isVector() &&
+          LT.second.getScalarSizeInBits() == SrcTy->getScalarSizeInBits() &&
+          ((LT.first == 1 && SrcElts == LegalElts) ||
+           (LT.first == 2 && SrcElts == 2 * LegalElts));
+      bool TwoRegisters =
+          ExactRegisters &&
+          (LT.first == 2 ||
+           (LT.first == 1 && Kind == TTI::SK_PermuteTwoSrc));
+      if (TwoRegisters && Mask.size() == 2 * LegalElts &&
+          isNEONTwoRegisterPermute(Kind, Mask, LT.second))
+        return 1;
+
+      // Likewise for the two D halves of a single Q register. That is one
+      // VZIP/VUZP/VTRN of the halves (VREV64 + VUZP/VZIP for 32-bit elements),
+      // which usually needs a register copy around it.
+      if (ExactRegisters && LT.first == 1 && LT.second.is128BitVector() &&
+          Kind == TTI::SK_PermuteSingleSrc && Mask.size() == LegalElts &&
+          isNEONTwoRegisterPermute(
+              Kind, Mask, LT.second.getHalfNumVectorElementsVT()))
+        return 2;
     }
   }
   if (ST->hasMVEIntegerOps()) {
