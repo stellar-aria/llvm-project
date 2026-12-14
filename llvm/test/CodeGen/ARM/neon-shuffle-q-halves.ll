@@ -7,42 +7,11 @@
 define <16 x i8> @zip_v16i8(<16 x i8> %v) {
 ; CHECK-LABEL: zip_v16i8:
 ; CHECK:       @ %bb.0:
-; CHECK-NEXT:    .save {r4, r5, r6, r7, r11, lr}
-; CHECK-NEXT:    push {r4, r5, r6, r7, r11, lr}
-; CHECK-NEXT:    vmov.u8 r0, d0[0]
-; CHECK-NEXT:    vmov.u8 r1, d0[4]
-; CHECK-NEXT:    vmov.u8 r2, d1[0]
-; CHECK-NEXT:    vmov.u8 r3, d1[4]
-; CHECK-NEXT:    vmov.u8 r12, d0[1]
-; CHECK-NEXT:    vmov.u8 lr, d0[5]
-; CHECK-NEXT:    vmov.u8 r4, d1[1]
-; CHECK-NEXT:    vmov.u8 r7, d1[5]
-; CHECK-NEXT:    vmov.u8 r5, d0[3]
-; CHECK-NEXT:    vmov.u8 r6, d0[7]
-; CHECK-NEXT:    vmov.8 d16[0], r0
-; CHECK-NEXT:    vmov.u8 r0, d0[2]
-; CHECK-NEXT:    vmov.8 d17[0], r1
-; CHECK-NEXT:    vmov.u8 r1, d0[6]
-; CHECK-NEXT:    vmov.8 d16[1], r2
-; CHECK-NEXT:    vmov.u8 r2, d1[2]
-; CHECK-NEXT:    vmov.8 d17[1], r3
-; CHECK-NEXT:    vmov.u8 r3, d1[6]
-; CHECK-NEXT:    vmov.8 d16[2], r12
-; CHECK-NEXT:    vmov.8 d17[2], lr
-; CHECK-NEXT:    vmov.8 d16[3], r4
-; CHECK-NEXT:    vmov.u8 r4, d1[3]
-; CHECK-NEXT:    vmov.8 d17[3], r7
-; CHECK-NEXT:    vmov.u8 r7, d1[7]
-; CHECK-NEXT:    vmov.8 d16[4], r0
-; CHECK-NEXT:    vmov.8 d17[4], r1
-; CHECK-NEXT:    vmov.8 d16[5], r2
-; CHECK-NEXT:    vmov.8 d17[5], r3
-; CHECK-NEXT:    vmov.8 d16[6], r5
-; CHECK-NEXT:    vmov.8 d17[6], r6
-; CHECK-NEXT:    vmov.8 d16[7], r4
-; CHECK-NEXT:    vmov.8 d17[7], r7
+; CHECK-NEXT:    vorr d16, d0, d0
+; CHECK-NEXT:    vzip.8 d16, d1
+; CHECK-NEXT:    vorr d17, d1, d1
 ; CHECK-NEXT:    vorr q0, q8, q8
-; CHECK-NEXT:    pop {r4, r5, r6, r7, r11, pc}
+; CHECK-NEXT:    bx lr
   %r = shufflevector <16 x i8> %v, <16 x i8> poison, <16 x i32> <i32 0, i32 8, i32 1, i32 9, i32 2, i32 10, i32 3, i32 11, i32 4, i32 12, i32 5, i32 13, i32 6, i32 14, i32 7, i32 15>
   ret <16 x i8> %r
 }
@@ -50,42 +19,11 @@ define <16 x i8> @zip_v16i8(<16 x i8> %v) {
 define <16 x i8> @uzp_v16i8(<16 x i8> %v) {
 ; CHECK-LABEL: uzp_v16i8:
 ; CHECK:       @ %bb.0:
-; CHECK-NEXT:    .save {r4, r5, r6, r7, r11, lr}
-; CHECK-NEXT:    push {r4, r5, r6, r7, r11, lr}
-; CHECK-NEXT:    vmov.u8 r0, d0[0]
-; CHECK-NEXT:    vmov.u8 r1, d0[1]
-; CHECK-NEXT:    vmov.u8 r2, d0[2]
-; CHECK-NEXT:    vmov.u8 r3, d0[3]
-; CHECK-NEXT:    vmov.u8 r12, d0[4]
-; CHECK-NEXT:    vmov.u8 lr, d0[5]
-; CHECK-NEXT:    vmov.u8 r4, d0[6]
-; CHECK-NEXT:    vmov.u8 r7, d0[7]
-; CHECK-NEXT:    vmov.u8 r5, d1[4]
-; CHECK-NEXT:    vmov.u8 r6, d1[5]
-; CHECK-NEXT:    vmov.8 d16[0], r0
-; CHECK-NEXT:    vmov.u8 r0, d1[0]
-; CHECK-NEXT:    vmov.8 d17[0], r1
-; CHECK-NEXT:    vmov.u8 r1, d1[1]
-; CHECK-NEXT:    vmov.8 d16[1], r2
-; CHECK-NEXT:    vmov.u8 r2, d1[2]
-; CHECK-NEXT:    vmov.8 d17[1], r3
-; CHECK-NEXT:    vmov.u8 r3, d1[3]
-; CHECK-NEXT:    vmov.8 d16[2], r12
-; CHECK-NEXT:    vmov.8 d17[2], lr
-; CHECK-NEXT:    vmov.8 d16[3], r4
-; CHECK-NEXT:    vmov.u8 r4, d1[6]
-; CHECK-NEXT:    vmov.8 d17[3], r7
-; CHECK-NEXT:    vmov.u8 r7, d1[7]
-; CHECK-NEXT:    vmov.8 d16[4], r0
-; CHECK-NEXT:    vmov.8 d17[4], r1
-; CHECK-NEXT:    vmov.8 d16[5], r2
-; CHECK-NEXT:    vmov.8 d17[5], r3
-; CHECK-NEXT:    vmov.8 d16[6], r5
-; CHECK-NEXT:    vmov.8 d17[6], r6
-; CHECK-NEXT:    vmov.8 d16[7], r4
-; CHECK-NEXT:    vmov.8 d17[7], r7
+; CHECK-NEXT:    vorr d16, d0, d0
+; CHECK-NEXT:    vuzp.8 d16, d1
+; CHECK-NEXT:    vorr d17, d1, d1
 ; CHECK-NEXT:    vorr q0, q8, q8
-; CHECK-NEXT:    pop {r4, r5, r6, r7, r11, pc}
+; CHECK-NEXT:    bx lr
   %r = shufflevector <16 x i8> %v, <16 x i8> poison, <16 x i32> <i32 0, i32 2, i32 4, i32 6, i32 8, i32 10, i32 12, i32 14, i32 1, i32 3, i32 5, i32 7, i32 9, i32 11, i32 13, i32 15>
   ret <16 x i8> %r
 }
@@ -93,42 +31,11 @@ define <16 x i8> @uzp_v16i8(<16 x i8> %v) {
 define <16 x i8> @trn_v16i8(<16 x i8> %v) {
 ; CHECK-LABEL: trn_v16i8:
 ; CHECK:       @ %bb.0:
-; CHECK-NEXT:    .save {r4, r5, r6, r7, r11, lr}
-; CHECK-NEXT:    push {r4, r5, r6, r7, r11, lr}
-; CHECK-NEXT:    vmov.u8 r0, d0[0]
-; CHECK-NEXT:    vmov.u8 r1, d0[1]
-; CHECK-NEXT:    vmov.u8 r2, d1[0]
-; CHECK-NEXT:    vmov.u8 r3, d1[1]
-; CHECK-NEXT:    vmov.u8 r12, d0[2]
-; CHECK-NEXT:    vmov.u8 lr, d0[3]
-; CHECK-NEXT:    vmov.u8 r4, d1[2]
-; CHECK-NEXT:    vmov.u8 r7, d1[3]
-; CHECK-NEXT:    vmov.u8 r5, d0[6]
-; CHECK-NEXT:    vmov.u8 r6, d0[7]
-; CHECK-NEXT:    vmov.8 d16[0], r0
-; CHECK-NEXT:    vmov.u8 r0, d0[4]
-; CHECK-NEXT:    vmov.8 d17[0], r1
-; CHECK-NEXT:    vmov.u8 r1, d0[5]
-; CHECK-NEXT:    vmov.8 d16[1], r2
-; CHECK-NEXT:    vmov.u8 r2, d1[4]
-; CHECK-NEXT:    vmov.8 d17[1], r3
-; CHECK-NEXT:    vmov.u8 r3, d1[5]
-; CHECK-NEXT:    vmov.8 d16[2], r12
-; CHECK-NEXT:    vmov.8 d17[2], lr
-; CHECK-NEXT:    vmov.8 d16[3], r4
-; CHECK-NEXT:    vmov.u8 r4, d1[6]
-; CHECK-NEXT:    vmov.8 d17[3], r7
-; CHECK-NEXT:    vmov.u8 r7, d1[7]
-; CHECK-NEXT:    vmov.8 d16[4], r0
-; CHECK-NEXT:    vmov.8 d17[4], r1
-; CHECK-NEXT:    vmov.8 d16[5], r2
-; CHECK-NEXT:    vmov.8 d17[5], r3
-; CHECK-NEXT:    vmov.8 d16[6], r5
-; CHECK-NEXT:    vmov.8 d17[6], r6
-; CHECK-NEXT:    vmov.8 d16[7], r4
-; CHECK-NEXT:    vmov.8 d17[7], r7
+; CHECK-NEXT:    vorr d16, d0, d0
+; CHECK-NEXT:    vtrn.8 d16, d1
+; CHECK-NEXT:    vorr d17, d1, d1
 ; CHECK-NEXT:    vorr q0, q8, q8
-; CHECK-NEXT:    pop {r4, r5, r6, r7, r11, pc}
+; CHECK-NEXT:    bx lr
   %r = shufflevector <16 x i8> %v, <16 x i8> poison, <16 x i32> <i32 0, i32 8, i32 2, i32 10, i32 4, i32 12, i32 6, i32 14, i32 1, i32 9, i32 3, i32 11, i32 5, i32 13, i32 7, i32 15>
   ret <16 x i8> %r
 }
@@ -136,25 +43,11 @@ define <16 x i8> @trn_v16i8(<16 x i8> %v) {
 define <8 x i16> @zip_v8i16(<8 x i16> %v) {
 ; CHECK-LABEL: zip_v8i16:
 ; CHECK:       @ %bb.0:
-; CHECK-NEXT:    .save {r4, r5, r11, lr}
-; CHECK-NEXT:    push {r4, r5, r11, lr}
-; CHECK-NEXT:    vmov.u16 r0, d0[0]
-; CHECK-NEXT:    vmov.u16 r1, d0[2]
-; CHECK-NEXT:    vmov.u16 r2, d1[0]
-; CHECK-NEXT:    vmov.u16 r3, d1[2]
-; CHECK-NEXT:    vmov.u16 r12, d0[1]
-; CHECK-NEXT:    vmov.u16 lr, d0[3]
-; CHECK-NEXT:    vmov.u16 r4, d1[1]
-; CHECK-NEXT:    vmov.u16 r5, d1[3]
-; CHECK-NEXT:    vmov.16 d0[0], r0
-; CHECK-NEXT:    vmov.16 d1[0], r1
-; CHECK-NEXT:    vmov.16 d0[1], r2
-; CHECK-NEXT:    vmov.16 d1[1], r3
-; CHECK-NEXT:    vmov.16 d0[2], r12
-; CHECK-NEXT:    vmov.16 d1[2], lr
-; CHECK-NEXT:    vmov.16 d0[3], r4
-; CHECK-NEXT:    vmov.16 d1[3], r5
-; CHECK-NEXT:    pop {r4, r5, r11, pc}
+; CHECK-NEXT:    vorr d16, d0, d0
+; CHECK-NEXT:    vzip.16 d16, d1
+; CHECK-NEXT:    vorr d17, d1, d1
+; CHECK-NEXT:    vorr q0, q8, q8
+; CHECK-NEXT:    bx lr
   %r = shufflevector <8 x i16> %v, <8 x i16> poison, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
   ret <8 x i16> %r
 }
@@ -162,25 +55,11 @@ define <8 x i16> @zip_v8i16(<8 x i16> %v) {
 define <8 x i16> @uzp_v8i16(<8 x i16> %v) {
 ; CHECK-LABEL: uzp_v8i16:
 ; CHECK:       @ %bb.0:
-; CHECK-NEXT:    .save {r4, r5, r11, lr}
-; CHECK-NEXT:    push {r4, r5, r11, lr}
-; CHECK-NEXT:    vmov.u16 r0, d0[0]
-; CHECK-NEXT:    vmov.u16 r1, d0[1]
-; CHECK-NEXT:    vmov.u16 r2, d0[2]
-; CHECK-NEXT:    vmov.u16 r3, d0[3]
-; CHECK-NEXT:    vmov.u16 r12, d1[0]
-; CHECK-NEXT:    vmov.u16 lr, d1[1]
-; CHECK-NEXT:    vmov.u16 r4, d1[2]
-; CHECK-NEXT:    vmov.u16 r5, d1[3]
-; CHECK-NEXT:    vmov.16 d0[0], r0
-; CHECK-NEXT:    vmov.16 d1[0], r1
-; CHECK-NEXT:    vmov.16 d0[1], r2
-; CHECK-NEXT:    vmov.16 d1[1], r3
-; CHECK-NEXT:    vmov.16 d0[2], r12
-; CHECK-NEXT:    vmov.16 d1[2], lr
-; CHECK-NEXT:    vmov.16 d0[3], r4
-; CHECK-NEXT:    vmov.16 d1[3], r5
-; CHECK-NEXT:    pop {r4, r5, r11, pc}
+; CHECK-NEXT:    vorr d16, d0, d0
+; CHECK-NEXT:    vuzp.16 d16, d1
+; CHECK-NEXT:    vorr d17, d1, d1
+; CHECK-NEXT:    vorr q0, q8, q8
+; CHECK-NEXT:    bx lr
   %r = shufflevector <8 x i16> %v, <8 x i16> poison, <8 x i32> <i32 0, i32 2, i32 4, i32 6, i32 1, i32 3, i32 5, i32 7>
   ret <8 x i16> %r
 }
@@ -188,25 +67,11 @@ define <8 x i16> @uzp_v8i16(<8 x i16> %v) {
 define <8 x i16> @trn_v8i16(<8 x i16> %v) {
 ; CHECK-LABEL: trn_v8i16:
 ; CHECK:       @ %bb.0:
-; CHECK-NEXT:    .save {r4, r5, r11, lr}
-; CHECK-NEXT:    push {r4, r5, r11, lr}
-; CHECK-NEXT:    vmov.u16 r0, d0[0]
-; CHECK-NEXT:    vmov.u16 r1, d0[1]
-; CHECK-NEXT:    vmov.u16 r2, d1[0]
-; CHECK-NEXT:    vmov.u16 r3, d1[1]
-; CHECK-NEXT:    vmov.u16 r12, d0[2]
-; CHECK-NEXT:    vmov.u16 lr, d0[3]
-; CHECK-NEXT:    vmov.u16 r4, d1[2]
-; CHECK-NEXT:    vmov.u16 r5, d1[3]
-; CHECK-NEXT:    vmov.16 d0[0], r0
-; CHECK-NEXT:    vmov.16 d1[0], r1
-; CHECK-NEXT:    vmov.16 d0[1], r2
-; CHECK-NEXT:    vmov.16 d1[1], r3
-; CHECK-NEXT:    vmov.16 d0[2], r12
-; CHECK-NEXT:    vmov.16 d1[2], lr
-; CHECK-NEXT:    vmov.16 d0[3], r4
-; CHECK-NEXT:    vmov.16 d1[3], r5
-; CHECK-NEXT:    pop {r4, r5, r11, pc}
+; CHECK-NEXT:    vorr d16, d0, d0
+; CHECK-NEXT:    vtrn.16 d16, d1
+; CHECK-NEXT:    vorr d17, d1, d1
+; CHECK-NEXT:    vorr q0, q8, q8
+; CHECK-NEXT:    bx lr
   %r = shufflevector <8 x i16> %v, <8 x i16> poison, <8 x i32> <i32 0, i32 4, i32 2, i32 6, i32 1, i32 5, i32 3, i32 7>
   ret <8 x i16> %r
 }

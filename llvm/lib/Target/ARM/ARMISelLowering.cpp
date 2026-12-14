@@ -8692,9 +8692,21 @@ static SDValue LowerVECTOR_SHUFFLE(SDValue Op, SelectionDAG &DAG,
     // ->
     //   concat(VZIP(v1, v2):0, :1)
     //
-    if (ST->hasNEON() && V1->getOpcode() == ISD::CONCAT_VECTORS && V2->isUndef()) {
-      SDValue SubV1 = V1->getOperand(0);
-      SDValue SubV2 = V1->getOperand(1);
+    // Other Q register sources with 8 or 16-bit elements are split into
+    // their D halves the same way, which is free. Without subregister
+    // liveness this can cost a few register copies, which is still far
+    // cheaper than the lane-by-lane fallback; 32-bit elements already have a
+    // two-instruction lowering.
+    if (ST->hasNEON() && V2->isUndef() &&
+        (V1->getOpcode() == ISD::CONCAT_VECTORS ||
+         (VT.is128BitVector() && EltSize <= 16))) {
+      SDValue SubV1, SubV2;
+      if (V1->getOpcode() == ISD::CONCAT_VECTORS) {
+        SubV1 = V1->getOperand(0);
+        SubV2 = V1->getOperand(1);
+      } else {
+        std::tie(SubV1, SubV2) = DAG.SplitVector(V1, dl);
+      }
       EVT SubVT = SubV1.getValueType();
 
       // We expect these to have been canonicalized to -1.
