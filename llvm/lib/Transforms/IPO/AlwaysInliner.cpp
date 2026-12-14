@@ -119,7 +119,15 @@ bool AlwaysInlineImpl(
 
     F.removeDeadConstantUsers();
     if (F.hasFnAttribute(Attribute::AlwaysInline) && F.isDefTriviallyDead()) {
-      if (F.hasComdat()) {
+      // A comdat can only go once every member is dead, which for a shared
+      // comdat is known only after the loop. getUsers() holds every
+      // GlobalObject in the comdat, so a comdat with F as its only user dies
+      // with F: erase F now, as if it had no comdat. That is the case for
+      // most C++ inline functions on ELF and COFF, and holding each one until
+      // the end keeps every layer of a deep always_inline chain expanded at
+      // once.
+      const Comdat *C = F.getComdat();
+      if (C && C->getUsers().size() > 1) {
         InlinedComdatFunctions.push_back(&F);
       } else {
         // F is about to be freed, and a dead function needs no flattening:
