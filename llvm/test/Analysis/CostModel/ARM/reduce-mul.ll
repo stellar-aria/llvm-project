@@ -33,10 +33,10 @@ define i32 @reduce_i32(i32 %arg) {
 ; V8M-NEXT:  Cost Model: Found costs of 1 for: ret i32 undef
 ;
 ; NEON-LABEL: 'reduce_i32'
-; NEON-NEXT:  Cost Model: Found costs of 16 for: %V2 = call i32 @llvm.vector.reduce.mul.v2i32(<2 x i32> undef)
-; NEON-NEXT:  Cost Model: Found costs of RThru:55 CodeSize:53 Lat:53 SizeLat:53 for: %V4 = call i32 @llvm.vector.reduce.mul.v4i32(<4 x i32> undef)
-; NEON-NEXT:  Cost Model: Found costs of RThru:81 CodeSize:78 Lat:78 SizeLat:78 for: %V8 = call i32 @llvm.vector.reduce.mul.v8i32(<8 x i32> undef)
-; NEON-NEXT:  Cost Model: Found costs of RThru:133 CodeSize:127 Lat:127 SizeLat:127 for: %V16 = call i32 @llvm.vector.reduce.mul.v16i32(<16 x i32> undef)
+; NEON-NEXT:  Cost Model: Found costs of 7 for: %V2 = call i32 @llvm.vector.reduce.mul.v2i32(<2 x i32> undef)
+; NEON-NEXT:  Cost Model: Found costs of 8 for: %V4 = call i32 @llvm.vector.reduce.mul.v4i32(<4 x i32> undef)
+; NEON-NEXT:  Cost Model: Found costs of RThru:10 CodeSize:9 Lat:9 SizeLat:9 for: %V8 = call i32 @llvm.vector.reduce.mul.v8i32(<8 x i32> undef)
+; NEON-NEXT:  Cost Model: Found costs of RThru:14 CodeSize:10 Lat:10 SizeLat:10 for: %V16 = call i32 @llvm.vector.reduce.mul.v16i32(<16 x i32> undef)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 undef
 ;
 ; MVE-LABEL: 'reduce_i32'
@@ -62,10 +62,10 @@ define i32 @reduce_i16(i32 %arg) {
 ; V8M-NEXT:  Cost Model: Found costs of 1 for: ret i32 undef
 ;
 ; NEON-LABEL: 'reduce_i16'
-; NEON-NEXT:  Cost Model: Found costs of 16 for: %V2 = call i16 @llvm.vector.reduce.mul.v2i16(<2 x i16> undef)
-; NEON-NEXT:  Cost Model: Found costs of 53 for: %V4 = call i16 @llvm.vector.reduce.mul.v4i16(<4 x i16> undef)
-; NEON-NEXT:  Cost Model: Found costs of RThru:153 CodeSize:150 Lat:150 SizeLat:150 for: %V8 = call i16 @llvm.vector.reduce.mul.v8i16(<8 x i16> undef)
-; NEON-NEXT:  Cost Model: Found costs of RThru:203 CodeSize:199 Lat:199 SizeLat:199 for: %V16 = call i16 @llvm.vector.reduce.mul.v16i16(<16 x i16> undef)
+; NEON-NEXT:  Cost Model: Found costs of 7 for: %V2 = call i16 @llvm.vector.reduce.mul.v2i16(<2 x i16> undef)
+; NEON-NEXT:  Cost Model: Found costs of 15 for: %V4 = call i16 @llvm.vector.reduce.mul.v4i16(<4 x i16> undef)
+; NEON-NEXT:  Cost Model: Found costs of 16 for: %V8 = call i16 @llvm.vector.reduce.mul.v8i16(<8 x i16> undef)
+; NEON-NEXT:  Cost Model: Found costs of RThru:18 CodeSize:17 Lat:17 SizeLat:17 for: %V16 = call i16 @llvm.vector.reduce.mul.v16i16(<16 x i16> undef)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 undef
 ;
 ; MVE-LABEL: 'reduce_i16'
@@ -92,11 +92,11 @@ define i32 @reduce_i8(i32 %arg) {
 ; V8M-NEXT:  Cost Model: Found costs of 1 for: ret i32 undef
 ;
 ; NEON-LABEL: 'reduce_i8'
-; NEON-NEXT:  Cost Model: Found costs of 16 for: %V2 = call i8 @llvm.vector.reduce.mul.v2i8(<2 x i8> undef)
-; NEON-NEXT:  Cost Model: Found costs of 53 for: %V4 = call i8 @llvm.vector.reduce.mul.v4i8(<4 x i8> undef)
-; NEON-NEXT:  Cost Model: Found costs of 150 for: %V8 = call i8 @llvm.vector.reduce.mul.v8i8(<8 x i8> undef)
-; NEON-NEXT:  Cost Model: Found costs of 391 for: %V16 = call i8 @llvm.vector.reduce.mul.v16i8(<16 x i8> undef)
-; NEON-NEXT:  Cost Model: Found costs of 488 for: %V32 = call i8 @llvm.vector.reduce.mul.v32i8(<32 x i8> undef)
+; NEON-NEXT:  Cost Model: Found costs of 7 for: %V2 = call i8 @llvm.vector.reduce.mul.v2i8(<2 x i8> undef)
+; NEON-NEXT:  Cost Model: Found costs of 15 for: %V4 = call i8 @llvm.vector.reduce.mul.v4i8(<4 x i8> undef)
+; NEON-NEXT:  Cost Model: Found costs of 31 for: %V8 = call i8 @llvm.vector.reduce.mul.v8i8(<8 x i8> undef)
+; NEON-NEXT:  Cost Model: Found costs of 32 for: %V16 = call i8 @llvm.vector.reduce.mul.v16i8(<16 x i8> undef)
+; NEON-NEXT:  Cost Model: Found costs of 33 for: %V32 = call i8 @llvm.vector.reduce.mul.v32i8(<32 x i8> undef)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 undef
 ;
 ; MVE-LABEL: 'reduce_i8'

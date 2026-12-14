@@ -1889,7 +1889,26 @@ ARMTTIImpl::getArithmeticReductionCost(unsigned Opcode, VectorType *ValTy,
                getArithmeticInstrCost(Opcode, ValTy->getElementType(), CostKind);
   }
 
-  if ((ISD == ISD::AND || ISD == ISD::OR || ISD == ISD::XOR) &&
+  // NEON integer add reductions are lowered to a chain of pairwise VPADDs
+  // (VADD.i64 for v2i64), after adding together the legal parts of a wider
+  // vector, followed by one lane move to a core register.
+  if (ST->hasNEON() && ISD == ISD::ADD &&
+      isPowerOf2_32(cast<FixedVectorType>(ValTy)->getNumElements())) {
+    std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(ValTy);
+    if (LT.second.isVector()) {
+      Type *LegalTy = EVT(LT.second).getTypeForEVT(ValTy->getContext());
+      return (LT.first - 1) *
+                 getArithmeticInstrCost(Instruction::Add, LegalTy, CostKind) +
+             Log2_32(LT.second.getVectorNumElements()) +
+             getVectorInstrCost(Instruction::ExtractElement, LegalTy, CostKind,
+                                0, nullptr, nullptr);
+    }
+  }
+
+  // NEON has no vector mul reduction, so like the bitwise reductions below it
+  // halves the vector down to 64 bits and finishes on scalars.
+  bool IsNEONMul = ST->hasNEON() && ISD == ISD::MUL && EltSize <= 32;
+  if ((ISD == ISD::AND || ISD == ISD::OR || ISD == ISD::XOR || IsNEONMul) &&
       (EltSize == 64 || EltSize == 32 || EltSize == 16 || EltSize == 8)) {
     unsigned NumElts = cast<FixedVectorType>(ValTy)->getNumElements();
     unsigned VecLimit =
@@ -1910,8 +1929,16 @@ ARMTTIImpl::getArithmeticReductionCost(unsigned Opcode, VectorType *ValTy,
       NumElts /= 2;
     }
 
-    // From here we extract the elements and perform the and/or/xor.
+    // From here we extract the elements and perform the and/or/xor/mul.
+    // NEON mul pays the usual cross-class cost for each lane move, like the
+    // add and min/max reductions.
     InstructionCost ExtractCost = NumElts;
+    if (IsNEONMul)
+      ExtractCost =
+          NumElts * getVectorInstrCost(
+                        Instruction::ExtractElement,
+                        FixedVectorType::get(ValTy->getElementType(), NumElts),
+                        CostKind, 0, nullptr, nullptr);
     return VecCost + ExtractCost +
            (NumElts - 1) * getArithmeticInstrCost(
                                Opcode, ValTy->getElementType(), CostKind);
@@ -2042,6 +2069,21 @@ ARMTTIImpl::getMinMaxReductionCost(Intrinsic::ID IID, VectorType *Ty,
   if (IID == Intrinsic::smin || IID == Intrinsic::smax ||
       IID == Intrinsic::umin || IID == Intrinsic::umax) {
     std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(Ty);
+
+    // NEON lowers these to a chain of pairwise VPMIN/VPMAX, after combining
+    // the legal parts of a wider vector, followed by one lane move to a core
+    // register. There is no 64-bit form.
+    if (ST->hasNEON()) {
+      if (!LT.second.isVector() || LT.second.getScalarSizeInBits() > 32 ||
+          !isPowerOf2_32(cast<FixedVectorType>(Ty)->getNumElements()))
+        return BaseT::getMinMaxReductionCost(IID, Ty, FMF, CostKind);
+      Type *LegalTy = EVT(LT.second).getTypeForEVT(Ty->getContext());
+      IntrinsicCostAttributes ICA(IID, LegalTy, {LegalTy, LegalTy}, FMF);
+      return (LT.first - 1) * getIntrinsicInstrCost(ICA, CostKind) +
+             Log2_32(LT.second.getVectorNumElements()) +
+             getVectorInstrCost(Instruction::ExtractElement, LegalTy, CostKind,
+                                0, nullptr, nullptr);
+    }
 
     // All costs are the same for u/s min/max.  These lower to vminv, which are
     // given a slightly higher cost as they tend to take multiple cycles for

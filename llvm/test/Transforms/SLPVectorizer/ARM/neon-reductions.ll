@@ -7,16 +7,8 @@
 define i32 @add_v4i32(ptr %p) {
 ; CHECK-LABEL: define i32 @add_v4i32(
 ; CHECK-SAME: ptr [[P:%.*]]) #[[ATTR0:[0-9]+]] {
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 1
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 2
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 3
-; CHECK-NEXT:    [[A0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[A1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[A2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[A3:%.*]] = load i32, ptr [[P3]], align 4
-; CHECK-NEXT:    [[S1:%.*]] = add i32 [[A1]], [[A0]]
-; CHECK-NEXT:    [[S2:%.*]] = add i32 [[A2]], [[S1]]
-; CHECK-NEXT:    [[S3:%.*]] = add i32 [[A3]], [[S2]]
+; CHECK-NEXT:    [[TMP1:%.*]] = load <4 x i32>, ptr [[P]], align 4
+; CHECK-NEXT:    [[S3:%.*]] = call i32 @llvm.vector.reduce.add.v4i32(<4 x i32> [[TMP1]])
 ; CHECK-NEXT:    ret i32 [[S3]]
 ;
   %p1 = getelementptr inbounds i32, ptr %p, i32 1
@@ -35,28 +27,8 @@ define i32 @add_v4i32(ptr %p) {
 define i16 @add_v8i16(ptr %p) {
 ; CHECK-LABEL: define i16 @add_v8i16(
 ; CHECK-SAME: ptr [[P:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 1
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 2
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 3
-; CHECK-NEXT:    [[P4:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 4
-; CHECK-NEXT:    [[P5:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 5
-; CHECK-NEXT:    [[P6:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 6
-; CHECK-NEXT:    [[P7:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 7
-; CHECK-NEXT:    [[A0:%.*]] = load i16, ptr [[P]], align 2
-; CHECK-NEXT:    [[A1:%.*]] = load i16, ptr [[P1]], align 2
-; CHECK-NEXT:    [[A2:%.*]] = load i16, ptr [[P2]], align 2
-; CHECK-NEXT:    [[A3:%.*]] = load i16, ptr [[P3]], align 2
-; CHECK-NEXT:    [[A4:%.*]] = load i16, ptr [[P4]], align 2
-; CHECK-NEXT:    [[A5:%.*]] = load i16, ptr [[P5]], align 2
-; CHECK-NEXT:    [[A6:%.*]] = load i16, ptr [[P6]], align 2
-; CHECK-NEXT:    [[A7:%.*]] = load i16, ptr [[P7]], align 2
-; CHECK-NEXT:    [[S1:%.*]] = add i16 [[A0]], [[A1]]
-; CHECK-NEXT:    [[S2:%.*]] = add i16 [[S1]], [[A2]]
-; CHECK-NEXT:    [[S3:%.*]] = add i16 [[S2]], [[A3]]
-; CHECK-NEXT:    [[S4:%.*]] = add i16 [[S3]], [[A4]]
-; CHECK-NEXT:    [[S5:%.*]] = add i16 [[S4]], [[A5]]
-; CHECK-NEXT:    [[S6:%.*]] = add i16 [[S5]], [[A6]]
-; CHECK-NEXT:    [[S7:%.*]] = add i16 [[S6]], [[A7]]
+; CHECK-NEXT:    [[TMP1:%.*]] = load <8 x i16>, ptr [[P]], align 2
+; CHECK-NEXT:    [[S7:%.*]] = call i16 @llvm.vector.reduce.add.v8i16(<8 x i16> [[TMP1]])
 ; CHECK-NEXT:    ret i16 [[S7]]
 ;
   %p1 = getelementptr inbounds i16, ptr %p, i32 1
@@ -175,36 +147,9 @@ define i8 @umax_v16i8(ptr %p) {
 define i32 @add_sext_v8i16_i32(ptr %p) {
 ; CHECK-LABEL: define i32 @add_sext_v8i16_i32(
 ; CHECK-SAME: ptr [[P:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 1
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 2
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 3
-; CHECK-NEXT:    [[P4:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 4
-; CHECK-NEXT:    [[P5:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 5
-; CHECK-NEXT:    [[P6:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 6
-; CHECK-NEXT:    [[P7:%.*]] = getelementptr inbounds i16, ptr [[P]], i32 7
-; CHECK-NEXT:    [[A0:%.*]] = load i16, ptr [[P]], align 2
-; CHECK-NEXT:    [[A1:%.*]] = load i16, ptr [[P1]], align 2
-; CHECK-NEXT:    [[A2:%.*]] = load i16, ptr [[P2]], align 2
-; CHECK-NEXT:    [[A3:%.*]] = load i16, ptr [[P3]], align 2
-; CHECK-NEXT:    [[A4:%.*]] = load i16, ptr [[P4]], align 2
-; CHECK-NEXT:    [[A5:%.*]] = load i16, ptr [[P5]], align 2
-; CHECK-NEXT:    [[A6:%.*]] = load i16, ptr [[P6]], align 2
-; CHECK-NEXT:    [[A7:%.*]] = load i16, ptr [[P7]], align 2
-; CHECK-NEXT:    [[E0:%.*]] = sext i16 [[A0]] to i32
-; CHECK-NEXT:    [[E1:%.*]] = sext i16 [[A1]] to i32
-; CHECK-NEXT:    [[E2:%.*]] = sext i16 [[A2]] to i32
-; CHECK-NEXT:    [[E3:%.*]] = sext i16 [[A3]] to i32
-; CHECK-NEXT:    [[E4:%.*]] = sext i16 [[A4]] to i32
-; CHECK-NEXT:    [[E5:%.*]] = sext i16 [[A5]] to i32
-; CHECK-NEXT:    [[E6:%.*]] = sext i16 [[A6]] to i32
-; CHECK-NEXT:    [[E7:%.*]] = sext i16 [[A7]] to i32
-; CHECK-NEXT:    [[S1:%.*]] = add i32 [[E0]], [[E1]]
-; CHECK-NEXT:    [[S2:%.*]] = add i32 [[S1]], [[E2]]
-; CHECK-NEXT:    [[S3:%.*]] = add i32 [[S2]], [[E3]]
-; CHECK-NEXT:    [[S4:%.*]] = add i32 [[S3]], [[E4]]
-; CHECK-NEXT:    [[S5:%.*]] = add i32 [[S4]], [[E5]]
-; CHECK-NEXT:    [[S6:%.*]] = add i32 [[S5]], [[E6]]
-; CHECK-NEXT:    [[S7:%.*]] = add i32 [[S6]], [[E7]]
+; CHECK-NEXT:    [[TMP1:%.*]] = load <8 x i16>, ptr [[P]], align 2
+; CHECK-NEXT:    [[TMP2:%.*]] = sext <8 x i16> [[TMP1]] to <8 x i32>
+; CHECK-NEXT:    [[S7:%.*]] = call i32 @llvm.vector.reduce.add.v8i32(<8 x i32> [[TMP2]])
 ; CHECK-NEXT:    ret i32 [[S7]]
 ;
   %p1 = getelementptr inbounds i16, ptr %p, i32 1
