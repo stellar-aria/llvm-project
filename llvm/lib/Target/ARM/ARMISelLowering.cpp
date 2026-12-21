@@ -826,7 +826,8 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
     }
 
     setTargetDAGCombine({ISD::SHL, ISD::SRL, ISD::SRA, ISD::FP_TO_SINT,
-                         ISD::FP_TO_UINT, ISD::FMUL, ISD::LOAD});
+                         ISD::FP_TO_UINT, ISD::FMUL, ISD::LOAD,
+                         ISD::TRUNCATE_SSAT_S});
 
     // It is legal to extload from v4i8 to v4i16 or v4i32.
     for (MVT Ty : {MVT::v8i8, MVT::v4i8, MVT::v2i8, MVT::v4i16, MVT::v2i16,
@@ -18618,6 +18619,110 @@ static SDValue PerformMinMaxToSatCombine(SDValue Op, SelectionDAG &DAG,
   return DAG.getNode(ISD::ADD, DL, VT, Sat, DAG.getConstant(Center, DL, VT));
 }
 
+/// Match Shift, a product that is about to be saturated to signed Bits-wide
+/// lanes, as a NEON VQDMULH, or VQRDMULH if the product is rounded:
+///   sra (mul X, Y), Bits - 1
+///   sra (add (mul X, Y), 1 << (Bits - 2)), Bits - 1
+/// where X and Y fit in Bits. Returns the saturated product in Bits-wide lanes.
+static SDValue matchNEONVQDMULH(SDValue Shift, unsigned Bits,
+                                SelectionDAG &DAG) {
+  EVT VT = Shift.getValueType();
+  if ((Bits != 16 && Bits != 32) || !VT.isFixedLengthVector() ||
+      !VT.isPow2VectorType() || VT.getVectorNumElements() == 1 ||
+      VT.getScalarSizeInBits() < 2 * Bits || !Shift.hasOneUse())
+    return SDValue();
+
+  EVT ResVT =
+      VT.changeVectorElementType(*DAG.getContext(), MVT::getIntegerVT(Bits));
+  // Padding a smaller vector costs more than it saves.
+  if (ResVT.getSizeInBits() < 64)
+    return SDValue();
+  if (DAG.NewNodesMustHaveLegalTypes &&
+      !DAG.getTargetLoweringInfo().isTypeLegal(ResVT))
+    return SDValue();
+
+  // Shifts of legal types may have been lowered already.
+  if (Shift.getOpcode() != ISD::SRA && Shift.getOpcode() != ARMISD::VSHRsIMM)
+    return SDValue();
+  ConstantSDNode *ShiftAmt = isConstOrConstSplat(Shift.getOperand(1));
+  if (!ShiftAmt || ShiftAmt->getAPIntValue() != Bits - 1)
+    return SDValue();
+
+  unsigned IntNo = Intrinsic::arm_neon_vqdmulh;
+  SDValue Mul = Shift.getOperand(0);
+  if (Mul.getOpcode() == ISD::ADD) {
+    ConstantSDNode *Bias = isConstOrConstSplat(Mul.getOperand(1));
+    if (!Bias || Bias->getAPIntValue() != 1ULL << (Bits - 2))
+      return SDValue();
+    IntNo = Intrinsic::arm_neon_vqrdmulh;
+    Mul = Mul.getOperand(0);
+  }
+  if (Mul.getOpcode() != ISD::MUL)
+    return SDValue();
+
+  SDValue X = Mul.getOperand(0);
+  SDValue Y = Mul.getOperand(1);
+  if (DAG.ComputeMaxSignificantBits(X) > Bits ||
+      DAG.ComputeMaxSignificantBits(Y) > Bits)
+    return SDValue();
+
+  SDLoc DL(Shift);
+  X = DAG.getNode(ISD::TRUNCATE, DL, ResVT, X);
+  Y = DAG.getNode(ISD::TRUNCATE, DL, ResVT, Y);
+  auto BuildMul = [&](EVT MulVT, SDValue A, SDValue B) {
+    return DAG.getNode(ISD::INTRINSIC_WO_CHAIN, DL, MulVT,
+                       DAG.getConstant(IntNo, DL, MVT::i32), A, B);
+  };
+
+  if (ResVT.getSizeInBits() <= 128)
+    return BuildMul(ResVT, X, Y);
+
+  // Split into Q registers.
+  unsigned Lanes = 128 / Bits;
+  MVT PartVT = MVT::getVectorVT(MVT::getIntegerVT(Bits), Lanes);
+  SmallVector<SDValue> Parts;
+  for (unsigned I = 0, E = ResVT.getVectorNumElements(); I != E; I += Lanes)
+    Parts.push_back(BuildMul(PartVT, DAG.getExtractSubvector(DL, PartVT, X, I),
+                             DAG.getExtractSubvector(DL, PartVT, Y, I)));
+  return DAG.getNode(ISD::CONCAT_VECTORS, DL, ResVT, Parts);
+}
+
+/// Combine smin (sra (mul X, Y), N - 1), MAX to VQDMULH or VQRDMULH. The lower
+/// clamp of a two-ended one is redundant, because only MIN * MIN saturates.
+static SDValue PerformNEONMinMaxToVQDMULH(SDNode *N, SelectionDAG &DAG) {
+  if (N->getOpcode() == ISD::SMAX) {
+    // A sign-extended value can't be below its narrow type's minimum. This
+    // removes the lower clamp once the upper one has become a VQDMULH.
+    ConstantSDNode *Min = isConstOrConstSplat(N->getOperand(1));
+    SDValue Ext = N->getOperand(0);
+    if (Min && Ext.getOpcode() == ISD::SIGN_EXTEND &&
+        Min->getAPIntValue().sle(
+            APInt::getSignedMinValue(
+                Ext.getOperand(0).getScalarValueSizeInBits())
+                .sext(Ext.getScalarValueSizeInBits())))
+      return Ext;
+    return SDValue();
+  }
+  if (N->getOpcode() != ISD::SMIN)
+    return SDValue();
+  ConstantSDNode *Max = isConstOrConstSplat(N->getOperand(1));
+  if (!Max || !Max->getAPIntValue().isMask())
+    return SDValue();
+  unsigned Bits = Max->getAPIntValue().countr_one() + 1;
+
+  SDValue Shift = N->getOperand(0);
+  if (Shift.getOpcode() == ISD::SMAX && Shift.hasOneUse()) {
+    ConstantSDNode *Min = isConstOrConstSplat(Shift.getOperand(1));
+    if (Min && Min->getAPIntValue() == ~Max->getAPIntValue())
+      Shift = Shift.getOperand(0);
+  }
+
+  SDValue Res = matchNEONVQDMULH(Shift, Bits, DAG);
+  if (!Res)
+    return SDValue();
+  return DAG.getNode(ISD::SIGN_EXTEND, SDLoc(N), N->getValueType(0), Res);
+}
+
 /// PerformMinMaxCombine - Target-specific DAG combining for creating truncating
 /// saturates.
 static SDValue PerformMinMaxCombine(SDNode *N, SelectionDAG &DAG,
@@ -18627,6 +18732,9 @@ static SDValue PerformMinMaxCombine(SDNode *N, SelectionDAG &DAG,
 
   if (VT == MVT::i32)
     return PerformMinMaxToSatCombine(SDValue(N, 0), DAG, ST);
+
+  if (ST->hasNEON())
+    return PerformNEONMinMaxToVQDMULH(N, DAG);
 
   if (!ST->hasMVEIntegerOps())
     return SDValue();
@@ -19597,6 +19705,11 @@ SDValue ARMTargetLowering::PerformDAGCombine(SDNode *N,
     return PerformExtendCombine(N, DCI.DAG, Subtarget);
   case ISD::FP_EXTEND:
     return PerformFPExtendCombine(N, DCI.DAG, Subtarget);
+  case ISD::TRUNCATE_SSAT_S:
+    if (!Subtarget->hasNEON())
+      return SDValue();
+    return matchNEONVQDMULH(N->getOperand(0),
+                            N->getValueType(0).getScalarSizeInBits(), DCI.DAG);
   case ISD::SMIN:
   case ISD::UMIN:
   case ISD::SMAX:

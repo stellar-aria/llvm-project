@@ -7,22 +7,14 @@
 define <4 x i16> @min_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; LE-LABEL: min_v4i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s16 q8, d0, d1
-; LE-NEXT:    vmov.i32 q9, #0x7fff
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vmin.s32 q8, q8, q9
-; LE-NEXT:    vmovn.i32 d0, q8
+; LE-NEXT:    vqdmulh.s16 d0, d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_v4i16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d1
-; BE-NEXT:    vmov.i32 q9, #0x7fff
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmull.s16 q8, d17, d16
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vmin.s32 q8, q8, q9
-; BE-NEXT:    vmovn.i32 d16, q8
+; BE-NEXT:    vqdmulh.s16 d16, d17, d16
 ; BE-NEXT:    vrev64.16 d0, d16
 ; BE-NEXT:    bx lr
   %ea = sext <4 x i16> %a to <4 x i32>
@@ -37,33 +29,15 @@ define <4 x i16> @min_v4i16(<4 x i16> %a, <4 x i16> %b) {
 define <8 x i16> @min_v8i16(<8 x i16> %a, <8 x i16> %b) {
 ; LE-LABEL: min_v8i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s16 q8, d0, d2
-; LE-NEXT:    vmull.s16 q9, d1, d3
-; LE-NEXT:    vmov.i32 q10, #0x7fff
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vshr.s32 q9, q9, #15
-; LE-NEXT:    vmin.s32 q8, q8, q10
-; LE-NEXT:    vmin.s32 q9, q9, q10
-; LE-NEXT:    vmovn.i32 d0, q8
-; LE-NEXT:    vmovn.i32 d1, q9
+; LE-NEXT:    vqdmulh.s16 q0, q0, q1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_v8i16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.16 d16, d2
-; BE-NEXT:    vrev64.16 d18, d0
-; BE-NEXT:    vmull.s16 q10, d18, d16
-; BE-NEXT:    vrev64.16 d17, d3
-; BE-NEXT:    vrev64.16 d19, d1
-; BE-NEXT:    vmull.s16 q8, d19, d17
-; BE-NEXT:    vmov.i32 q9, #0x7fff
-; BE-NEXT:    vshr.s32 q10, q10, #15
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vmin.s32 q10, q10, q9
-; BE-NEXT:    vmin.s32 q8, q8, q9
-; BE-NEXT:    vmovn.i32 d18, q10
-; BE-NEXT:    vmovn.i32 d19, q8
-; BE-NEXT:    vrev64.16 q0, q9
+; BE-NEXT:    vrev64.16 q8, q1
+; BE-NEXT:    vrev64.16 q9, q0
+; BE-NEXT:    vqdmulh.s16 q8, q9, q8
+; BE-NEXT:    vrev64.16 q0, q8
 ; BE-NEXT:    bx lr
   %ea = sext <8 x i16> %a to <8 x i32>
   %eb = sext <8 x i16> %b to <8 x i32>
@@ -77,45 +51,16 @@ define <8 x i16> @min_v8i16(<8 x i16> %a, <8 x i16> %b) {
 define <2 x i32> @min_v2i32(<2 x i32> %a, <2 x i32> %b) {
 ; LE-LABEL: min_v2i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r11, lr}
-; LE-NEXT:    push {r11, lr}
-; LE-NEXT:    vmull.s32 q8, d0, d1
-; LE-NEXT:    mvn r3, #-2147483648
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r1, lr, d16
-; LE-NEXT:    vmov r2, r12, d17
-; LE-NEXT:    subs r0, r1, r3
-; LE-NEXT:    sbcs r0, lr, #0
-; LE-NEXT:    movge r1, r3
-; LE-NEXT:    subs r0, r2, r3
-; LE-NEXT:    vmov.32 d0[0], r1
-; LE-NEXT:    sbcs r0, r12, #0
-; LE-NEXT:    movlt r3, r2
-; LE-NEXT:    vmov.32 d0[1], r3
-; LE-NEXT:    pop {r11, pc}
+; LE-NEXT:    vqdmulh.s32 d0, d0, d1
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_v2i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r11, lr}
-; BE-NEXT:    push {r11, lr}
 ; BE-NEXT:    vrev64.32 d16, d1
-; BE-NEXT:    mvn r2, #-2147483648
 ; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    vmull.s32 q8, d17, d16
-; BE-NEXT:    vshr.s64 q8, q8, #31
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov lr, r1, d16
-; BE-NEXT:    vmov r12, r3, d17
-; BE-NEXT:    subs r0, r1, r2
-; BE-NEXT:    sbcs r0, lr, #0
-; BE-NEXT:    movge r1, r2
-; BE-NEXT:    subs r0, r3, r2
-; BE-NEXT:    vmov.32 d16[0], r1
-; BE-NEXT:    sbcs r0, r12, #0
-; BE-NEXT:    movlt r2, r3
-; BE-NEXT:    vmov.32 d16[1], r2
+; BE-NEXT:    vqdmulh.s32 d16, d17, d16
 ; BE-NEXT:    vrev64.32 d0, d16
-; BE-NEXT:    pop {r11, pc}
+; BE-NEXT:    bx lr
   %ea = sext <2 x i32> %a to <2 x i64>
   %eb = sext <2 x i32> %b to <2 x i64>
   %m = mul nsw <2 x i64> %ea, %eb
@@ -128,83 +73,16 @@ define <2 x i32> @min_v2i32(<2 x i32> %a, <2 x i32> %b) {
 define <4 x i32> @min_v4i32(<4 x i32> %a, <4 x i32> %b) {
 ; LE-LABEL: min_v4i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r4, r5, r6, lr}
-; LE-NEXT:    push {r4, r5, r6, lr}
-; LE-NEXT:    vmull.s32 q8, d0, d2
-; LE-NEXT:    mvn r4, #-2147483648
-; LE-NEXT:    vmull.s32 q9, d1, d3
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r1, r0, d17
-; LE-NEXT:    vmov r3, lr, d16
-; LE-NEXT:    vshr.s64 q8, q9, #31
-; LE-NEXT:    vmov r2, r12, d16
-; LE-NEXT:    subs r5, r1, r4
-; LE-NEXT:    sbcs r0, r0, #0
-; LE-NEXT:    vmov r0, r5, d17
-; LE-NEXT:    movge r1, r4
-; LE-NEXT:    subs r6, r3, r4
-; LE-NEXT:    sbcs r6, lr, #0
-; LE-NEXT:    movge r3, r4
-; LE-NEXT:    subs r6, r2, r4
-; LE-NEXT:    sbcs r6, r12, #0
-; LE-NEXT:    vmov.32 d0[0], r3
-; LE-NEXT:    movge r2, r4
-; LE-NEXT:    vmov.32 d1[0], r2
-; LE-NEXT:    vmov.32 d0[1], r1
-; LE-NEXT:    subs r2, r0, r4
-; LE-NEXT:    sbcs r2, r5, #0
-; LE-NEXT:    movlt r4, r0
-; LE-NEXT:    vmov.32 d1[1], r4
-; LE-NEXT:    pop {r4, r5, r6, pc}
+; LE-NEXT:    vqdmulh.s32 q0, q0, q1
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_v4i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r4, r5, r6, lr}
-; BE-NEXT:    push {r4, r5, r6, lr}
-; BE-NEXT:    vrev64.32 d16, d2
-; BE-NEXT:    adr r0, .LCPI3_0
-; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    vmov.i32 q9, #0x0
-; BE-NEXT:    vmull.s32 q8, d17, d16
-; BE-NEXT:    vld1.64 {d20, d21}, [r0:128]
-; BE-NEXT:    mvn r4, #-2147483648
-; BE-NEXT:    vsub.i64 q9, q9, q10
-; BE-NEXT:    vrev64.32 d20, d3
-; BE-NEXT:    vrev64.32 d21, d1
-; BE-NEXT:    vmull.s32 q10, d21, d20
-; BE-NEXT:    vshl.s64 q8, q8, q9
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vshl.s64 q9, q10, q9
-; BE-NEXT:    vmov lr, r1, d17
-; BE-NEXT:    vrev64.32 q9, q9
-; BE-NEXT:    vmov r2, r3, d16
-; BE-NEXT:    vmov r12, r0, d18
-; BE-NEXT:    subs r5, r1, r4
-; BE-NEXT:    sbcs r5, lr, #0
-; BE-NEXT:    vmov lr, r5, d19
-; BE-NEXT:    movge r1, r4
-; BE-NEXT:    subs r6, r3, r4
-; BE-NEXT:    sbcs r2, r2, #0
-; BE-NEXT:    movge r3, r4
-; BE-NEXT:    subs r2, r0, r4
-; BE-NEXT:    sbcs r2, r12, #0
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    movge r0, r4
-; BE-NEXT:    vmov.32 d17[0], r0
-; BE-NEXT:    vmov.32 d16[1], r1
-; BE-NEXT:    subs r0, r5, r4
-; BE-NEXT:    sbcs r0, lr, #0
-; BE-NEXT:    movlt r4, r5
-; BE-NEXT:    vmov.32 d17[1], r4
+; BE-NEXT:    vrev64.32 q8, q1
+; BE-NEXT:    vrev64.32 q9, q0
+; BE-NEXT:    vqdmulh.s32 q8, q9, q8
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    pop {r4, r5, r6, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI3_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
+; BE-NEXT:    bx lr
   %ea = sext <4 x i32> %a to <4 x i64>
   %eb = sext <4 x i32> %b to <4 x i64>
   %m = mul nsw <4 x i64> %ea, %eb
@@ -219,18 +97,14 @@ define <4 x i32> @min_v4i32(<4 x i32> %a, <4 x i32> %b) {
 define <4 x i16> @minmax_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; LE-LABEL: minmax_v4i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s16 q8, d0, d1
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vqmovn.s32 d0, q8
+; LE-NEXT:    vqdmulh.s16 d0, d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: minmax_v4i16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d1
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmull.s16 q8, d17, d16
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vqmovn.s32 d16, q8
+; BE-NEXT:    vqdmulh.s16 d16, d17, d16
 ; BE-NEXT:    vrev64.16 d0, d16
 ; BE-NEXT:    bx lr
   %ea = sext <4 x i16> %a to <4 x i32>
@@ -246,27 +120,15 @@ define <4 x i16> @minmax_v4i16(<4 x i16> %a, <4 x i16> %b) {
 define <8 x i16> @minmax_v8i16(<8 x i16> %a, <8 x i16> %b) {
 ; LE-LABEL: minmax_v8i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s16 q8, d0, d2
-; LE-NEXT:    vmull.s16 q9, d1, d3
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vshr.s32 q9, q9, #15
-; LE-NEXT:    vqmovn.s32 d0, q8
-; LE-NEXT:    vqmovn.s32 d1, q9
+; LE-NEXT:    vqdmulh.s16 q0, q0, q1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: minmax_v8i16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.16 d16, d2
-; BE-NEXT:    vrev64.16 d18, d0
-; BE-NEXT:    vrev64.16 d17, d3
-; BE-NEXT:    vmull.s16 q10, d18, d16
-; BE-NEXT:    vrev64.16 d19, d1
-; BE-NEXT:    vmull.s16 q8, d19, d17
-; BE-NEXT:    vshr.s32 q9, q10, #15
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vqmovn.s32 d18, q9
-; BE-NEXT:    vqmovn.s32 d19, q8
-; BE-NEXT:    vrev64.16 q0, q9
+; BE-NEXT:    vrev64.16 q8, q1
+; BE-NEXT:    vrev64.16 q9, q0
+; BE-NEXT:    vqdmulh.s16 q8, q9, q8
+; BE-NEXT:    vrev64.16 q0, q8
 ; BE-NEXT:    bx lr
   %ea = sext <8 x i16> %a to <8 x i32>
   %eb = sext <8 x i16> %b to <8 x i32>
@@ -281,18 +143,14 @@ define <8 x i16> @minmax_v8i16(<8 x i16> %a, <8 x i16> %b) {
 define <2 x i32> @minmax_v2i32(<2 x i32> %a, <2 x i32> %b) {
 ; LE-LABEL: minmax_v2i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s32 q8, d0, d1
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vqmovn.s64 d0, q8
+; LE-NEXT:    vqdmulh.s32 d0, d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: minmax_v2i32:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.32 d16, d1
 ; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    vmull.s32 q8, d17, d16
-; BE-NEXT:    vshr.s64 q8, q8, #31
-; BE-NEXT:    vqmovn.s64 d16, q8
+; BE-NEXT:    vqdmulh.s32 d16, d17, d16
 ; BE-NEXT:    vrev64.32 d0, d16
 ; BE-NEXT:    bx lr
   %ea = sext <2 x i32> %a to <2 x i64>
@@ -308,143 +166,16 @@ define <2 x i32> @minmax_v2i32(<2 x i32> %a, <2 x i32> %b) {
 define <4 x i32> @minmax_v4i32(<4 x i32> %a, <4 x i32> %b) {
 ; LE-LABEL: minmax_v4i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    vmull.s32 q8, d0, d2
-; LE-NEXT:    mvn r1, #-2147483648
-; LE-NEXT:    mov r5, #0
-; LE-NEXT:    mov r8, #-2147483648
-; LE-NEXT:    vmull.s32 q9, d1, d3
-; LE-NEXT:    mvn r10, #0
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r12, r4, d17
-; LE-NEXT:    vmov r3, lr, d16
-; LE-NEXT:    vshr.s64 q8, q9, #31
-; LE-NEXT:    vmov r2, r9, d16
-; LE-NEXT:    vmov r6, r11, d17
-; LE-NEXT:    subs r0, r12, r1
-; LE-NEXT:    sbcs r0, r4, #0
-; LE-NEXT:    movge r12, r1
-; LE-NEXT:    movwlt r5, #1
-; LE-NEXT:    cmp r5, #0
-; LE-NEXT:    mov r0, #0
-; LE-NEXT:    movne r5, r4
-; LE-NEXT:    rsbs r4, r12, #-2147483648
-; LE-NEXT:    sbcs r4, r10, r5
-; LE-NEXT:    movge r12, r8
-; LE-NEXT:    subs r4, r3, r1
-; LE-NEXT:    sbcs r4, lr, #0
-; LE-NEXT:    mov r4, #0
-; LE-NEXT:    movge r3, r1
-; LE-NEXT:    movwlt r4, #1
-; LE-NEXT:    subs r5, r2, r1
-; LE-NEXT:    sbcs r5, r9, #0
-; LE-NEXT:    mov r5, #0
-; LE-NEXT:    movge r2, r1
-; LE-NEXT:    movwlt r5, #1
-; LE-NEXT:    subs r7, r6, r1
-; LE-NEXT:    sbcs r7, r11, #0
-; LE-NEXT:    movlt r1, r6
-; LE-NEXT:    movwlt r0, #1
-; LE-NEXT:    cmp r0, #0
-; LE-NEXT:    movne r0, r11
-; LE-NEXT:    cmp r5, #0
-; LE-NEXT:    movne r5, r9
-; LE-NEXT:    cmp r4, #0
-; LE-NEXT:    movne r4, lr
-; LE-NEXT:    rsbs r7, r3, #-2147483648
-; LE-NEXT:    sbcs r7, r10, r4
-; LE-NEXT:    movge r3, r8
-; LE-NEXT:    rsbs r7, r2, #-2147483648
-; LE-NEXT:    vmov.32 d0[0], r3
-; LE-NEXT:    sbcs r3, r10, r5
-; LE-NEXT:    movge r2, r8
-; LE-NEXT:    vmov.32 d1[0], r2
-; LE-NEXT:    rsbs r2, r1, #-2147483648
-; LE-NEXT:    sbcs r0, r10, r0
-; LE-NEXT:    vmov.32 d0[1], r12
-; LE-NEXT:    movge r1, r8
-; LE-NEXT:    vmov.32 d1[1], r1
-; LE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
+; LE-NEXT:    vqdmulh.s32 q0, q0, q1
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: minmax_v4i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    vrev64.32 d16, d2
-; BE-NEXT:    adr r0, .LCPI7_0
-; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    vmov.i32 q9, #0x0
-; BE-NEXT:    vmull.s32 q8, d17, d16
-; BE-NEXT:    vld1.64 {d20, d21}, [r0:128]
-; BE-NEXT:    mvn r1, #-2147483648
-; BE-NEXT:    mov r5, #0
-; BE-NEXT:    vsub.i64 q9, q9, q10
-; BE-NEXT:    vrev64.32 d20, d3
-; BE-NEXT:    vrev64.32 d21, d1
-; BE-NEXT:    mov r8, #-2147483648
-; BE-NEXT:    vmull.s32 q10, d21, d20
-; BE-NEXT:    mvn r10, #0
-; BE-NEXT:    vshl.s64 q8, q8, q9
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vshl.s64 q9, q10, q9
-; BE-NEXT:    vmov r4, r12, d17
-; BE-NEXT:    vmov lr, r3, d16
-; BE-NEXT:    vrev64.32 q8, q9
-; BE-NEXT:    vmov r9, r2, d16
-; BE-NEXT:    vmov r11, r6, d17
-; BE-NEXT:    subs r0, r12, r1
-; BE-NEXT:    sbcs r0, r4, #0
-; BE-NEXT:    movge r12, r1
-; BE-NEXT:    movwlt r5, #1
-; BE-NEXT:    cmp r5, #0
-; BE-NEXT:    mov r0, #0
-; BE-NEXT:    movne r5, r4
-; BE-NEXT:    rsbs r4, r12, #-2147483648
-; BE-NEXT:    sbcs r4, r10, r5
-; BE-NEXT:    movge r12, r8
-; BE-NEXT:    subs r4, r3, r1
-; BE-NEXT:    sbcs r4, lr, #0
-; BE-NEXT:    mov r4, #0
-; BE-NEXT:    movge r3, r1
-; BE-NEXT:    movwlt r4, #1
-; BE-NEXT:    subs r5, r2, r1
-; BE-NEXT:    sbcs r5, r9, #0
-; BE-NEXT:    mov r5, #0
-; BE-NEXT:    movge r2, r1
-; BE-NEXT:    movwlt r5, #1
-; BE-NEXT:    subs r7, r6, r1
-; BE-NEXT:    sbcs r7, r11, #0
-; BE-NEXT:    movlt r1, r6
-; BE-NEXT:    movwlt r0, #1
-; BE-NEXT:    cmp r0, #0
-; BE-NEXT:    movne r0, r11
-; BE-NEXT:    cmp r5, #0
-; BE-NEXT:    movne r5, r9
-; BE-NEXT:    cmp r4, #0
-; BE-NEXT:    movne r4, lr
-; BE-NEXT:    rsbs r7, r3, #-2147483648
-; BE-NEXT:    sbcs r7, r10, r4
-; BE-NEXT:    movge r3, r8
-; BE-NEXT:    rsbs r7, r2, #-2147483648
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    sbcs r3, r10, r5
-; BE-NEXT:    movge r2, r8
-; BE-NEXT:    vmov.32 d17[0], r2
-; BE-NEXT:    rsbs r2, r1, #-2147483648
-; BE-NEXT:    sbcs r0, r10, r0
-; BE-NEXT:    vmov.32 d16[1], r12
-; BE-NEXT:    movge r1, r8
-; BE-NEXT:    vmov.32 d17[1], r1
+; BE-NEXT:    vrev64.32 q8, q1
+; BE-NEXT:    vrev64.32 q9, q0
+; BE-NEXT:    vqdmulh.s32 q8, q9, q8
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI7_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
+; BE-NEXT:    bx lr
   %ea = sext <4 x i32> %a to <4 x i64>
   %eb = sext <4 x i32> %b to <4 x i64>
   %m = mul nsw <4 x i64> %ea, %eb
@@ -460,18 +191,14 @@ define <4 x i32> @minmax_v4i32(<4 x i32> %a, <4 x i32> %b) {
 define <4 x i16> @maxmin_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; LE-LABEL: maxmin_v4i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s16 q8, d0, d1
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vqmovn.s32 d0, q8
+; LE-NEXT:    vqdmulh.s16 d0, d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: maxmin_v4i16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d1
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmull.s16 q8, d17, d16
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vqmovn.s32 d16, q8
+; BE-NEXT:    vqdmulh.s16 d16, d17, d16
 ; BE-NEXT:    vrev64.16 d0, d16
 ; BE-NEXT:    bx lr
   %ea = sext <4 x i16> %a to <4 x i32>
@@ -487,27 +214,15 @@ define <4 x i16> @maxmin_v4i16(<4 x i16> %a, <4 x i16> %b) {
 define <8 x i16> @maxmin_v8i16(<8 x i16> %a, <8 x i16> %b) {
 ; LE-LABEL: maxmin_v8i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s16 q8, d0, d2
-; LE-NEXT:    vmull.s16 q9, d1, d3
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vshr.s32 q9, q9, #15
-; LE-NEXT:    vqmovn.s32 d0, q8
-; LE-NEXT:    vqmovn.s32 d1, q9
+; LE-NEXT:    vqdmulh.s16 q0, q0, q1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: maxmin_v8i16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.16 d16, d2
-; BE-NEXT:    vrev64.16 d18, d0
-; BE-NEXT:    vrev64.16 d17, d3
-; BE-NEXT:    vmull.s16 q10, d18, d16
-; BE-NEXT:    vrev64.16 d19, d1
-; BE-NEXT:    vmull.s16 q8, d19, d17
-; BE-NEXT:    vshr.s32 q9, q10, #15
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vqmovn.s32 d18, q9
-; BE-NEXT:    vqmovn.s32 d19, q8
-; BE-NEXT:    vrev64.16 q0, q9
+; BE-NEXT:    vrev64.16 q8, q1
+; BE-NEXT:    vrev64.16 q9, q0
+; BE-NEXT:    vqdmulh.s16 q8, q9, q8
+; BE-NEXT:    vrev64.16 q0, q8
 ; BE-NEXT:    bx lr
   %ea = sext <8 x i16> %a to <8 x i32>
   %eb = sext <8 x i16> %b to <8 x i32>
@@ -522,18 +237,14 @@ define <8 x i16> @maxmin_v8i16(<8 x i16> %a, <8 x i16> %b) {
 define <2 x i32> @maxmin_v2i32(<2 x i32> %a, <2 x i32> %b) {
 ; LE-LABEL: maxmin_v2i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s32 q8, d0, d1
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vqmovn.s64 d0, q8
+; LE-NEXT:    vqdmulh.s32 d0, d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: maxmin_v2i32:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.32 d16, d1
 ; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    vmull.s32 q8, d17, d16
-; BE-NEXT:    vshr.s64 q8, q8, #31
-; BE-NEXT:    vqmovn.s64 d16, q8
+; BE-NEXT:    vqdmulh.s32 d16, d17, d16
 ; BE-NEXT:    vrev64.32 d0, d16
 ; BE-NEXT:    bx lr
   %ea = sext <2 x i32> %a to <2 x i64>
@@ -549,119 +260,16 @@ define <2 x i32> @maxmin_v2i32(<2 x i32> %a, <2 x i32> %b) {
 define <4 x i32> @maxmin_v4i32(<4 x i32> %a, <4 x i32> %b) {
 ; LE-LABEL: maxmin_v4i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r4, r5, r6, lr}
-; LE-NEXT:    push {r4, r5, r6, lr}
-; LE-NEXT:    vmull.s32 q8, d0, d2
-; LE-NEXT:    mvn r1, #0
-; LE-NEXT:    mvn r12, #-2147483648
-; LE-NEXT:    vmull.s32 q9, d1, d3
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vshr.s64 q9, q9, #31
-; LE-NEXT:    vmov lr, r0, d17
-; LE-NEXT:    vmov r2, r4, d18
-; LE-NEXT:    rsbs r3, lr, #-2147483648
-; LE-NEXT:    sbcs r3, r1, r0
-; LE-NEXT:    mov r3, #-2147483648
-; LE-NEXT:    movge r0, r1
-; LE-NEXT:    movge lr, r3
-; LE-NEXT:    subs r5, lr, r12
-; LE-NEXT:    sbcs r0, r0, #0
-; LE-NEXT:    movge lr, r12
-; LE-NEXT:    rsbs r0, r2, #-2147483648
-; LE-NEXT:    sbcs r0, r1, r4
-; LE-NEXT:    vmov r5, r0, d16
-; LE-NEXT:    movge r4, r1
-; LE-NEXT:    movge r2, r3
-; LE-NEXT:    subs r6, r2, r12
-; LE-NEXT:    sbcs r4, r4, #0
-; LE-NEXT:    movge r2, r12
-; LE-NEXT:    rsbs r4, r5, #-2147483648
-; LE-NEXT:    sbcs r4, r1, r0
-; LE-NEXT:    movge r0, r1
-; LE-NEXT:    movge r5, r3
-; LE-NEXT:    subs r4, r5, r12
-; LE-NEXT:    sbcs r0, r0, #0
-; LE-NEXT:    vmov r0, r4, d19
-; LE-NEXT:    movge r5, r12
-; LE-NEXT:    vmov.32 d0[0], r5
-; LE-NEXT:    vmov.32 d1[0], r2
-; LE-NEXT:    vmov.32 d0[1], lr
-; LE-NEXT:    rsbs r6, r0, #-2147483648
-; LE-NEXT:    sbcs r6, r1, r4
-; LE-NEXT:    movlt r1, r4
-; LE-NEXT:    movlt r3, r0
-; LE-NEXT:    subs r0, r3, r12
-; LE-NEXT:    sbcs r0, r1, #0
-; LE-NEXT:    movge r3, r12
-; LE-NEXT:    vmov.32 d1[1], r3
-; LE-NEXT:    pop {r4, r5, r6, pc}
+; LE-NEXT:    vqdmulh.s32 q0, q0, q1
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: maxmin_v4i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r4, r5, r6, lr}
-; BE-NEXT:    push {r4, r5, r6, lr}
-; BE-NEXT:    vrev64.32 d16, d2
-; BE-NEXT:    adr r0, .LCPI11_0
-; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    vmov.i32 q9, #0x0
-; BE-NEXT:    vmull.s32 q8, d17, d16
-; BE-NEXT:    vld1.64 {d22, d23}, [r0:128]
-; BE-NEXT:    mvn r1, #0
-; BE-NEXT:    mvn r12, #-2147483648
-; BE-NEXT:    vrev64.32 d20, d3
-; BE-NEXT:    vsub.i64 q9, q9, q11
-; BE-NEXT:    vrev64.32 d21, d1
-; BE-NEXT:    vmull.s32 q10, d21, d20
-; BE-NEXT:    vshl.s64 q8, q8, q9
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vshl.s64 q9, q10, q9
-; BE-NEXT:    vmov r0, lr, d17
-; BE-NEXT:    vrev64.32 q9, q9
-; BE-NEXT:    vmov r4, r2, d18
-; BE-NEXT:    rsbs r3, lr, #-2147483648
-; BE-NEXT:    sbcs r3, r1, r0
-; BE-NEXT:    mov r3, #-2147483648
-; BE-NEXT:    movge r0, r1
-; BE-NEXT:    movge lr, r3
-; BE-NEXT:    subs r5, lr, r12
-; BE-NEXT:    sbcs r0, r0, #0
-; BE-NEXT:    movge lr, r12
-; BE-NEXT:    rsbs r0, r2, #-2147483648
-; BE-NEXT:    sbcs r0, r1, r4
-; BE-NEXT:    vmov r0, r5, d16
-; BE-NEXT:    movge r4, r1
-; BE-NEXT:    movge r2, r3
-; BE-NEXT:    subs r6, r2, r12
-; BE-NEXT:    sbcs r4, r4, #0
-; BE-NEXT:    movge r2, r12
-; BE-NEXT:    rsbs r4, r5, #-2147483648
-; BE-NEXT:    sbcs r4, r1, r0
-; BE-NEXT:    movge r0, r1
-; BE-NEXT:    movge r5, r3
-; BE-NEXT:    subs r4, r5, r12
-; BE-NEXT:    sbcs r0, r0, #0
-; BE-NEXT:    vmov r0, r4, d19
-; BE-NEXT:    movge r5, r12
-; BE-NEXT:    vmov.32 d16[0], r5
-; BE-NEXT:    vmov.32 d17[0], r2
-; BE-NEXT:    vmov.32 d16[1], lr
-; BE-NEXT:    rsbs r6, r4, #-2147483648
-; BE-NEXT:    sbcs r6, r1, r0
-; BE-NEXT:    movlt r1, r0
-; BE-NEXT:    movlt r3, r4
-; BE-NEXT:    subs r0, r3, r12
-; BE-NEXT:    sbcs r0, r1, #0
-; BE-NEXT:    movge r3, r12
-; BE-NEXT:    vmov.32 d17[1], r3
+; BE-NEXT:    vrev64.32 q8, q1
+; BE-NEXT:    vrev64.32 q9, q0
+; BE-NEXT:    vqdmulh.s32 q8, q9, q8
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    pop {r4, r5, r6, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI11_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
+; BE-NEXT:    bx lr
   %ea = sext <4 x i32> %a to <4 x i64>
   %eb = sext <4 x i32> %b to <4 x i64>
   %m = mul nsw <4 x i64> %ea, %eb
@@ -677,24 +285,14 @@ define <4 x i32> @maxmin_v4i32(<4 x i32> %a, <4 x i32> %b) {
 define <4 x i16> @round_min_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; LE-LABEL: round_min_v4i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmov.i32 q8, #0x4000
-; LE-NEXT:    vmlal.s16 q8, d0, d1
-; LE-NEXT:    vmov.i32 q9, #0x7fff
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vmin.s32 q8, q8, q9
-; LE-NEXT:    vmovn.i32 d0, q8
+; LE-NEXT:    vqrdmulh.s16 d0, d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: round_min_v4i16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d1
-; BE-NEXT:    vmov.i32 q9, #0x4000
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmlal.s16 q9, d17, d16
-; BE-NEXT:    vmov.i32 q8, #0x7fff
-; BE-NEXT:    vshr.s32 q9, q9, #15
-; BE-NEXT:    vmin.s32 q8, q9, q8
-; BE-NEXT:    vmovn.i32 d16, q8
+; BE-NEXT:    vqrdmulh.s16 d16, d17, d16
 ; BE-NEXT:    vrev64.16 d0, d16
 ; BE-NEXT:    bx lr
   %ea = sext <4 x i16> %a to <4 x i32>
@@ -710,37 +308,15 @@ define <4 x i16> @round_min_v4i16(<4 x i16> %a, <4 x i16> %b) {
 define <8 x i16> @round_min_v8i16(<8 x i16> %a, <8 x i16> %b) {
 ; LE-LABEL: round_min_v8i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmov.i32 q9, #0x4000
-; LE-NEXT:    vmov.i32 q8, #0x4000
-; LE-NEXT:    vmlal.s16 q9, d0, d2
-; LE-NEXT:    vmlal.s16 q8, d1, d3
-; LE-NEXT:    vmov.i32 q10, #0x7fff
-; LE-NEXT:    vshr.s32 q9, q9, #15
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vmin.s32 q9, q9, q10
-; LE-NEXT:    vmin.s32 q8, q8, q10
-; LE-NEXT:    vmovn.i32 d0, q9
-; LE-NEXT:    vmovn.i32 d1, q8
+; LE-NEXT:    vqrdmulh.s16 q0, q0, q1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: round_min_v8i16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.16 d17, d2
-; BE-NEXT:    vmov.i32 q11, #0x4000
-; BE-NEXT:    vrev64.16 d20, d0
-; BE-NEXT:    vmov.i32 q9, #0x4000
-; BE-NEXT:    vrev64.16 d16, d3
-; BE-NEXT:    vmlal.s16 q11, d20, d17
-; BE-NEXT:    vrev64.16 d21, d1
-; BE-NEXT:    vmlal.s16 q9, d21, d16
-; BE-NEXT:    vmov.i32 q8, #0x7fff
-; BE-NEXT:    vshr.s32 q10, q11, #15
-; BE-NEXT:    vshr.s32 q9, q9, #15
-; BE-NEXT:    vmin.s32 q10, q10, q8
-; BE-NEXT:    vmin.s32 q8, q9, q8
-; BE-NEXT:    vmovn.i32 d18, q10
-; BE-NEXT:    vmovn.i32 d19, q8
-; BE-NEXT:    vrev64.16 q0, q9
+; BE-NEXT:    vrev64.16 q8, q1
+; BE-NEXT:    vrev64.16 q9, q0
+; BE-NEXT:    vqrdmulh.s16 q8, q9, q8
+; BE-NEXT:    vrev64.16 q0, q8
 ; BE-NEXT:    bx lr
   %ea = sext <8 x i16> %a to <8 x i32>
   %eb = sext <8 x i16> %b to <8 x i32>
@@ -755,63 +331,16 @@ define <8 x i16> @round_min_v8i16(<8 x i16> %a, <8 x i16> %b) {
 define <2 x i32> @round_min_v2i32(<2 x i32> %a, <2 x i32> %b) {
 ; LE-LABEL: round_min_v2i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r11, lr}
-; LE-NEXT:    push {r11, lr}
-; LE-NEXT:    adr r0, .LCPI14_0
-; LE-NEXT:    mvn r3, #-2147483648
-; LE-NEXT:    vld1.64 {d16, d17}, [r0:128]
-; LE-NEXT:    vmlal.s32 q8, d0, d1
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r1, lr, d16
-; LE-NEXT:    vmov r2, r12, d17
-; LE-NEXT:    subs r0, r1, r3
-; LE-NEXT:    sbcs r0, lr, #0
-; LE-NEXT:    movge r1, r3
-; LE-NEXT:    subs r0, r2, r3
-; LE-NEXT:    vmov.32 d0[0], r1
-; LE-NEXT:    sbcs r0, r12, #0
-; LE-NEXT:    movlt r3, r2
-; LE-NEXT:    vmov.32 d0[1], r3
-; LE-NEXT:    pop {r11, pc}
-; LE-NEXT:    .p2align 4
-; LE-NEXT:  @ %bb.1:
-; LE-NEXT:  .LCPI14_0:
-; LE-NEXT:    .long 1073741824 @ 0x40000000
-; LE-NEXT:    .long 0 @ 0x0
-; LE-NEXT:    .long 1073741824 @ 0x40000000
-; LE-NEXT:    .long 0 @ 0x0
+; LE-NEXT:    vqrdmulh.s32 d0, d0, d1
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: round_min_v2i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r11, lr}
-; BE-NEXT:    push {r11, lr}
-; BE-NEXT:    adr r0, .LCPI14_0
 ; BE-NEXT:    vrev64.32 d16, d1
 ; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    mvn r2, #-2147483648
-; BE-NEXT:    vld1.64 {d18, d19}, [r0:128]
-; BE-NEXT:    vmlal.s32 q9, d17, d16
-; BE-NEXT:    vshr.s64 q8, q9, #31
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov lr, r1, d16
-; BE-NEXT:    vmov r12, r3, d17
-; BE-NEXT:    subs r0, r1, r2
-; BE-NEXT:    sbcs r0, lr, #0
-; BE-NEXT:    movge r1, r2
-; BE-NEXT:    subs r0, r3, r2
-; BE-NEXT:    vmov.32 d16[0], r1
-; BE-NEXT:    sbcs r0, r12, #0
-; BE-NEXT:    movlt r2, r3
-; BE-NEXT:    vmov.32 d16[1], r2
+; BE-NEXT:    vqrdmulh.s32 d16, d17, d16
 ; BE-NEXT:    vrev64.32 d0, d16
-; BE-NEXT:    pop {r11, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI14_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 1073741824 @ 0x40000000
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 1073741824 @ 0x40000000
+; BE-NEXT:    bx lr
   %ea = sext <2 x i32> %a to <2 x i64>
   %eb = sext <2 x i32> %b to <2 x i64>
   %m = mul nsw <2 x i64> %ea, %eb
@@ -825,101 +354,16 @@ define <2 x i32> @round_min_v2i32(<2 x i32> %a, <2 x i32> %b) {
 define <4 x i32> @round_min_v4i32(<4 x i32> %a, <4 x i32> %b) {
 ; LE-LABEL: round_min_v4i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r4, r5, r6, lr}
-; LE-NEXT:    push {r4, r5, r6, lr}
-; LE-NEXT:    adr r0, .LCPI15_0
-; LE-NEXT:    mvn r4, #-2147483648
-; LE-NEXT:    vld1.64 {d16, d17}, [r0:128]
-; LE-NEXT:    vorr q9, q8, q8
-; LE-NEXT:    vmlal.s32 q9, d0, d2
-; LE-NEXT:    vmlal.s32 q8, d1, d3
-; LE-NEXT:    vshr.s64 q9, q9, #31
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r1, r0, d19
-; LE-NEXT:    vmov r3, lr, d18
-; LE-NEXT:    vmov r2, r12, d16
-; LE-NEXT:    subs r5, r1, r4
-; LE-NEXT:    sbcs r0, r0, #0
-; LE-NEXT:    vmov r0, r5, d17
-; LE-NEXT:    movge r1, r4
-; LE-NEXT:    subs r6, r3, r4
-; LE-NEXT:    sbcs r6, lr, #0
-; LE-NEXT:    movge r3, r4
-; LE-NEXT:    subs r6, r2, r4
-; LE-NEXT:    sbcs r6, r12, #0
-; LE-NEXT:    vmov.32 d0[0], r3
-; LE-NEXT:    movge r2, r4
-; LE-NEXT:    vmov.32 d1[0], r2
-; LE-NEXT:    vmov.32 d0[1], r1
-; LE-NEXT:    subs r2, r0, r4
-; LE-NEXT:    sbcs r2, r5, #0
-; LE-NEXT:    movlt r4, r0
-; LE-NEXT:    vmov.32 d1[1], r4
-; LE-NEXT:    pop {r4, r5, r6, pc}
-; LE-NEXT:    .p2align 4
-; LE-NEXT:  @ %bb.1:
-; LE-NEXT:  .LCPI15_0:
-; LE-NEXT:    .long 1073741824 @ 0x40000000
-; LE-NEXT:    .long 0 @ 0x0
-; LE-NEXT:    .long 1073741824 @ 0x40000000
-; LE-NEXT:    .long 0 @ 0x0
+; LE-NEXT:    vqrdmulh.s32 q0, q0, q1
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: round_min_v4i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r4, r5, r6, lr}
-; BE-NEXT:    push {r4, r5, r6, lr}
-; BE-NEXT:    adr r0, .LCPI15_0
-; BE-NEXT:    vrev64.32 d16, d2
-; BE-NEXT:    vld1.64 {d18, d19}, [r0:128]
-; BE-NEXT:    adr r0, .LCPI15_1
-; BE-NEXT:    vorr q10, q9, q9
-; BE-NEXT:    mvn r4, #-2147483648
-; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    vmlal.s32 q10, d17, d16
-; BE-NEXT:    vld1.64 {d22, d23}, [r0:128]
-; BE-NEXT:    vmov.i32 q8, #0x0
-; BE-NEXT:    vsub.i64 q8, q8, q11
-; BE-NEXT:    vrev64.32 d22, d3
-; BE-NEXT:    vrev64.32 d23, d1
-; BE-NEXT:    vmlal.s32 q9, d23, d22
-; BE-NEXT:    vshl.s64 q10, q10, q8
-; BE-NEXT:    vrev64.32 q10, q10
-; BE-NEXT:    vshl.s64 q8, q9, q8
-; BE-NEXT:    vmov lr, r1, d21
-; BE-NEXT:    vmov r2, r3, d20
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r12, r0, d16
-; BE-NEXT:    subs r5, r1, r4
-; BE-NEXT:    sbcs r5, lr, #0
-; BE-NEXT:    vmov lr, r5, d17
-; BE-NEXT:    movge r1, r4
-; BE-NEXT:    subs r6, r3, r4
-; BE-NEXT:    sbcs r2, r2, #0
-; BE-NEXT:    movge r3, r4
-; BE-NEXT:    subs r2, r0, r4
-; BE-NEXT:    sbcs r2, r12, #0
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    movge r0, r4
-; BE-NEXT:    vmov.32 d17[0], r0
-; BE-NEXT:    vmov.32 d16[1], r1
-; BE-NEXT:    subs r0, r5, r4
-; BE-NEXT:    sbcs r0, lr, #0
-; BE-NEXT:    movlt r4, r5
-; BE-NEXT:    vmov.32 d17[1], r4
+; BE-NEXT:    vrev64.32 q8, q1
+; BE-NEXT:    vrev64.32 q9, q0
+; BE-NEXT:    vqrdmulh.s32 q8, q9, q8
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    pop {r4, r5, r6, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI15_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 1073741824 @ 0x40000000
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 1073741824 @ 0x40000000
-; BE-NEXT:  .LCPI15_1:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
+; BE-NEXT:    bx lr
   %ea = sext <4 x i32> %a to <4 x i64>
   %eb = sext <4 x i32> %b to <4 x i64>
   %m = mul nsw <4 x i64> %ea, %eb
@@ -933,20 +377,14 @@ define <4 x i32> @round_min_v4i32(<4 x i32> %a, <4 x i32> %b) {
 define <4 x i16> @round_minmax_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; LE-LABEL: round_minmax_v4i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmov.i32 q8, #0x4000
-; LE-NEXT:    vmlal.s16 q8, d0, d1
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vqmovn.s32 d0, q8
+; LE-NEXT:    vqrdmulh.s16 d0, d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: round_minmax_v4i16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d1
-; BE-NEXT:    vmov.i32 q9, #0x4000
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmlal.s16 q9, d17, d16
-; BE-NEXT:    vshr.s32 q8, q9, #15
-; BE-NEXT:    vqmovn.s32 d16, q8
+; BE-NEXT:    vqrdmulh.s16 d16, d17, d16
 ; BE-NEXT:    vrev64.16 d0, d16
 ; BE-NEXT:    bx lr
   %ea = sext <4 x i16> %a to <4 x i32>
@@ -963,161 +401,16 @@ define <4 x i16> @round_minmax_v4i16(<4 x i16> %a, <4 x i16> %b) {
 define <4 x i32> @round_minmax_v4i32(<4 x i32> %a, <4 x i32> %b) {
 ; LE-LABEL: round_minmax_v4i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    adr r0, .LCPI17_0
-; LE-NEXT:    mvn r1, #-2147483648
-; LE-NEXT:    vld1.64 {d16, d17}, [r0:128]
-; LE-NEXT:    mov r5, #0
-; LE-NEXT:    vorr q9, q8, q8
-; LE-NEXT:    mov r8, #-2147483648
-; LE-NEXT:    vmlal.s32 q9, d0, d2
-; LE-NEXT:    mvn r10, #0
-; LE-NEXT:    vmlal.s32 q8, d1, d3
-; LE-NEXT:    vshr.s64 q9, q9, #31
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r12, r4, d19
-; LE-NEXT:    vmov r3, lr, d18
-; LE-NEXT:    vmov r2, r9, d16
-; LE-NEXT:    vmov r6, r11, d17
-; LE-NEXT:    subs r0, r12, r1
-; LE-NEXT:    sbcs r0, r4, #0
-; LE-NEXT:    movge r12, r1
-; LE-NEXT:    movwlt r5, #1
-; LE-NEXT:    cmp r5, #0
-; LE-NEXT:    mov r0, #0
-; LE-NEXT:    movne r5, r4
-; LE-NEXT:    rsbs r4, r12, #-2147483648
-; LE-NEXT:    sbcs r4, r10, r5
-; LE-NEXT:    movge r12, r8
-; LE-NEXT:    subs r4, r3, r1
-; LE-NEXT:    sbcs r4, lr, #0
-; LE-NEXT:    mov r4, #0
-; LE-NEXT:    movge r3, r1
-; LE-NEXT:    movwlt r4, #1
-; LE-NEXT:    subs r5, r2, r1
-; LE-NEXT:    sbcs r5, r9, #0
-; LE-NEXT:    mov r5, #0
-; LE-NEXT:    movge r2, r1
-; LE-NEXT:    movwlt r5, #1
-; LE-NEXT:    subs r7, r6, r1
-; LE-NEXT:    sbcs r7, r11, #0
-; LE-NEXT:    movlt r1, r6
-; LE-NEXT:    movwlt r0, #1
-; LE-NEXT:    cmp r0, #0
-; LE-NEXT:    movne r0, r11
-; LE-NEXT:    cmp r5, #0
-; LE-NEXT:    movne r5, r9
-; LE-NEXT:    cmp r4, #0
-; LE-NEXT:    movne r4, lr
-; LE-NEXT:    rsbs r7, r3, #-2147483648
-; LE-NEXT:    sbcs r7, r10, r4
-; LE-NEXT:    movge r3, r8
-; LE-NEXT:    rsbs r7, r2, #-2147483648
-; LE-NEXT:    vmov.32 d0[0], r3
-; LE-NEXT:    sbcs r3, r10, r5
-; LE-NEXT:    movge r2, r8
-; LE-NEXT:    vmov.32 d1[0], r2
-; LE-NEXT:    rsbs r2, r1, #-2147483648
-; LE-NEXT:    sbcs r0, r10, r0
-; LE-NEXT:    vmov.32 d0[1], r12
-; LE-NEXT:    movge r1, r8
-; LE-NEXT:    vmov.32 d1[1], r1
-; LE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
-; LE-NEXT:    .p2align 4
-; LE-NEXT:  @ %bb.1:
-; LE-NEXT:  .LCPI17_0:
-; LE-NEXT:    .long 1073741824 @ 0x40000000
-; LE-NEXT:    .long 0 @ 0x0
-; LE-NEXT:    .long 1073741824 @ 0x40000000
-; LE-NEXT:    .long 0 @ 0x0
+; LE-NEXT:    vqrdmulh.s32 q0, q0, q1
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: round_minmax_v4i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    adr r0, .LCPI17_0
-; BE-NEXT:    vrev64.32 d16, d2
-; BE-NEXT:    vld1.64 {d18, d19}, [r0:128]
-; BE-NEXT:    adr r0, .LCPI17_1
-; BE-NEXT:    vorr q10, q9, q9
-; BE-NEXT:    mvn r1, #-2147483648
-; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    mov r5, #0
-; BE-NEXT:    vmlal.s32 q10, d17, d16
-; BE-NEXT:    vld1.64 {d22, d23}, [r0:128]
-; BE-NEXT:    mov r8, #-2147483648
-; BE-NEXT:    mvn r10, #0
-; BE-NEXT:    vmov.i32 q8, #0x0
-; BE-NEXT:    vsub.i64 q8, q8, q11
-; BE-NEXT:    vrev64.32 d22, d3
-; BE-NEXT:    vrev64.32 d23, d1
-; BE-NEXT:    vmlal.s32 q9, d23, d22
-; BE-NEXT:    vshl.s64 q10, q10, q8
-; BE-NEXT:    vrev64.32 q10, q10
-; BE-NEXT:    vshl.s64 q8, q9, q8
-; BE-NEXT:    vmov r4, r12, d21
-; BE-NEXT:    vmov lr, r3, d20
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r9, r2, d16
-; BE-NEXT:    vmov r11, r6, d17
-; BE-NEXT:    subs r0, r12, r1
-; BE-NEXT:    sbcs r0, r4, #0
-; BE-NEXT:    movge r12, r1
-; BE-NEXT:    movwlt r5, #1
-; BE-NEXT:    cmp r5, #0
-; BE-NEXT:    mov r0, #0
-; BE-NEXT:    movne r5, r4
-; BE-NEXT:    rsbs r4, r12, #-2147483648
-; BE-NEXT:    sbcs r4, r10, r5
-; BE-NEXT:    movge r12, r8
-; BE-NEXT:    subs r4, r3, r1
-; BE-NEXT:    sbcs r4, lr, #0
-; BE-NEXT:    mov r4, #0
-; BE-NEXT:    movge r3, r1
-; BE-NEXT:    movwlt r4, #1
-; BE-NEXT:    subs r5, r2, r1
-; BE-NEXT:    sbcs r5, r9, #0
-; BE-NEXT:    mov r5, #0
-; BE-NEXT:    movge r2, r1
-; BE-NEXT:    movwlt r5, #1
-; BE-NEXT:    subs r7, r6, r1
-; BE-NEXT:    sbcs r7, r11, #0
-; BE-NEXT:    movlt r1, r6
-; BE-NEXT:    movwlt r0, #1
-; BE-NEXT:    cmp r0, #0
-; BE-NEXT:    movne r0, r11
-; BE-NEXT:    cmp r5, #0
-; BE-NEXT:    movne r5, r9
-; BE-NEXT:    cmp r4, #0
-; BE-NEXT:    movne r4, lr
-; BE-NEXT:    rsbs r7, r3, #-2147483648
-; BE-NEXT:    sbcs r7, r10, r4
-; BE-NEXT:    movge r3, r8
-; BE-NEXT:    rsbs r7, r2, #-2147483648
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    sbcs r3, r10, r5
-; BE-NEXT:    movge r2, r8
-; BE-NEXT:    vmov.32 d17[0], r2
-; BE-NEXT:    rsbs r2, r1, #-2147483648
-; BE-NEXT:    sbcs r0, r10, r0
-; BE-NEXT:    vmov.32 d16[1], r12
-; BE-NEXT:    movge r1, r8
-; BE-NEXT:    vmov.32 d17[1], r1
+; BE-NEXT:    vrev64.32 q8, q1
+; BE-NEXT:    vrev64.32 q9, q0
+; BE-NEXT:    vqrdmulh.s32 q8, q9, q8
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI17_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 1073741824 @ 0x40000000
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 1073741824 @ 0x40000000
-; BE-NEXT:  .LCPI17_1:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
+; BE-NEXT:    bx lr
   %ea = sext <4 x i32> %a to <4 x i64>
   %eb = sext <4 x i32> %b to <4 x i64>
   %m = mul nsw <4 x i64> %ea, %eb
@@ -1134,54 +427,20 @@ define <4 x i32> @round_minmax_v4i32(<4 x i32> %a, <4 x i32> %b) {
 define <16 x i16> @min_v16i16(<16 x i16> %a, <16 x i16> %b) {
 ; LE-LABEL: min_v16i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s16 q8, d0, d4
-; LE-NEXT:    vmull.s16 q10, d2, d6
-; LE-NEXT:    vmull.s16 q9, d1, d5
-; LE-NEXT:    vmull.s16 q11, d3, d7
-; LE-NEXT:    vmov.i32 q12, #0x7fff
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vshr.s32 q10, q10, #15
-; LE-NEXT:    vshr.s32 q9, q9, #15
-; LE-NEXT:    vshr.s32 q11, q11, #15
-; LE-NEXT:    vmin.s32 q8, q8, q12
-; LE-NEXT:    vmin.s32 q10, q10, q12
-; LE-NEXT:    vmin.s32 q9, q9, q12
-; LE-NEXT:    vmin.s32 q11, q11, q12
-; LE-NEXT:    vmovn.i32 d0, q8
-; LE-NEXT:    vmovn.i32 d2, q10
-; LE-NEXT:    vmovn.i32 d1, q9
-; LE-NEXT:    vmovn.i32 d3, q11
+; LE-NEXT:    vqdmulh.s16 q0, q0, q2
+; LE-NEXT:    vqdmulh.s16 q1, q1, q3
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_v16i16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.16 d16, d4
-; BE-NEXT:    vmov.i32 q12, #0x7fff
-; BE-NEXT:    vrev64.16 d19, d0
-; BE-NEXT:    vmull.s16 q11, d19, d16
-; BE-NEXT:    vrev64.16 d17, d6
-; BE-NEXT:    vrev64.16 d20, d2
-; BE-NEXT:    vrev64.16 d18, d5
-; BE-NEXT:    vmull.s16 q10, d20, d17
-; BE-NEXT:    vrev64.16 d16, d1
-; BE-NEXT:    vmull.s16 q8, d16, d18
-; BE-NEXT:    vrev64.16 d18, d7
-; BE-NEXT:    vrev64.16 d19, d3
-; BE-NEXT:    vmull.s16 q9, d19, d18
-; BE-NEXT:    vshr.s32 q11, q11, #15
-; BE-NEXT:    vshr.s32 q10, q10, #15
-; BE-NEXT:    vmin.s32 q11, q11, q12
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vmin.s32 q10, q10, q12
-; BE-NEXT:    vshr.s32 q9, q9, #15
-; BE-NEXT:    vmin.s32 q8, q8, q12
-; BE-NEXT:    vmin.s32 q9, q9, q12
-; BE-NEXT:    vmovn.i32 d22, q11
-; BE-NEXT:    vmovn.i32 d20, q10
-; BE-NEXT:    vmovn.i32 d23, q8
-; BE-NEXT:    vmovn.i32 d21, q9
-; BE-NEXT:    vrev64.16 q0, q11
-; BE-NEXT:    vrev64.16 q1, q10
+; BE-NEXT:    vrev64.16 q8, q2
+; BE-NEXT:    vrev64.16 q9, q0
+; BE-NEXT:    vrev64.16 q10, q3
+; BE-NEXT:    vqdmulh.s16 q8, q9, q8
+; BE-NEXT:    vrev64.16 q11, q1
+; BE-NEXT:    vqdmulh.s16 q9, q11, q10
+; BE-NEXT:    vrev64.16 q0, q8
+; BE-NEXT:    vrev64.16 q1, q9
 ; BE-NEXT:    bx lr
   %ea = sext <16 x i16> %a to <16 x i32>
   %eb = sext <16 x i16> %b to <16 x i32>
@@ -1195,332 +454,21 @@ define <16 x i16> @min_v16i16(<16 x i16> %a, <16 x i16> %b) {
 define <8 x i32> @minmax_v8i32(<8 x i32> %a, <8 x i32> %b) {
 ; LE-LABEL: minmax_v8i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    .pad #48
-; LE-NEXT:    sub sp, sp, #48
-; LE-NEXT:    vmull.s32 q8, d2, d6
-; LE-NEXT:    mov lr, #-2147483648
-; LE-NEXT:    vmull.s32 q10, d1, d5
-; LE-NEXT:    vmull.s32 q11, d0, d4
-; LE-NEXT:    vmull.s32 q9, d3, d7
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r9, r7, d16
-; LE-NEXT:    vmov r3, r0, d17
-; LE-NEXT:    vshr.s64 q8, q10, #31
-; LE-NEXT:    vshr.s64 q10, q11, #31
-; LE-NEXT:    vshr.s64 q9, q9, #31
-; LE-NEXT:    vmov r5, r12, d16
-; LE-NEXT:    vmov r2, r1, d20
-; LE-NEXT:    vmov r8, r4, d18
-; LE-NEXT:    str r7, [sp, #12] @ 4-byte Spill
-; LE-NEXT:    str r12, [sp, #4] @ 4-byte Spill
-; LE-NEXT:    str r2, [sp, #44] @ 4-byte Spill
-; LE-NEXT:    str r1, [sp, #36] @ 4-byte Spill
-; LE-NEXT:    vmov r2, r1, d19
-; LE-NEXT:    str r4, [sp, #28] @ 4-byte Spill
-; LE-NEXT:    str r1, [sp, #24] @ 4-byte Spill
-; LE-NEXT:    vmov r6, r1, d17
-; LE-NEXT:    str r2, [sp, #20] @ 4-byte Spill
-; LE-NEXT:    mvn r2, #-2147483648
-; LE-NEXT:    str r6, [sp, #40] @ 4-byte Spill
-; LE-NEXT:    vmov r10, r6, d21
-; LE-NEXT:    str r1, [sp, #8] @ 4-byte Spill
-; LE-NEXT:    subs r1, r3, r2
-; LE-NEXT:    sbcs r1, r0, #0
-; LE-NEXT:    mov r1, #0
-; LE-NEXT:    movge r3, r2
-; LE-NEXT:    movwlt r1, #1
-; LE-NEXT:    cmp r1, #0
-; LE-NEXT:    movne r1, r0
-; LE-NEXT:    rsbs r0, r3, #-2147483648
-; LE-NEXT:    mvn r0, #0
-; LE-NEXT:    sbcs r0, r0, r1
-; LE-NEXT:    ldr r1, [sp, #44] @ 4-byte Reload
-; LE-NEXT:    movge r3, lr
-; LE-NEXT:    subs r0, r8, r2
-; LE-NEXT:    sbcs r0, r4, #0
-; LE-NEXT:    mov r4, #0
-; LE-NEXT:    movge r8, r2
-; LE-NEXT:    movwlt r4, #1
-; LE-NEXT:    subs r0, r9, r2
-; LE-NEXT:    mov lr, #0
-; LE-NEXT:    sbcs r0, r7, #0
-; LE-NEXT:    mov r7, #0
-; LE-NEXT:    movge r9, r2
-; LE-NEXT:    movwlt r7, #1
-; LE-NEXT:    subs r0, r5, r2
-; LE-NEXT:    str r3, [sp, #32] @ 4-byte Spill
-; LE-NEXT:    sbcs r0, r12, #0
-; LE-NEXT:    mov r3, #0
-; LE-NEXT:    movge r5, r2
-; LE-NEXT:    movwlt lr, #1
-; LE-NEXT:    subs r0, r1, r2
-; LE-NEXT:    str r5, [sp, #16] @ 4-byte Spill
-; LE-NEXT:    ldr r0, [sp, #36] @ 4-byte Reload
-; LE-NEXT:    mov r12, #0
-; LE-NEXT:    str r6, [sp] @ 4-byte Spill
-; LE-NEXT:    sbcs r0, r0, #0
-; LE-NEXT:    ldr r5, [sp, #8] @ 4-byte Reload
-; LE-NEXT:    movge r1, r2
-; LE-NEXT:    movwlt r3, #1
-; LE-NEXT:    subs r0, r10, r2
-; LE-NEXT:    str r1, [sp, #44] @ 4-byte Spill
-; LE-NEXT:    sbcs r0, r6, #0
-; LE-NEXT:    ldr r6, [sp, #40] @ 4-byte Reload
-; LE-NEXT:    mov r1, #0
-; LE-NEXT:    movge r10, r2
-; LE-NEXT:    movwlt r1, #1
-; LE-NEXT:    subs r0, r6, r2
-; LE-NEXT:    sbcs r0, r5, #0
-; LE-NEXT:    ldr r0, [sp, #20] @ 4-byte Reload
-; LE-NEXT:    movge r6, r2
-; LE-NEXT:    movwlt r12, #1
-; LE-NEXT:    str r6, [sp, #40] @ 4-byte Spill
-; LE-NEXT:    subs r11, r0, r2
-; LE-NEXT:    ldr r11, [sp, #24] @ 4-byte Reload
-; LE-NEXT:    sbcs r6, r11, #0
-; LE-NEXT:    movlt r2, r0
-; LE-NEXT:    mov r0, #0
-; LE-NEXT:    movwlt r0, #1
-; LE-NEXT:    cmp r0, #0
-; LE-NEXT:    movne r0, r11
-; LE-NEXT:    cmp r12, #0
-; LE-NEXT:    str r0, [sp, #24] @ 4-byte Spill
-; LE-NEXT:    movne r12, r5
-; LE-NEXT:    ldr r0, [sp] @ 4-byte Reload
-; LE-NEXT:    cmp r1, #0
-; LE-NEXT:    mov r11, #-2147483648
-; LE-NEXT:    movne r1, r0
-; LE-NEXT:    ldr r0, [sp, #36] @ 4-byte Reload
-; LE-NEXT:    cmp r3, #0
-; LE-NEXT:    movne r3, r0
-; LE-NEXT:    ldr r0, [sp, #4] @ 4-byte Reload
-; LE-NEXT:    cmp lr, #0
-; LE-NEXT:    movne lr, r0
-; LE-NEXT:    ldr r0, [sp, #12] @ 4-byte Reload
-; LE-NEXT:    cmp r7, #0
-; LE-NEXT:    movne r7, r0
-; LE-NEXT:    ldr r0, [sp, #28] @ 4-byte Reload
-; LE-NEXT:    cmp r4, #0
-; LE-NEXT:    movne r4, r0
-; LE-NEXT:    rsbs r6, r8, #-2147483648
-; LE-NEXT:    mvn r6, #0
-; LE-NEXT:    sbcs r4, r6, r4
-; LE-NEXT:    movge r8, r11
-; LE-NEXT:    rsbs r4, r9, #-2147483648
-; LE-NEXT:    ldr r0, [sp, #16] @ 4-byte Reload
-; LE-NEXT:    mvn r4, #0
-; LE-NEXT:    sbcs r6, r4, r7
-; LE-NEXT:    vmov.32 d3[0], r8
-; LE-NEXT:    movge r9, r11
-; LE-NEXT:    rsbs r6, r0, #-2147483648
-; LE-NEXT:    sbcs r6, r4, lr
-; LE-NEXT:    vmov.32 d2[0], r9
-; LE-NEXT:    ldr r6, [sp, #44] @ 4-byte Reload
-; LE-NEXT:    movge r0, r11
-; LE-NEXT:    vmov.32 d1[0], r0
-; LE-NEXT:    rsbs r7, r6, #-2147483648
-; LE-NEXT:    sbcs r3, r4, r3
-; LE-NEXT:    ldr r7, [sp, #40] @ 4-byte Reload
-; LE-NEXT:    movge r6, r11
-; LE-NEXT:    rsbs r3, r10, #-2147483648
-; LE-NEXT:    sbcs r1, r4, r1
-; LE-NEXT:    mvn r3, #0
-; LE-NEXT:    movge r10, r11
-; LE-NEXT:    rsbs r1, r7, #-2147483648
-; LE-NEXT:    sbcs r0, r4, r12
-; LE-NEXT:    vmov.32 d0[0], r6
-; LE-NEXT:    movge r7, r11
-; LE-NEXT:    rsbs r0, r2, #-2147483648
-; LE-NEXT:    ldr r0, [sp, #24] @ 4-byte Reload
-; LE-NEXT:    mov r1, #-2147483648
-; LE-NEXT:    vmov.32 d0[1], r10
-; LE-NEXT:    sbcs r0, r3, r0
-; LE-NEXT:    ldr r0, [sp, #32] @ 4-byte Reload
-; LE-NEXT:    movge r2, r1
-; LE-NEXT:    vmov.32 d1[1], r7
-; LE-NEXT:    vmov.32 d2[1], r0
-; LE-NEXT:    vmov.32 d3[1], r2
-; LE-NEXT:    add sp, sp, #48
-; LE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
+; LE-NEXT:    vqdmulh.s32 q0, q0, q2
+; LE-NEXT:    vqdmulh.s32 q1, q1, q3
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: minmax_v8i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    .pad #48
-; BE-NEXT:    sub sp, sp, #48
-; BE-NEXT:    adr r0, .LCPI19_0
-; BE-NEXT:    vmov.i32 q9, #0x0
-; BE-NEXT:    vld1.64 {d20, d21}, [r0:128]
-; BE-NEXT:    mov lr, #-2147483648
-; BE-NEXT:    vsub.i64 q9, q9, q10
-; BE-NEXT:    vrev64.32 d20, d7
-; BE-NEXT:    vrev64.32 d22, d3
-; BE-NEXT:    vrev64.32 d16, d5
-; BE-NEXT:    vmull.s32 q11, d22, d20
-; BE-NEXT:    vrev64.32 d21, d4
-; BE-NEXT:    vrev64.32 d24, d6
-; BE-NEXT:    vrev64.32 d17, d1
-; BE-NEXT:    vrev64.32 d20, d0
-; BE-NEXT:    vmull.s32 q8, d17, d16
-; BE-NEXT:    vrev64.32 d25, d2
-; BE-NEXT:    vmull.s32 q10, d20, d21
-; BE-NEXT:    vmull.s32 q12, d25, d24
-; BE-NEXT:    vshl.s64 q11, q11, q9
-; BE-NEXT:    vshl.s64 q8, q8, q9
-; BE-NEXT:    vshl.s64 q10, q10, q9
-; BE-NEXT:    vrev64.32 q11, q11
-; BE-NEXT:    vshl.s64 q9, q12, q9
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r4, r8, d22
-; BE-NEXT:    vmov r7, r9, d16
-; BE-NEXT:    vrev64.32 q9, q9
-; BE-NEXT:    vmov r0, r3, d17
-; BE-NEXT:    vrev64.32 q8, q10
-; BE-NEXT:    vmov r1, r2, d18
-; BE-NEXT:    vmov r12, r5, d16
-; BE-NEXT:    str r4, [sp, #28] @ 4-byte Spill
-; BE-NEXT:    str r7, [sp, #12] @ 4-byte Spill
-; BE-NEXT:    str r2, [sp, #44] @ 4-byte Spill
-; BE-NEXT:    str r1, [sp, #36] @ 4-byte Spill
-; BE-NEXT:    vmov r1, r2, d23
-; BE-NEXT:    str r12, [sp, #4] @ 4-byte Spill
-; BE-NEXT:    str r1, [sp, #24] @ 4-byte Spill
-; BE-NEXT:    vmov r1, r6, d17
-; BE-NEXT:    str r2, [sp, #20] @ 4-byte Spill
-; BE-NEXT:    mvn r2, #-2147483648
-; BE-NEXT:    str r6, [sp, #40] @ 4-byte Spill
-; BE-NEXT:    vmov r6, r10, d19
-; BE-NEXT:    str r1, [sp, #8] @ 4-byte Spill
-; BE-NEXT:    subs r1, r3, r2
-; BE-NEXT:    sbcs r1, r0, #0
-; BE-NEXT:    mov r1, #0
-; BE-NEXT:    movge r3, r2
-; BE-NEXT:    movwlt r1, #1
-; BE-NEXT:    cmp r1, #0
-; BE-NEXT:    movne r1, r0
-; BE-NEXT:    rsbs r0, r3, #-2147483648
-; BE-NEXT:    mvn r0, #0
-; BE-NEXT:    sbcs r0, r0, r1
-; BE-NEXT:    ldr r1, [sp, #44] @ 4-byte Reload
-; BE-NEXT:    movge r3, lr
-; BE-NEXT:    subs r0, r8, r2
-; BE-NEXT:    sbcs r0, r4, #0
-; BE-NEXT:    mov r4, #0
-; BE-NEXT:    movge r8, r2
-; BE-NEXT:    movwlt r4, #1
-; BE-NEXT:    subs r0, r9, r2
-; BE-NEXT:    mov lr, #0
-; BE-NEXT:    sbcs r0, r7, #0
-; BE-NEXT:    mov r7, #0
-; BE-NEXT:    movge r9, r2
-; BE-NEXT:    movwlt r7, #1
-; BE-NEXT:    subs r0, r5, r2
-; BE-NEXT:    str r3, [sp, #32] @ 4-byte Spill
-; BE-NEXT:    sbcs r0, r12, #0
-; BE-NEXT:    mov r3, #0
-; BE-NEXT:    movge r5, r2
-; BE-NEXT:    movwlt lr, #1
-; BE-NEXT:    subs r0, r1, r2
-; BE-NEXT:    str r5, [sp, #16] @ 4-byte Spill
-; BE-NEXT:    ldr r0, [sp, #36] @ 4-byte Reload
-; BE-NEXT:    mov r12, #0
-; BE-NEXT:    str r6, [sp] @ 4-byte Spill
-; BE-NEXT:    sbcs r0, r0, #0
-; BE-NEXT:    ldr r5, [sp, #8] @ 4-byte Reload
-; BE-NEXT:    movge r1, r2
-; BE-NEXT:    movwlt r3, #1
-; BE-NEXT:    subs r0, r10, r2
-; BE-NEXT:    str r1, [sp, #44] @ 4-byte Spill
-; BE-NEXT:    sbcs r0, r6, #0
-; BE-NEXT:    ldr r6, [sp, #40] @ 4-byte Reload
-; BE-NEXT:    mov r1, #0
-; BE-NEXT:    movge r10, r2
-; BE-NEXT:    movwlt r1, #1
-; BE-NEXT:    subs r0, r6, r2
-; BE-NEXT:    sbcs r0, r5, #0
-; BE-NEXT:    ldr r0, [sp, #20] @ 4-byte Reload
-; BE-NEXT:    movge r6, r2
-; BE-NEXT:    movwlt r12, #1
-; BE-NEXT:    str r6, [sp, #40] @ 4-byte Spill
-; BE-NEXT:    subs r11, r0, r2
-; BE-NEXT:    ldr r11, [sp, #24] @ 4-byte Reload
-; BE-NEXT:    sbcs r6, r11, #0
-; BE-NEXT:    movlt r2, r0
-; BE-NEXT:    mov r0, #0
-; BE-NEXT:    movwlt r0, #1
-; BE-NEXT:    cmp r0, #0
-; BE-NEXT:    movne r0, r11
-; BE-NEXT:    cmp r12, #0
-; BE-NEXT:    str r0, [sp, #24] @ 4-byte Spill
-; BE-NEXT:    movne r12, r5
-; BE-NEXT:    ldr r0, [sp] @ 4-byte Reload
-; BE-NEXT:    cmp r1, #0
-; BE-NEXT:    mov r11, #-2147483648
-; BE-NEXT:    movne r1, r0
-; BE-NEXT:    ldr r0, [sp, #36] @ 4-byte Reload
-; BE-NEXT:    cmp r3, #0
-; BE-NEXT:    movne r3, r0
-; BE-NEXT:    ldr r0, [sp, #4] @ 4-byte Reload
-; BE-NEXT:    cmp lr, #0
-; BE-NEXT:    movne lr, r0
-; BE-NEXT:    ldr r0, [sp, #12] @ 4-byte Reload
-; BE-NEXT:    cmp r7, #0
-; BE-NEXT:    movne r7, r0
-; BE-NEXT:    ldr r0, [sp, #28] @ 4-byte Reload
-; BE-NEXT:    cmp r4, #0
-; BE-NEXT:    movne r4, r0
-; BE-NEXT:    rsbs r6, r8, #-2147483648
-; BE-NEXT:    mvn r6, #0
-; BE-NEXT:    sbcs r4, r6, r4
-; BE-NEXT:    movge r8, r11
-; BE-NEXT:    rsbs r4, r9, #-2147483648
-; BE-NEXT:    ldr r0, [sp, #16] @ 4-byte Reload
-; BE-NEXT:    mvn r4, #0
-; BE-NEXT:    sbcs r6, r4, r7
-; BE-NEXT:    vmov.32 d17[0], r8
-; BE-NEXT:    movge r9, r11
-; BE-NEXT:    rsbs r6, r0, #-2147483648
-; BE-NEXT:    sbcs r6, r4, lr
-; BE-NEXT:    vmov.32 d19[0], r9
-; BE-NEXT:    ldr r6, [sp, #44] @ 4-byte Reload
-; BE-NEXT:    movge r0, r11
-; BE-NEXT:    vmov.32 d18[0], r0
-; BE-NEXT:    rsbs r7, r6, #-2147483648
-; BE-NEXT:    sbcs r3, r4, r3
-; BE-NEXT:    ldr r7, [sp, #40] @ 4-byte Reload
-; BE-NEXT:    movge r6, r11
-; BE-NEXT:    rsbs r3, r10, #-2147483648
-; BE-NEXT:    sbcs r1, r4, r1
-; BE-NEXT:    vmov.32 d16[0], r6
-; BE-NEXT:    movge r10, r11
-; BE-NEXT:    rsbs r1, r7, #-2147483648
-; BE-NEXT:    sbcs r0, r4, r12
-; BE-NEXT:    mvn r3, #0
-; BE-NEXT:    movge r7, r11
-; BE-NEXT:    rsbs r0, r2, #-2147483648
-; BE-NEXT:    ldr r0, [sp, #24] @ 4-byte Reload
-; BE-NEXT:    mov r1, #-2147483648
-; BE-NEXT:    vmov.32 d16[1], r10
-; BE-NEXT:    sbcs r0, r3, r0
-; BE-NEXT:    ldr r0, [sp, #32] @ 4-byte Reload
-; BE-NEXT:    vmov.32 d18[1], r7
-; BE-NEXT:    movge r2, r1
-; BE-NEXT:    vmov.32 d17[1], r2
-; BE-NEXT:    vmov.32 d19[1], r0
-; BE-NEXT:    vrev64.32 q1, q8
-; BE-NEXT:    vrev64.32 q0, q9
-; BE-NEXT:    add sp, sp, #48
-; BE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI19_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
+; BE-NEXT:    vrev64.32 q8, q2
+; BE-NEXT:    vrev64.32 q10, q3
+; BE-NEXT:    vrev64.32 q9, q0
+; BE-NEXT:    vrev64.32 q11, q1
+; BE-NEXT:    vqdmulh.s32 q8, q9, q8
+; BE-NEXT:    vqdmulh.s32 q9, q11, q10
+; BE-NEXT:    vrev64.32 q0, q8
+; BE-NEXT:    vrev64.32 q1, q9
+; BE-NEXT:    bx lr
   %ea = sext <8 x i32> %a to <8 x i64>
   %eb = sext <8 x i32> %b to <8 x i64>
   %m = mul nsw <8 x i64> %ea, %eb
@@ -1615,87 +563,16 @@ define <2 x i16> @minmax_v2i16(<2 x i16> %a, <2 x i16> %b) {
 define <4 x i16> @min_wide_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; LE-LABEL: min_wide_v4i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r4, r5, r6, lr}
-; LE-NEXT:    push {r4, r5, r6, lr}
-; LE-NEXT:    vmovl.s16 q8, d1
-; LE-NEXT:    movw r4, #32767
-; LE-NEXT:    vmovl.s16 q9, d0
-; LE-NEXT:    vmull.s32 q10, d18, d16
-; LE-NEXT:    vmull.s32 q8, d19, d17
-; LE-NEXT:    vshr.s64 q10, q10, #15
-; LE-NEXT:    vshr.s64 q8, q8, #15
-; LE-NEXT:    vmov r1, r0, d21
-; LE-NEXT:    vmov r3, lr, d20
-; LE-NEXT:    vmov r2, r12, d16
-; LE-NEXT:    subs r5, r1, r4
-; LE-NEXT:    sbcs r0, r0, #0
-; LE-NEXT:    vmov r0, r5, d17
-; LE-NEXT:    movge r1, r4
-; LE-NEXT:    subs r6, r3, r4
-; LE-NEXT:    sbcs r6, lr, #0
-; LE-NEXT:    movge r3, r4
-; LE-NEXT:    subs r6, r2, r4
-; LE-NEXT:    sbcs r6, r12, #0
-; LE-NEXT:    vmov.32 d16[0], r3
-; LE-NEXT:    movge r2, r4
-; LE-NEXT:    vmov.32 d17[0], r2
-; LE-NEXT:    vmov.32 d16[1], r1
-; LE-NEXT:    subs r2, r0, r4
-; LE-NEXT:    sbcs r2, r5, #0
-; LE-NEXT:    movlt r4, r0
-; LE-NEXT:    vmov.32 d17[1], r4
-; LE-NEXT:    vmovn.i32 d0, q8
-; LE-NEXT:    pop {r4, r5, r6, pc}
+; LE-NEXT:    vqdmulh.s16 d0, d0, d1
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_wide_v4i16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r4, r5, r6, lr}
-; BE-NEXT:    push {r4, r5, r6, lr}
 ; BE-NEXT:    vrev64.16 d16, d1
-; BE-NEXT:    adr r0, .LCPI22_0
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmov.i32 q11, #0x0
-; BE-NEXT:    vmovl.s16 q9, d16
-; BE-NEXT:    vld1.64 {d24, d25}, [r0:128]
-; BE-NEXT:    vmovl.s16 q8, d17
-; BE-NEXT:    movw r4, #32767
-; BE-NEXT:    vsub.i64 q11, q11, q12
-; BE-NEXT:    vmull.s32 q10, d16, d18
-; BE-NEXT:    vmull.s32 q8, d17, d19
-; BE-NEXT:    vshl.s64 q10, q10, q11
-; BE-NEXT:    vshl.s64 q8, q8, q11
-; BE-NEXT:    vrev64.32 q10, q10
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov lr, r1, d21
-; BE-NEXT:    vmov r2, r3, d20
-; BE-NEXT:    vmov r12, r0, d16
-; BE-NEXT:    subs r5, r1, r4
-; BE-NEXT:    sbcs r5, lr, #0
-; BE-NEXT:    vmov lr, r5, d17
-; BE-NEXT:    movge r1, r4
-; BE-NEXT:    subs r6, r3, r4
-; BE-NEXT:    sbcs r2, r2, #0
-; BE-NEXT:    movge r3, r4
-; BE-NEXT:    subs r2, r0, r4
-; BE-NEXT:    sbcs r2, r12, #0
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    movge r0, r4
-; BE-NEXT:    vmov.32 d17[0], r0
-; BE-NEXT:    vmov.32 d16[1], r1
-; BE-NEXT:    subs r0, r5, r4
-; BE-NEXT:    sbcs r0, lr, #0
-; BE-NEXT:    movlt r4, r5
-; BE-NEXT:    vmov.32 d17[1], r4
-; BE-NEXT:    vmovn.i32 d16, q8
+; BE-NEXT:    vqdmulh.s16 d16, d17, d16
 ; BE-NEXT:    vrev64.16 d0, d16
-; BE-NEXT:    pop {r4, r5, r6, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI22_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 15 @ 0xf
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 15 @ 0xf
+; BE-NEXT:    bx lr
   %ea = sext <4 x i16> %a to <4 x i64>
   %eb = sext <4 x i16> %b to <4 x i64>
   %m = mul nsw <4 x i64> %ea, %eb
@@ -1710,35 +587,16 @@ define <4 x i16> @min_wide_v4i16(<4 x i16> %a, <4 x i16> %b) {
 define <8 x i16> @min_lane_v8i16(<8 x i16> %a, <4 x i16> %c) {
 ; LE-LABEL: min_lane_v8i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vdup.16 q8, d2[1]
-; LE-NEXT:    vmov.i32 q10, #0x7fff
-; LE-NEXT:    vmull.s16 q9, d0, d16
-; LE-NEXT:    vmull.s16 q8, d1, d17
-; LE-NEXT:    vshr.s32 q9, q9, #15
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vmin.s32 q9, q9, q10
-; LE-NEXT:    vmin.s32 q8, q8, q10
-; LE-NEXT:    vmovn.i32 d0, q9
-; LE-NEXT:    vmovn.i32 d1, q8
+; LE-NEXT:    vqdmulh.s16 q0, q0, d2[1]
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_lane_v8i16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    @ kill: def $d2 killed $d2 def $q1
-; BE-NEXT:    vrev64.16 q8, q1
-; BE-NEXT:    vrev64.16 d18, d0
-; BE-NEXT:    vdup.16 q8, d16[1]
-; BE-NEXT:    vmull.s16 q10, d18, d16
-; BE-NEXT:    vrev64.16 d19, d1
-; BE-NEXT:    vmull.s16 q8, d19, d17
-; BE-NEXT:    vmov.i32 q9, #0x7fff
-; BE-NEXT:    vshr.s32 q10, q10, #15
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vmin.s32 q10, q10, q9
-; BE-NEXT:    vmin.s32 q8, q8, q9
-; BE-NEXT:    vmovn.i32 d18, q10
-; BE-NEXT:    vmovn.i32 d19, q8
-; BE-NEXT:    vrev64.16 q0, q9
+; BE-NEXT:    vrev64.16 q8, q0
+; BE-NEXT:    vrev64.16 q1, q1
+; BE-NEXT:    vqdmulh.s16 q8, q8, d2[1]
+; BE-NEXT:    vrev64.16 q0, q8
 ; BE-NEXT:    bx lr
   %b = shufflevector <4 x i16> %c, <4 x i16> poison, <8 x i32> splat (i32 1)
   %ea = sext <8 x i16> %a to <8 x i32>
@@ -1753,39 +611,20 @@ define <8 x i16> @min_lane_v8i16(<8 x i16> %a, <4 x i16> %c) {
 define <8 x i16> @min_scalar_v8i16(<8 x i16> %a, i16 %c) {
 ; LE-LABEL: min_scalar_v8i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    sxth r0, r0
-; LE-NEXT:    vmovl.s16 q8, d0
-; LE-NEXT:    vdup.32 q9, r0
-; LE-NEXT:    vmovl.s16 q10, d1
-; LE-NEXT:    vmul.i32 q8, q8, q9
-; LE-NEXT:    vmul.i32 q9, q10, q9
-; LE-NEXT:    vmov.i32 q10, #0x7fff
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vmin.s32 q8, q8, q10
-; LE-NEXT:    vshr.s32 q9, q9, #15
-; LE-NEXT:    vmin.s32 q9, q9, q10
-; LE-NEXT:    vmovn.i32 d0, q8
-; LE-NEXT:    vmovn.i32 d1, q9
+; LE-NEXT:    vdup.32 q8, r0
+; LE-NEXT:    vmovn.i32 d16, q8
+; LE-NEXT:    vorr d17, d16, d16
+; LE-NEXT:    vqdmulh.s16 q0, q0, q8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_scalar_v8i16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.16 d16, d0
-; BE-NEXT:    sxth r0, r0
-; BE-NEXT:    vrev64.16 d17, d1
-; BE-NEXT:    vmovl.s16 q9, d16
-; BE-NEXT:    vdup.32 q10, r0
-; BE-NEXT:    vmovl.s16 q8, d17
-; BE-NEXT:    vmul.i32 q9, q9, q10
-; BE-NEXT:    vmul.i32 q8, q8, q10
-; BE-NEXT:    vmov.i32 q10, #0x7fff
-; BE-NEXT:    vshr.s32 q9, q9, #15
-; BE-NEXT:    vmin.s32 q9, q9, q10
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vmin.s32 q8, q8, q10
-; BE-NEXT:    vmovn.i32 d18, q9
-; BE-NEXT:    vmovn.i32 d19, q8
-; BE-NEXT:    vrev64.16 q0, q9
+; BE-NEXT:    vdup.32 q8, r0
+; BE-NEXT:    vrev64.16 q9, q0
+; BE-NEXT:    vmovn.i32 d16, q8
+; BE-NEXT:    vorr d17, d16, d16
+; BE-NEXT:    vqdmulh.s16 q8, q9, q8
+; BE-NEXT:    vrev64.16 q0, q8
 ; BE-NEXT:    bx lr
   %ec = sext i16 %c to i32
   %i = insertelement <8 x i32> poison, i32 %ec, i32 0
@@ -1801,85 +640,17 @@ define <8 x i16> @min_scalar_v8i16(<8 x i16> %a, i16 %c) {
 define <4 x i32> @min_lane_v4i32(<4 x i32> %a, <2 x i32> %c) {
 ; LE-LABEL: min_lane_v4i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r4, r5, r6, lr}
-; LE-NEXT:    push {r4, r5, r6, lr}
-; LE-NEXT:    vdup.32 q8, d2[1]
-; LE-NEXT:    mvn r4, #-2147483648
-; LE-NEXT:    vmull.s32 q9, d0, d16
-; LE-NEXT:    vmull.s32 q8, d1, d17
-; LE-NEXT:    vshr.s64 q9, q9, #31
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r1, r0, d19
-; LE-NEXT:    vmov r3, lr, d18
-; LE-NEXT:    vmov r2, r12, d16
-; LE-NEXT:    subs r5, r1, r4
-; LE-NEXT:    sbcs r0, r0, #0
-; LE-NEXT:    vmov r0, r5, d17
-; LE-NEXT:    movge r1, r4
-; LE-NEXT:    subs r6, r3, r4
-; LE-NEXT:    sbcs r6, lr, #0
-; LE-NEXT:    movge r3, r4
-; LE-NEXT:    subs r6, r2, r4
-; LE-NEXT:    sbcs r6, r12, #0
-; LE-NEXT:    vmov.32 d0[0], r3
-; LE-NEXT:    movge r2, r4
-; LE-NEXT:    vmov.32 d1[0], r2
-; LE-NEXT:    vmov.32 d0[1], r1
-; LE-NEXT:    subs r2, r0, r4
-; LE-NEXT:    sbcs r2, r5, #0
-; LE-NEXT:    movlt r4, r0
-; LE-NEXT:    vmov.32 d1[1], r4
-; LE-NEXT:    pop {r4, r5, r6, pc}
+; LE-NEXT:    vqdmulh.s32 q0, q0, d2[1]
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_lane_v4i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r4, r5, r6, lr}
-; BE-NEXT:    push {r4, r5, r6, lr}
 ; BE-NEXT:    @ kill: def $d2 killed $d2 def $q1
-; BE-NEXT:    vrev64.32 q8, q1
-; BE-NEXT:    adr r0, .LCPI25_0
-; BE-NEXT:    vmov.i32 q10, #0x0
-; BE-NEXT:    mvn r4, #-2147483648
-; BE-NEXT:    vrev64.32 d18, d0
-; BE-NEXT:    vdup.32 q8, d16[1]
-; BE-NEXT:    vld1.64 {d22, d23}, [r0:128]
-; BE-NEXT:    vmull.s32 q9, d18, d16
-; BE-NEXT:    vsub.i64 q10, q10, q11
-; BE-NEXT:    vrev64.32 d22, d1
-; BE-NEXT:    vmull.s32 q8, d22, d17
-; BE-NEXT:    vshl.s64 q9, q9, q10
-; BE-NEXT:    vshl.s64 q8, q8, q10
-; BE-NEXT:    vrev64.32 q9, q9
-; BE-NEXT:    vmov lr, r1, d19
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r2, r3, d18
-; BE-NEXT:    vmov r12, r0, d16
-; BE-NEXT:    subs r5, r1, r4
-; BE-NEXT:    sbcs r5, lr, #0
-; BE-NEXT:    vmov lr, r5, d17
-; BE-NEXT:    movge r1, r4
-; BE-NEXT:    subs r6, r3, r4
-; BE-NEXT:    sbcs r2, r2, #0
-; BE-NEXT:    movge r3, r4
-; BE-NEXT:    subs r2, r0, r4
-; BE-NEXT:    sbcs r2, r12, #0
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    movge r0, r4
-; BE-NEXT:    vmov.32 d17[0], r0
-; BE-NEXT:    vmov.32 d16[1], r1
-; BE-NEXT:    subs r0, r5, r4
-; BE-NEXT:    sbcs r0, lr, #0
-; BE-NEXT:    movlt r4, r5
-; BE-NEXT:    vmov.32 d17[1], r4
+; BE-NEXT:    vrev64.32 q8, q0
+; BE-NEXT:    vrev64.32 q1, q1
+; BE-NEXT:    vqdmulh.s32 q8, q8, d2[1]
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    pop {r4, r5, r6, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI25_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
+; BE-NEXT:    bx lr
   %b = shufflevector <2 x i32> %c, <2 x i32> poison, <4 x i32> splat (i32 1)
   %ea = sext <4 x i32> %a to <4 x i64>
   %eb = sext <4 x i32> %b to <4 x i64>
@@ -1893,135 +664,17 @@ define <4 x i32> @min_lane_v4i32(<4 x i32> %a, <2 x i32> %c) {
 define <4 x i32> @min_scalar_v4i32(<4 x i32> %a, i32 %c) {
 ; LE-LABEL: min_scalar_v4i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r4, r5, r6, r7, r11, lr}
-; LE-NEXT:    push {r4, r5, r6, r7, r11, lr}
-; LE-NEXT:    vmovl.s32 q8, d0
-; LE-NEXT:    asr r5, r0, #31
-; LE-NEXT:    vmov r1, r12, d16
-; LE-NEXT:    vmov r3, r2, d17
-; LE-NEXT:    vmovl.s32 q8, d1
-; LE-NEXT:    umull lr, r4, r1, r0
-; LE-NEXT:    mla r1, r1, r5, r4
-; LE-NEXT:    umull r4, r6, r3, r0
-; LE-NEXT:    mla r3, r3, r5, r6
-; LE-NEXT:    mla r1, r12, r0, r1
-; LE-NEXT:    vmov.32 d19[0], r4
-; LE-NEXT:    mla r2, r2, r0, r3
-; LE-NEXT:    vmov r3, r7, d16
-; LE-NEXT:    vmov.32 d18[0], lr
-; LE-NEXT:    vmov.32 d18[1], r1
-; LE-NEXT:    vmov.32 d19[1], r2
-; LE-NEXT:    umull r12, r4, r3, r0
-; LE-NEXT:    mla r3, r3, r5, r4
-; LE-NEXT:    vmov r1, r4, d17
-; LE-NEXT:    vshr.s64 q8, q9, #31
-; LE-NEXT:    mla r3, r7, r0, r3
-; LE-NEXT:    vmov.32 d18[0], r12
-; LE-NEXT:    umull r2, r6, r1, r0
-; LE-NEXT:    mla r1, r1, r5, r6
-; LE-NEXT:    vmov r6, r7, d17
-; LE-NEXT:    mvn r5, #-2147483648
-; LE-NEXT:    mla r0, r4, r0, r1
-; LE-NEXT:    vmov.32 d19[0], r2
-; LE-NEXT:    vmov.32 d18[1], r3
-; LE-NEXT:    vmov.32 d19[1], r0
-; LE-NEXT:    vmov r1, r0, d16
-; LE-NEXT:    vshr.s64 q8, q9, #31
-; LE-NEXT:    vmov r3, r12, d16
-; LE-NEXT:    subs r4, r6, r5
-; LE-NEXT:    sbcs r7, r7, #0
-; LE-NEXT:    vmov r7, r4, d17
-; LE-NEXT:    movge r6, r5
-; LE-NEXT:    subs r2, r1, r5
-; LE-NEXT:    sbcs r0, r0, #0
-; LE-NEXT:    movge r1, r5
-; LE-NEXT:    vmov.32 d0[0], r1
-; LE-NEXT:    subs r0, r3, r5
-; LE-NEXT:    sbcs r0, r12, #0
-; LE-NEXT:    movge r3, r5
-; LE-NEXT:    vmov.32 d1[0], r3
-; LE-NEXT:    vmov.32 d0[1], r6
-; LE-NEXT:    subs r0, r7, r5
-; LE-NEXT:    sbcs r0, r4, #0
-; LE-NEXT:    movlt r5, r7
-; LE-NEXT:    vmov.32 d1[1], r5
-; LE-NEXT:    pop {r4, r5, r6, r7, r11, pc}
+; LE-NEXT:    vdup.32 q8, r0
+; LE-NEXT:    vqdmulh.s32 q0, q0, q8
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_scalar_v4i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r4, r5, r6, r7, r11, lr}
-; BE-NEXT:    push {r4, r5, r6, r7, r11, lr}
-; BE-NEXT:    vrev64.32 d16, d0
-; BE-NEXT:    asr r5, r0, #31
-; BE-NEXT:    vmovl.s32 q8, d16
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r12, r2, d17
-; BE-NEXT:    vmov r3, r1, d16
-; BE-NEXT:    vrev64.32 d16, d1
-; BE-NEXT:    vmovl.s32 q8, d16
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    umull lr, r4, r2, r0
-; BE-NEXT:    mla r2, r2, r5, r4
-; BE-NEXT:    umull r4, r6, r1, r0
-; BE-NEXT:    mla r1, r1, r5, r6
-; BE-NEXT:    vmov r7, r6, d16
-; BE-NEXT:    mla r2, r12, r0, r2
-; BE-NEXT:    mla r1, r3, r0, r1
-; BE-NEXT:    vmov.32 d19[0], r2
-; BE-NEXT:    adr r2, .LCPI26_0
-; BE-NEXT:    vmov.32 d18[0], r1
-; BE-NEXT:    vld1.64 {d20, d21}, [r2:128]
-; BE-NEXT:    vmov.32 d18[1], r4
-; BE-NEXT:    vmov.32 d19[1], lr
-; BE-NEXT:    vrev64.32 q9, q9
-; BE-NEXT:    umull r12, r2, r6, r0
-; BE-NEXT:    mla r2, r6, r5, r2
-; BE-NEXT:    vmov r6, r4, d17
-; BE-NEXT:    vmov.i32 q8, #0x0
-; BE-NEXT:    vsub.i64 q8, q8, q10
-; BE-NEXT:    mla r2, r7, r0, r2
-; BE-NEXT:    vshl.s64 q9, q9, q8
-; BE-NEXT:    vmov.32 d20[0], r2
-; BE-NEXT:    vrev64.32 q9, q9
-; BE-NEXT:    umull r1, r3, r4, r0
-; BE-NEXT:    mla r3, r4, r5, r3
-; BE-NEXT:    mvn r5, #-2147483648
-; BE-NEXT:    mla r0, r6, r0, r3
-; BE-NEXT:    vmov r3, r7, d19
-; BE-NEXT:    vmov.32 d21[0], r0
-; BE-NEXT:    vmov.32 d20[1], r12
-; BE-NEXT:    vmov.32 d21[1], r1
-; BE-NEXT:    vmov r0, r1, d18
-; BE-NEXT:    vrev64.32 q10, q10
-; BE-NEXT:    vshl.s64 q8, q10, q8
-; BE-NEXT:    subs r4, r7, r5
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    sbcs r3, r3, #0
-; BE-NEXT:    movge r7, r5
-; BE-NEXT:    vmov r12, r6, d16
-; BE-NEXT:    vmov r3, r4, d17
-; BE-NEXT:    subs r2, r1, r5
-; BE-NEXT:    sbcs r0, r0, #0
-; BE-NEXT:    movge r1, r5
-; BE-NEXT:    vmov.32 d16[0], r1
-; BE-NEXT:    subs r0, r6, r5
-; BE-NEXT:    sbcs r0, r12, #0
-; BE-NEXT:    movge r6, r5
-; BE-NEXT:    subs r0, r4, r5
-; BE-NEXT:    vmov.32 d17[0], r6
-; BE-NEXT:    sbcs r0, r3, #0
-; BE-NEXT:    movlt r5, r4
-; BE-NEXT:    vmov.32 d16[1], r7
-; BE-NEXT:    vmov.32 d17[1], r5
+; BE-NEXT:    vrev64.32 q8, q0
+; BE-NEXT:    vdup.32 q9, r0
+; BE-NEXT:    vqdmulh.s32 q8, q8, q9
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    pop {r4, r5, r6, r7, r11, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI26_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
+; BE-NEXT:    bx lr
   %ec = sext i32 %c to i64
   %i = insertelement <4 x i64> poison, i64 %ec, i32 0
   %sp = shufflevector <4 x i64> %i, <4 x i64> poison, <4 x i32> zeroinitializer
@@ -2039,25 +692,17 @@ define <4 x i16> @min_load_v4i16(ptr %p, ptr %q) {
 ; LE-LABEL: min_load_v4i16:
 ; LE:       @ %bb.0:
 ; LE-NEXT:    vld1.16 {d16}, [r1]
-; LE-NEXT:    vmov.i32 q9, #0x7fff
 ; LE-NEXT:    vld1.16 {d17}, [r0]
-; LE-NEXT:    vmull.s16 q8, d17, d16
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vmin.s32 q8, q8, q9
-; LE-NEXT:    vmovn.i32 d0, q8
+; LE-NEXT:    vqdmulh.s16 d0, d17, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_load_v4i16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vld1.64 {d16}, [r1]
-; BE-NEXT:    vmov.i32 q9, #0x7fff
 ; BE-NEXT:    vld1.64 {d17}, [r0]
 ; BE-NEXT:    vrev64.16 d16, d16
 ; BE-NEXT:    vrev64.16 d17, d17
-; BE-NEXT:    vmull.s16 q8, d17, d16
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vmin.s32 q8, q8, q9
-; BE-NEXT:    vmovn.i32 d16, q8
+; BE-NEXT:    vqdmulh.s16 d16, d17, d16
 ; BE-NEXT:    vrev64.16 d0, d16
 ; BE-NEXT:    bx lr
   %a = load <4 x i16>, ptr %p, align 2
@@ -2076,15 +721,7 @@ define <8 x i16> @min_load_v8i16(ptr %p, ptr %q) {
 ; LE:       @ %bb.0:
 ; LE-NEXT:    vld1.16 {d16, d17}, [r1]
 ; LE-NEXT:    vld1.16 {d18, d19}, [r0]
-; LE-NEXT:    vmull.s16 q10, d18, d16
-; LE-NEXT:    vmull.s16 q8, d19, d17
-; LE-NEXT:    vmov.i32 q9, #0x7fff
-; LE-NEXT:    vshr.s32 q10, q10, #15
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vmin.s32 q10, q10, q9
-; LE-NEXT:    vmin.s32 q8, q8, q9
-; LE-NEXT:    vmovn.i32 d0, q10
-; LE-NEXT:    vmovn.i32 d1, q8
+; LE-NEXT:    vqdmulh.s16 q0, q9, q8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_load_v8i16:
@@ -2093,20 +730,10 @@ define <8 x i16> @min_load_v8i16(ptr %p, ptr %q) {
 ; BE-NEXT:    vld1.16 {d18, d19}, [r0]
 ; BE-NEXT:    vrev64.16 q8, q8
 ; BE-NEXT:    vrev64.16 q9, q9
-; BE-NEXT:    vrev64.16 d20, d16
-; BE-NEXT:    vrev64.16 d16, d17
-; BE-NEXT:    vrev64.16 d17, d18
-; BE-NEXT:    vmull.s16 q10, d17, d20
-; BE-NEXT:    vrev64.16 d18, d19
-; BE-NEXT:    vmull.s16 q8, d18, d16
-; BE-NEXT:    vmov.i32 q9, #0x7fff
-; BE-NEXT:    vshr.s32 q10, q10, #15
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vmin.s32 q10, q10, q9
-; BE-NEXT:    vmin.s32 q8, q8, q9
-; BE-NEXT:    vmovn.i32 d18, q10
-; BE-NEXT:    vmovn.i32 d19, q8
-; BE-NEXT:    vrev64.16 q0, q9
+; BE-NEXT:    vrev64.16 q8, q8
+; BE-NEXT:    vrev64.16 q9, q9
+; BE-NEXT:    vqdmulh.s16 q8, q9, q8
+; BE-NEXT:    vrev64.16 q0, q8
 ; BE-NEXT:    bx lr
   %a = load <8 x i16>, ptr %p, align 2
   %b = load <8 x i16>, ptr %q, align 2
@@ -2122,49 +749,20 @@ define <8 x i16> @min_load_v8i16(ptr %p, ptr %q) {
 define <2 x i32> @min_load_v2i32(ptr %p, ptr %q) {
 ; LE-LABEL: min_load_v2i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r11, lr}
-; LE-NEXT:    push {r11, lr}
 ; LE-NEXT:    vldr d16, [r1]
-; LE-NEXT:    mvn r3, #-2147483648
 ; LE-NEXT:    vldr d17, [r0]
-; LE-NEXT:    vmull.s32 q8, d17, d16
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r1, lr, d16
-; LE-NEXT:    vmov r2, r12, d17
-; LE-NEXT:    subs r0, r1, r3
-; LE-NEXT:    sbcs r0, lr, #0
-; LE-NEXT:    movge r1, r3
-; LE-NEXT:    subs r0, r2, r3
-; LE-NEXT:    vmov.32 d0[0], r1
-; LE-NEXT:    sbcs r0, r12, #0
-; LE-NEXT:    movlt r3, r2
-; LE-NEXT:    vmov.32 d0[1], r3
-; LE-NEXT:    pop {r11, pc}
+; LE-NEXT:    vqdmulh.s32 d0, d17, d16
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_load_v2i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r11, lr}
-; BE-NEXT:    push {r11, lr}
 ; BE-NEXT:    vldr d16, [r1]
-; BE-NEXT:    mvn r2, #-2147483648
 ; BE-NEXT:    vldr d17, [r0]
 ; BE-NEXT:    vrev64.32 d16, d16
 ; BE-NEXT:    vrev64.32 d17, d17
-; BE-NEXT:    vmull.s32 q8, d17, d16
-; BE-NEXT:    vshr.s64 q8, q8, #31
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov lr, r1, d16
-; BE-NEXT:    vmov r12, r3, d17
-; BE-NEXT:    subs r0, r1, r2
-; BE-NEXT:    sbcs r0, lr, #0
-; BE-NEXT:    movge r1, r2
-; BE-NEXT:    subs r0, r3, r2
-; BE-NEXT:    vmov.32 d16[0], r1
-; BE-NEXT:    sbcs r0, r12, #0
-; BE-NEXT:    movlt r2, r3
-; BE-NEXT:    vmov.32 d16[1], r2
+; BE-NEXT:    vqdmulh.s32 d16, d17, d16
 ; BE-NEXT:    vrev64.32 d0, d16
-; BE-NEXT:    pop {r11, pc}
+; BE-NEXT:    bx lr
   %a = load <2 x i32>, ptr %p, align 4
   %b = load <2 x i32>, ptr %q, align 4
   %ea = sext <2 x i32> %a to <2 x i64>
@@ -2179,87 +777,20 @@ define <2 x i32> @min_load_v2i32(ptr %p, ptr %q) {
 define <4 x i32> @min_load_v4i32(ptr %p, ptr %q) {
 ; LE-LABEL: min_load_v4i32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .save {r4, r5, r6, lr}
-; LE-NEXT:    push {r4, r5, r6, lr}
 ; LE-NEXT:    vld1.32 {d16, d17}, [r1]
-; LE-NEXT:    mvn r4, #-2147483648
 ; LE-NEXT:    vld1.32 {d18, d19}, [r0]
-; LE-NEXT:    vmull.s32 q10, d18, d16
-; LE-NEXT:    vmull.s32 q8, d19, d17
-; LE-NEXT:    vshr.s64 q10, q10, #31
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r1, r0, d21
-; LE-NEXT:    vmov r3, lr, d20
-; LE-NEXT:    vmov r2, r12, d16
-; LE-NEXT:    subs r5, r1, r4
-; LE-NEXT:    sbcs r0, r0, #0
-; LE-NEXT:    vmov r0, r5, d17
-; LE-NEXT:    movge r1, r4
-; LE-NEXT:    subs r6, r3, r4
-; LE-NEXT:    sbcs r6, lr, #0
-; LE-NEXT:    movge r3, r4
-; LE-NEXT:    subs r6, r2, r4
-; LE-NEXT:    sbcs r6, r12, #0
-; LE-NEXT:    vmov.32 d0[0], r3
-; LE-NEXT:    movge r2, r4
-; LE-NEXT:    vmov.32 d1[0], r2
-; LE-NEXT:    vmov.32 d0[1], r1
-; LE-NEXT:    subs r2, r0, r4
-; LE-NEXT:    sbcs r2, r5, #0
-; LE-NEXT:    movlt r4, r0
-; LE-NEXT:    vmov.32 d1[1], r4
-; LE-NEXT:    pop {r4, r5, r6, pc}
+; LE-NEXT:    vqdmulh.s32 q0, q9, q8
+; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_load_v4i32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .save {r4, r5, r6, lr}
-; BE-NEXT:    push {r4, r5, r6, lr}
 ; BE-NEXT:    vldmia r1, {d16, d17}
-; BE-NEXT:    vmov.i32 q11, #0x0
-; BE-NEXT:    mvn r4, #-2147483648
 ; BE-NEXT:    vldmia r0, {d18, d19}
-; BE-NEXT:    adr r0, .LCPI30_0
-; BE-NEXT:    vrev64.32 d20, d16
-; BE-NEXT:    vrev64.32 d21, d18
-; BE-NEXT:    vmull.s32 q10, d21, d20
-; BE-NEXT:    vld1.64 {d24, d25}, [r0:128]
-; BE-NEXT:    vsub.i64 q11, q11, q12
-; BE-NEXT:    vrev64.32 d16, d17
-; BE-NEXT:    vrev64.32 d17, d19
-; BE-NEXT:    vmull.s32 q8, d17, d16
-; BE-NEXT:    vshl.s64 q10, q10, q11
-; BE-NEXT:    vrev64.32 q10, q10
-; BE-NEXT:    vshl.s64 q8, q8, q11
-; BE-NEXT:    vmov lr, r1, d21
 ; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r2, r3, d20
-; BE-NEXT:    vmov r12, r0, d16
-; BE-NEXT:    subs r5, r1, r4
-; BE-NEXT:    sbcs r5, lr, #0
-; BE-NEXT:    vmov lr, r5, d17
-; BE-NEXT:    movge r1, r4
-; BE-NEXT:    subs r6, r3, r4
-; BE-NEXT:    sbcs r2, r2, #0
-; BE-NEXT:    movge r3, r4
-; BE-NEXT:    subs r2, r0, r4
-; BE-NEXT:    sbcs r2, r12, #0
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    movge r0, r4
-; BE-NEXT:    vmov.32 d17[0], r0
-; BE-NEXT:    vmov.32 d16[1], r1
-; BE-NEXT:    subs r0, r5, r4
-; BE-NEXT:    sbcs r0, lr, #0
-; BE-NEXT:    movlt r4, r5
-; BE-NEXT:    vmov.32 d17[1], r4
+; BE-NEXT:    vrev64.32 q9, q9
+; BE-NEXT:    vqdmulh.s32 q8, q9, q8
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    pop {r4, r5, r6, pc}
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI30_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 31 @ 0x1f
+; BE-NEXT:    bx lr
   %a = load <4 x i32>, ptr %p, align 4
   %b = load <4 x i32>, ptr %q, align 4
   %ea = sext <4 x i32> %a to <4 x i64>
@@ -2276,9 +807,7 @@ define <4 x i16> @minmax_load_v4i16(ptr %p, ptr %q) {
 ; LE:       @ %bb.0:
 ; LE-NEXT:    vld1.16 {d16}, [r1]
 ; LE-NEXT:    vld1.16 {d17}, [r0]
-; LE-NEXT:    vmull.s16 q8, d17, d16
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vqmovn.s32 d0, q8
+; LE-NEXT:    vqdmulh.s16 d0, d17, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: minmax_load_v4i16:
@@ -2287,9 +816,7 @@ define <4 x i16> @minmax_load_v4i16(ptr %p, ptr %q) {
 ; BE-NEXT:    vld1.64 {d17}, [r0]
 ; BE-NEXT:    vrev64.16 d16, d16
 ; BE-NEXT:    vrev64.16 d17, d17
-; BE-NEXT:    vmull.s16 q8, d17, d16
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vqmovn.s32 d16, q8
+; BE-NEXT:    vqdmulh.s16 d16, d17, d16
 ; BE-NEXT:    vrev64.16 d0, d16
 ; BE-NEXT:    bx lr
   %a = load <4 x i16>, ptr %p, align 2
@@ -2309,20 +836,16 @@ define <4 x i16> @minmax_load_v4i16(ptr %p, ptr %q) {
 define <4 x i32> @min_notrunc_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; LE-LABEL: min_notrunc_v4i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s16 q8, d0, d1
-; LE-NEXT:    vmov.i32 q9, #0x7fff
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vmin.s32 q0, q8, q9
+; LE-NEXT:    vqdmulh.s16 d16, d0, d1
+; LE-NEXT:    vmovl.s16 q0, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: min_notrunc_v4i16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d1
-; BE-NEXT:    vmov.i32 q9, #0x7fff
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmull.s16 q8, d17, d16
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vmin.s32 q8, q8, q9
+; BE-NEXT:    vqdmulh.s16 d16, d17, d16
+; BE-NEXT:    vmovl.s16 q8, d16
 ; BE-NEXT:    vrev64.32 q0, q8
 ; BE-NEXT:    bx lr
   %ea = sext <4 x i16> %a to <4 x i32>
@@ -2538,25 +1061,19 @@ define <4 x i16> @mul_multiuse_v4i16(<4 x i16> %a, <4 x i16> %b, ptr %p) {
 ; LE-LABEL: mul_multiuse_v4i16:
 ; LE:       @ %bb.0:
 ; LE-NEXT:    vmull.s16 q8, d0, d1
-; LE-NEXT:    vmov.i32 q9, #0x7fff
-; LE-NEXT:    vshr.s32 q10, q8, #15
+; LE-NEXT:    vqdmulh.s16 d0, d0, d1
 ; LE-NEXT:    vst1.32 {d16, d17}, [r0]
-; LE-NEXT:    vmin.s32 q9, q10, q9
-; LE-NEXT:    vmovn.i32 d0, q9
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: mul_multiuse_v4i16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d1
-; BE-NEXT:    vmov.i32 q9, #0x7fff
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmull.s16 q8, d17, d16
-; BE-NEXT:    vshr.s32 q10, q8, #15
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmin.s32 q9, q10, q9
-; BE-NEXT:    vstmia r0, {d16, d17}
-; BE-NEXT:    vmovn.i32 d18, q9
-; BE-NEXT:    vrev64.16 d0, d18
+; BE-NEXT:    vmull.s16 q9, d17, d16
+; BE-NEXT:    vqdmulh.s16 d16, d17, d16
+; BE-NEXT:    vrev64.32 q9, q9
+; BE-NEXT:    vrev64.16 d0, d16
+; BE-NEXT:    vstmia r0, {d18, d19}
 ; BE-NEXT:    bx lr
   %ea = sext <4 x i16> %a to <4 x i32>
   %eb = sext <4 x i16> %b to <4 x i32>
@@ -2572,45 +1089,35 @@ define <4 x i16> @mul_multiuse_v4i16(<4 x i16> %a, <4 x i16> %b, ptr %p) {
 define <4 x i16> @minmax_tight_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; LE-LABEL: minmax_tight_v4i16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmull.s16 q8, d0, d1
-; LE-NEXT:    adr r0, .LCPI40_0
-; LE-NEXT:    vmov.i32 q9, #0x7fff
-; LE-NEXT:    vshr.s32 q8, q8, #15
-; LE-NEXT:    vmin.s32 q8, q8, q9
-; LE-NEXT:    vld1.64 {d18, d19}, [r0:128]
-; LE-NEXT:    vmax.s32 q8, q8, q9
-; LE-NEXT:    vmovn.i32 d0, q8
+; LE-NEXT:    vqdmulh.s16 d16, d0, d1
+; LE-NEXT:    vldr d17, .LCPI40_0
+; LE-NEXT:    vmax.s16 d0, d16, d17
 ; LE-NEXT:    bx lr
-; LE-NEXT:    .p2align 4
+; LE-NEXT:    .p2align 3
 ; LE-NEXT:  @ %bb.1:
 ; LE-NEXT:  .LCPI40_0:
-; LE-NEXT:    .long 4294934529 @ 0xffff8001
-; LE-NEXT:    .long 4294934529 @ 0xffff8001
-; LE-NEXT:    .long 4294934529 @ 0xffff8001
-; LE-NEXT:    .long 4294934529 @ 0xffff8001
+; LE-NEXT:    .short 32769 @ 0x8001
+; LE-NEXT:    .short 32769 @ 0x8001
+; LE-NEXT:    .short 32769 @ 0x8001
+; LE-NEXT:    .short 32769 @ 0x8001
 ;
 ; BE-LABEL: minmax_tight_v4i16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d1
-; BE-NEXT:    adr r0, .LCPI40_0
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmov.i32 q9, #0x7fff
-; BE-NEXT:    vmull.s16 q8, d17, d16
-; BE-NEXT:    vld1.64 {d20, d21}, [r0:128]
-; BE-NEXT:    vrev64.32 q10, q10
-; BE-NEXT:    vshr.s32 q8, q8, #15
-; BE-NEXT:    vmin.s32 q8, q8, q9
-; BE-NEXT:    vmax.s32 q8, q8, q10
-; BE-NEXT:    vmovn.i32 d16, q8
+; BE-NEXT:    vqdmulh.s16 d16, d17, d16
+; BE-NEXT:    vldr d17, .LCPI40_0
+; BE-NEXT:    vrev64.16 d17, d17
+; BE-NEXT:    vmax.s16 d16, d16, d17
 ; BE-NEXT:    vrev64.16 d0, d16
 ; BE-NEXT:    bx lr
-; BE-NEXT:    .p2align 4
+; BE-NEXT:    .p2align 3
 ; BE-NEXT:  @ %bb.1:
 ; BE-NEXT:  .LCPI40_0:
-; BE-NEXT:    .long 4294934529 @ 0xffff8001
-; BE-NEXT:    .long 4294934529 @ 0xffff8001
-; BE-NEXT:    .long 4294934529 @ 0xffff8001
-; BE-NEXT:    .long 4294934529 @ 0xffff8001
+; BE-NEXT:    .short 32769 @ 0x8001
+; BE-NEXT:    .short 32769 @ 0x8001
+; BE-NEXT:    .short 32769 @ 0x8001
+; BE-NEXT:    .short 32769 @ 0x8001
   %ea = sext <4 x i16> %a to <4 x i32>
   %eb = sext <4 x i16> %b to <4 x i32>
   %m = mul nsw <4 x i32> %ea, %eb
