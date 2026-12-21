@@ -199,6 +199,8 @@ void ARMTargetLowering::addTypeForNEON(MVT VT, MVT PromotedLdStVT) {
   if (!VT.isFloatingPoint())
     for (auto Opcode : {ISD::SADDSAT, ISD::UADDSAT, ISD::SSUBSAT, ISD::USUBSAT})
       setOperationAction(Opcode, VT, Legal);
+  if (ElemTy == MVT::i16 || ElemTy == MVT::i32)
+    setOperationAction(ISD::SMULFIXSAT, VT, Custom);
 }
 
 void ARMTargetLowering::addDRTypeForNEON(MVT VT) {
@@ -10131,6 +10133,23 @@ static SDValue LowerVecReduceF(SDValue Op, SelectionDAG &DAG,
   return LowerVecReduce(Op, DAG, ST);
 }
 
+static SDValue LowerSMULFIXSAT(SDValue Op, SelectionDAG &DAG) {
+  EVT VT = Op.getValueType();
+  assert((VT == MVT::v4i16 || VT == MVT::v8i16 || VT == MVT::v2i32 ||
+          VT == MVT::v4i32) &&
+         "Unexpected type for SMULFIXSAT lowering");
+
+  // VQDMULH doubles the product and keeps the high half, which is a shift right
+  // by one less than the lane width. Expand any other scale.
+  if (Op.getConstantOperandVal(2) != VT.getScalarSizeInBits() - 1)
+    return SDValue();
+
+  SDLoc DL(Op);
+  return DAG.getNode(ISD::INTRINSIC_WO_CHAIN, DL, VT,
+                     DAG.getConstant(Intrinsic::arm_neon_vqdmulh, DL, MVT::i32),
+                     Op.getOperand(0), Op.getOperand(1));
+}
+
 static SDValue LowerVecReduceMinMax(SDValue Op, SelectionDAG &DAG,
                                     const ARMSubtarget *ST) {
   if (!ST->hasNEON())
@@ -10572,6 +10591,8 @@ SDValue ARMTargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
     return LowerSTORE(Op, DAG, Subtarget);
   case ISD::MLOAD:
     return LowerMLOAD(Op, DAG);
+  case ISD::SMULFIXSAT:
+    return LowerSMULFIXSAT(Op, DAG);
   case ISD::VECREDUCE_MUL:
   case ISD::VECREDUCE_AND:
   case ISD::VECREDUCE_OR:
