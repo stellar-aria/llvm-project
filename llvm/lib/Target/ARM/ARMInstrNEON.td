@@ -4308,17 +4308,17 @@ defm VADDWu   : N3VW_QHS<1,1,0b0001,0, "vaddw", "u", add, zanyext, 0>;
 //   VHADD    : Vector Halving Add
 defm VHADDs   : N3VInt_QHS<0, 0, 0b0000, 0, N3RegFrm,
                            IIC_VBINi4D, IIC_VBINi4D, IIC_VBINi4Q, IIC_VBINi4Q,
-                           "vhadd", "s", int_arm_neon_vhadds, 1>;
+                           "vhadd", "s", avgfloors, 1>;
 defm VHADDu   : N3VInt_QHS<1, 0, 0b0000, 0, N3RegFrm,
                            IIC_VBINi4D, IIC_VBINi4D, IIC_VBINi4Q, IIC_VBINi4Q,
-                           "vhadd", "u", int_arm_neon_vhaddu, 1>;
+                           "vhadd", "u", avgflooru, 1>;
 //   VRHADD   : Vector Rounding Halving Add
 defm VRHADDs  : N3VInt_QHS<0, 0, 0b0001, 0, N3RegFrm,
                            IIC_VBINi4D, IIC_VBINi4D, IIC_VBINi4Q, IIC_VBINi4Q,
-                           "vrhadd", "s", int_arm_neon_vrhadds, 1>;
+                           "vrhadd", "s", avgceils, 1>;
 defm VRHADDu  : N3VInt_QHS<1, 0, 0b0001, 0, N3RegFrm,
                            IIC_VBINi4D, IIC_VBINi4D, IIC_VBINi4Q, IIC_VBINi4Q,
-                           "vrhadd", "u", int_arm_neon_vrhaddu, 1>;
+                           "vrhadd", "u", avgceilu, 1>;
 //   VQADD    : Vector Saturating Add
 defm VQADDs   : N3VInt_QHSD<0, 0, 0b0000, 1, N3RegFrm,
                             IIC_VBINi4D, IIC_VBINi4D, IIC_VBINi4Q, IIC_VBINi4Q,
