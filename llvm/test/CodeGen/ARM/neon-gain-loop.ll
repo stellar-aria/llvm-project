@@ -9,14 +9,12 @@ define void @gain_vmull_s8(ptr %src, ptr %dst, i8 %g, i32 %n) {
 ; CHECK-LABEL: gain_vmull_s8:
 ; CHECK:       @ %bb.0: @ %entry
 ; CHECK-NEXT:    sxtb r2, r2
-; CHECK-NEXT:    vdup.16 q8, r2
+; CHECK-NEXT:    vdup.8 d16, r2
 ; CHECK-NEXT:  .LBB0_1: @ %loop
 ; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vld1.8 {d18}, [r0:64]
-; CHECK-NEXT:    add r0, r0, #8
+; CHECK-NEXT:    vld1.8 {d17}, [r0:64]!
 ; CHECK-NEXT:    subs r3, r3, #1
-; CHECK-NEXT:    vmovl.s8 q9, d18
-; CHECK-NEXT:    vmul.i16 q9, q9, q8
+; CHECK-NEXT:    vmull.s8 q9, d17, d16
 ; CHECK-NEXT:    vst1.16 {d18, d19}, [r1]!
 ; CHECK-NEXT:    bne .LBB0_1
 ; CHECK-NEXT:  @ %bb.2: @ %exit
@@ -45,14 +43,12 @@ define void @gain_vmull_u8(ptr %src, ptr %dst, i8 %g, i32 %n) {
 ; CHECK-LABEL: gain_vmull_u8:
 ; CHECK:       @ %bb.0: @ %entry
 ; CHECK-NEXT:    uxtb r2, r2
-; CHECK-NEXT:    vdup.16 q8, r2
+; CHECK-NEXT:    vdup.8 d16, r2
 ; CHECK-NEXT:  .LBB1_1: @ %loop
 ; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vld1.8 {d18}, [r0:64]
-; CHECK-NEXT:    add r0, r0, #8
+; CHECK-NEXT:    vld1.8 {d17}, [r0:64]!
 ; CHECK-NEXT:    subs r3, r3, #1
-; CHECK-NEXT:    vmovl.u8 q9, d18
-; CHECK-NEXT:    vmul.i16 q9, q9, q8
+; CHECK-NEXT:    vmull.u8 q9, d17, d16
 ; CHECK-NEXT:    vst1.16 {d18, d19}, [r1]!
 ; CHECK-NEXT:    bne .LBB1_1
 ; CHECK-NEXT:  @ %bb.2: @ %exit
@@ -82,14 +78,12 @@ define <8 x i16> @gain_vmlal_i8(ptr %src, i8 %g, i32 %n) {
 ; LE:       @ %bb.0: @ %entry
 ; LE-NEXT:    sxtb r1, r1
 ; LE-NEXT:    vmov.i32 q0, #0x0
-; LE-NEXT:    vdup.16 q8, r1
+; LE-NEXT:    vdup.8 d16, r1
 ; LE-NEXT:  .LBB2_1: @ %loop
 ; LE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; LE-NEXT:    vld1.8 {d18}, [r0:64]
-; LE-NEXT:    add r0, r0, #8
+; LE-NEXT:    vld1.8 {d17}, [r0:64]!
 ; LE-NEXT:    subs r2, r2, #1
-; LE-NEXT:    vmovl.s8 q9, d18
-; LE-NEXT:    vmla.i16 q0, q9, q8
+; LE-NEXT:    vmlal.s8 q0, d17, d16
 ; LE-NEXT:    bne .LBB2_1
 ; LE-NEXT:  @ %bb.2: @ %exit
 ; LE-NEXT:    bx lr
@@ -98,14 +92,12 @@ define <8 x i16> @gain_vmlal_i8(ptr %src, i8 %g, i32 %n) {
 ; BE:       @ %bb.0: @ %entry
 ; BE-NEXT:    sxtb r1, r1
 ; BE-NEXT:    vmov.i32 q8, #0x0
-; BE-NEXT:    vdup.16 q9, r1
+; BE-NEXT:    vdup.8 d18, r1
 ; BE-NEXT:  .LBB2_1: @ %loop
 ; BE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; BE-NEXT:    vld1.8 {d20}, [r0:64]
-; BE-NEXT:    add r0, r0, #8
+; BE-NEXT:    vld1.8 {d19}, [r0:64]!
 ; BE-NEXT:    subs r2, r2, #1
-; BE-NEXT:    vmovl.s8 q10, d20
-; BE-NEXT:    vmla.i16 q8, q10, q9
+; BE-NEXT:    vmlal.s8 q8, d19, d18
 ; BE-NEXT:    bne .LBB2_1
 ; BE-NEXT:  @ %bb.2: @ %exit
 ; BE-NEXT:    vrev64.16 q0, q8
@@ -134,14 +126,12 @@ define void @gain_vmull_s16(ptr %src, ptr %dst, i16 %g, i32 %n) {
 ; CHECK-LABEL: gain_vmull_s16:
 ; CHECK:       @ %bb.0: @ %entry
 ; CHECK-NEXT:    sxth r2, r2
-; CHECK-NEXT:    vdup.32 q8, r2
+; CHECK-NEXT:    vdup.16 d16, r2
 ; CHECK-NEXT:  .LBB3_1: @ %loop
 ; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vld1.16 {d18}, [r0:64]
-; CHECK-NEXT:    add r0, r0, #8
+; CHECK-NEXT:    vld1.16 {d17}, [r0:64]!
 ; CHECK-NEXT:    subs r3, r3, #1
-; CHECK-NEXT:    vmovl.s16 q9, d18
-; CHECK-NEXT:    vmul.i32 q9, q9, q8
+; CHECK-NEXT:    vmull.s16 q9, d17, d16
 ; CHECK-NEXT:    vst1.32 {d18, d19}, [r1]!
 ; CHECK-NEXT:    bne .LBB3_1
 ; CHECK-NEXT:  @ %bb.2: @ %exit
@@ -170,14 +160,12 @@ define void @gain_vmull_u16(ptr %src, ptr %dst, i16 %g, i32 %n) {
 ; CHECK-LABEL: gain_vmull_u16:
 ; CHECK:       @ %bb.0: @ %entry
 ; CHECK-NEXT:    uxth r2, r2
-; CHECK-NEXT:    vdup.32 q8, r2
+; CHECK-NEXT:    vdup.16 d16, r2
 ; CHECK-NEXT:  .LBB4_1: @ %loop
 ; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vld1.16 {d18}, [r0:64]
-; CHECK-NEXT:    add r0, r0, #8
+; CHECK-NEXT:    vld1.16 {d17}, [r0:64]!
 ; CHECK-NEXT:    subs r3, r3, #1
-; CHECK-NEXT:    vmovl.u16 q9, d18
-; CHECK-NEXT:    vmul.i32 q9, q9, q8
+; CHECK-NEXT:    vmull.u16 q9, d17, d16
 ; CHECK-NEXT:    vst1.32 {d18, d19}, [r1]!
 ; CHECK-NEXT:    bne .LBB4_1
 ; CHECK-NEXT:  @ %bb.2: @ %exit
@@ -207,14 +195,12 @@ define <4 x i32> @gain_vmlal_i16(ptr %src, i16 %g, i32 %n) {
 ; LE:       @ %bb.0: @ %entry
 ; LE-NEXT:    sxth r1, r1
 ; LE-NEXT:    vmov.i32 q0, #0x0
-; LE-NEXT:    vdup.32 q8, r1
+; LE-NEXT:    vdup.16 d16, r1
 ; LE-NEXT:  .LBB5_1: @ %loop
 ; LE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; LE-NEXT:    vld1.16 {d18}, [r0:64]
-; LE-NEXT:    add r0, r0, #8
+; LE-NEXT:    vld1.16 {d17}, [r0:64]!
 ; LE-NEXT:    subs r2, r2, #1
-; LE-NEXT:    vmovl.s16 q9, d18
-; LE-NEXT:    vmla.i32 q0, q9, q8
+; LE-NEXT:    vmlal.s16 q0, d17, d16
 ; LE-NEXT:    bne .LBB5_1
 ; LE-NEXT:  @ %bb.2: @ %exit
 ; LE-NEXT:    bx lr
@@ -223,14 +209,12 @@ define <4 x i32> @gain_vmlal_i16(ptr %src, i16 %g, i32 %n) {
 ; BE:       @ %bb.0: @ %entry
 ; BE-NEXT:    sxth r1, r1
 ; BE-NEXT:    vmov.i32 q8, #0x0
-; BE-NEXT:    vdup.32 q9, r1
+; BE-NEXT:    vdup.16 d18, r1
 ; BE-NEXT:  .LBB5_1: @ %loop
 ; BE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; BE-NEXT:    vld1.16 {d20}, [r0:64]
-; BE-NEXT:    add r0, r0, #8
+; BE-NEXT:    vld1.16 {d19}, [r0:64]!
 ; BE-NEXT:    subs r2, r2, #1
-; BE-NEXT:    vmovl.s16 q10, d20
-; BE-NEXT:    vmla.i32 q8, q10, q9
+; BE-NEXT:    vmlal.s16 q8, d19, d18
 ; BE-NEXT:    bne .LBB5_1
 ; BE-NEXT:  @ %bb.2: @ %exit
 ; BE-NEXT:    vrev64.32 q0, q8
@@ -256,74 +240,18 @@ exit:
 }
 
 define void @gain_vmull_s32(ptr %src, ptr %dst, i32 %g, i32 %n) {
-; LE-LABEL: gain_vmull_s32:
-; LE:       @ %bb.0: @ %entry
-; LE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    vmov.32 d16[0], r2
-; LE-NEXT:    asr r2, r2, #31
-; LE-NEXT:    vmov.32 d16[1], r2
-; LE-NEXT:    vmov lr, r12, d16
-; LE-NEXT:    vmov r9, r8, d16
-; LE-NEXT:  .LBB6_1: @ %loop
-; LE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; LE-NEXT:    vld1.32 {d16}, [r0:64]
-; LE-NEXT:    add r0, r0, #8
-; LE-NEXT:    subs r3, r3, #1
-; LE-NEXT:    vmovl.s32 q8, d16
-; LE-NEXT:    vmov r5, r11, d17
-; LE-NEXT:    umull r10, r4, r5, lr
-; LE-NEXT:    mla r4, r5, r12, r4
-; LE-NEXT:    vmov r5, r2, d16
-; LE-NEXT:    mla r4, r11, lr, r4
-; LE-NEXT:    umull r7, r6, r5, r9
-; LE-NEXT:    mla r5, r5, r8, r6
-; LE-NEXT:    mla r2, r2, r9, r5
-; LE-NEXT:    vmov.32 d16[0], r7
-; LE-NEXT:    vmov.32 d17[0], r10
-; LE-NEXT:    vmov.32 d16[1], r2
-; LE-NEXT:    vmov.32 d17[1], r4
-; LE-NEXT:    vst1.64 {d16, d17}, [r1]!
-; LE-NEXT:    bne .LBB6_1
-; LE-NEXT:  @ %bb.2: @ %exit
-; LE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
-;
-; BE-LABEL: gain_vmull_s32:
-; BE:       @ %bb.0: @ %entry
-; BE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    asr r4, r2, #31
-; BE-NEXT:    vmov.32 d16[0], r4
-; BE-NEXT:    vmov.32 d16[1], r2
-; BE-NEXT:    vorr d17, d16, d16
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r12, r8, d17
-; BE-NEXT:    vmov lr, r9, d16
-; BE-NEXT:  .LBB6_1: @ %loop
-; BE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; BE-NEXT:    vld1.32 {d16}, [r0:64]
-; BE-NEXT:    add r0, r0, #8
-; BE-NEXT:    subs r3, r3, #1
-; BE-NEXT:    vmovl.s32 q8, d16
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r11, r6, d17
-; BE-NEXT:    umull r10, r2, r6, r8
-; BE-NEXT:    mla r2, r6, r12, r2
-; BE-NEXT:    vmov r6, r4, d16
-; BE-NEXT:    mla r2, r11, r8, r2
-; BE-NEXT:    umull r7, r5, r4, r9
-; BE-NEXT:    mla r4, r4, lr, r5
-; BE-NEXT:    mla r4, r6, r9, r4
-; BE-NEXT:    vmov.32 d16[0], r4
-; BE-NEXT:    vmov.32 d17[0], r2
-; BE-NEXT:    vmov.32 d16[1], r7
-; BE-NEXT:    vmov.32 d17[1], r10
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vst1.64 {d16, d17}, [r1]!
-; BE-NEXT:    bne .LBB6_1
-; BE-NEXT:  @ %bb.2: @ %exit
-; BE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
+; CHECK-LABEL: gain_vmull_s32:
+; CHECK:       @ %bb.0: @ %entry
+; CHECK-NEXT:    vdup.32 d16, r2
+; CHECK-NEXT:  .LBB6_1: @ %loop
+; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
+; CHECK-NEXT:    vld1.32 {d17}, [r0:64]!
+; CHECK-NEXT:    subs r3, r3, #1
+; CHECK-NEXT:    vmull.s32 q9, d17, d16
+; CHECK-NEXT:    vst1.64 {d18, d19}, [r1]!
+; CHECK-NEXT:    bne .LBB6_1
+; CHECK-NEXT:  @ %bb.2: @ %exit
+; CHECK-NEXT:    bx lr
 entry:
   %eg = sext i32 %g to i64
   %gi = insertelement <2 x i64> poison, i64 %eg, i64 0
@@ -345,84 +273,18 @@ exit:
 }
 
 define void @gain_vmull_u32(ptr %src, ptr %dst, i32 %g, i32 %n) {
-; LE-LABEL: gain_vmull_u32:
-; LE:       @ %bb.0: @ %entry
-; LE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    vldr s1, .LCPI7_0
-; LE-NEXT:    vmov s0, r2
-; LE-NEXT:    vmov lr, r12, d0
-; LE-NEXT:    vmov r9, r8, d0
-; LE-NEXT:  .LBB7_1: @ %loop
-; LE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; LE-NEXT:    vld1.32 {d16}, [r0:64]
-; LE-NEXT:    add r0, r0, #8
-; LE-NEXT:    subs r3, r3, #1
-; LE-NEXT:    vmovl.u32 q8, d16
-; LE-NEXT:    vmov r5, r6, d16
-; LE-NEXT:    umull r7, r4, r5, lr
-; LE-NEXT:    mla r4, r5, r12, r4
-; LE-NEXT:    vmov r5, r2, d17
-; LE-NEXT:    mul r10, r6, lr
-; LE-NEXT:    vmov.32 d16[0], r7
-; LE-NEXT:    orr r4, r4, r10
-; LE-NEXT:    mul r11, r2, r9
-; LE-NEXT:    umull r6, r2, r5, r9
-; LE-NEXT:    mla r2, r5, r8, r2
-; LE-NEXT:    vmov.32 d17[0], r6
-; LE-NEXT:    orr r2, r2, r11
-; LE-NEXT:    vmov.32 d16[1], r4
-; LE-NEXT:    vmov.32 d17[1], r2
-; LE-NEXT:    vst1.64 {d16, d17}, [r1]!
-; LE-NEXT:    bne .LBB7_1
-; LE-NEXT:  @ %bb.2: @ %exit
-; LE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
-; LE-NEXT:    .p2align 2
-; LE-NEXT:  @ %bb.3:
-; LE-NEXT:  .LCPI7_0:
-; LE-NEXT:    .long 0x00000000 @ float 0
-;
-; BE-LABEL: gain_vmull_u32:
-; BE:       @ %bb.0: @ %entry
-; BE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    vldr s0, .LCPI7_0
-; BE-NEXT:    vmov s1, r2
-; BE-NEXT:    vorr d1, d0, d0
-; BE-NEXT:    vrev64.32 q8, q0
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r12, r8, d16
-; BE-NEXT:    vmov lr, r9, d17
-; BE-NEXT:  .LBB7_1: @ %loop
-; BE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; BE-NEXT:    vld1.32 {d16}, [r0:64]
-; BE-NEXT:    add r0, r0, #8
-; BE-NEXT:    subs r3, r3, #1
-; BE-NEXT:    vmovl.u32 q8, d16
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r5, r6, d16
-; BE-NEXT:    umull r10, r2, r6, r8
-; BE-NEXT:    mla r2, r6, r12, r2
-; BE-NEXT:    vmov r6, r4, d17
-; BE-NEXT:    mul r5, r5, r8
-; BE-NEXT:    orr r2, r2, r5
-; BE-NEXT:    vmov.32 d16[0], r2
-; BE-NEXT:    umull r11, r7, r4, r9
-; BE-NEXT:    mul r6, r6, r9
-; BE-NEXT:    mla r4, r4, lr, r7
-; BE-NEXT:    orr r2, r4, r6
-; BE-NEXT:    vmov.32 d17[0], r2
-; BE-NEXT:    vmov.32 d16[1], r10
-; BE-NEXT:    vmov.32 d17[1], r11
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vst1.64 {d16, d17}, [r1]!
-; BE-NEXT:    bne .LBB7_1
-; BE-NEXT:  @ %bb.2: @ %exit
-; BE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
-; BE-NEXT:    .p2align 2
-; BE-NEXT:  @ %bb.3:
-; BE-NEXT:  .LCPI7_0:
-; BE-NEXT:    .long 0x00000000 @ float 0
+; CHECK-LABEL: gain_vmull_u32:
+; CHECK:       @ %bb.0: @ %entry
+; CHECK-NEXT:    vdup.32 d16, r2
+; CHECK-NEXT:  .LBB7_1: @ %loop
+; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
+; CHECK-NEXT:    vld1.32 {d17}, [r0:64]!
+; CHECK-NEXT:    subs r3, r3, #1
+; CHECK-NEXT:    vmull.u32 q9, d17, d16
+; CHECK-NEXT:    vst1.64 {d18, d19}, [r1]!
+; CHECK-NEXT:    bne .LBB7_1
+; CHECK-NEXT:  @ %bb.2: @ %exit
+; CHECK-NEXT:    bx lr
 entry:
   %eg = zext i32 %g to i64
   %gi = insertelement <2 x i64> poison, i64 %eg, i64 0
@@ -444,76 +306,18 @@ exit:
 }
 
 define <2 x i64> @gain_vmlal_i32(ptr %src, i32 %g, i32 %n) {
-; LE-LABEL: gain_vmlal_i32:
-; LE:       @ %bb.0: @ %entry
-; LE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, lr}
-; LE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, lr}
-; LE-NEXT:    vmov.32 d16[0], r1
-; LE-NEXT:    asr r1, r1, #31
-; LE-NEXT:    vmov.i32 q0, #0x0
-; LE-NEXT:    vmov.32 d16[1], r1
-; LE-NEXT:    vmov r8, r12, d16
-; LE-NEXT:    vmov r9, lr, d16
-; LE-NEXT:  .LBB8_1: @ %loop
-; LE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; LE-NEXT:    vld1.32 {d16}, [r0:64]
-; LE-NEXT:    add r0, r0, #8
-; LE-NEXT:    subs r2, r2, #1
-; LE-NEXT:    vmovl.s32 q8, d16
-; LE-NEXT:    vmov r4, r5, d17
-; LE-NEXT:    umull r10, r7, r4, r8
-; LE-NEXT:    mla r4, r4, r12, r7
-; LE-NEXT:    vmov r7, r1, d16
-; LE-NEXT:    mla r4, r5, r8, r4
-; LE-NEXT:    umull r3, r6, r7, r9
-; LE-NEXT:    mla r6, r7, lr, r6
-; LE-NEXT:    mla r1, r1, r9, r6
-; LE-NEXT:    vmov.32 d16[0], r3
-; LE-NEXT:    vmov.32 d17[0], r10
-; LE-NEXT:    vmov.32 d16[1], r1
-; LE-NEXT:    vmov.32 d17[1], r4
-; LE-NEXT:    vadd.i64 q0, q0, q8
-; LE-NEXT:    bne .LBB8_1
-; LE-NEXT:  @ %bb.2: @ %exit
-; LE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, pc}
-;
-; BE-LABEL: gain_vmlal_i32:
-; BE:       @ %bb.0: @ %entry
-; BE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, lr}
-; BE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, lr}
-; BE-NEXT:    asr r3, r1, #31
-; BE-NEXT:    vmov.i32 q0, #0x0
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    vmov.32 d16[1], r1
-; BE-NEXT:    vorr d17, d16, d16
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r12, r8, d17
-; BE-NEXT:    vmov lr, r9, d16
-; BE-NEXT:  .LBB8_1: @ %loop
-; BE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; BE-NEXT:    vld1.32 {d16}, [r0:64]
-; BE-NEXT:    add r0, r0, #8
-; BE-NEXT:    subs r2, r2, #1
-; BE-NEXT:    vmovl.s32 q8, d16
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r4, r5, d17
-; BE-NEXT:    umull r10, r7, r5, r8
-; BE-NEXT:    mla r5, r5, r12, r7
-; BE-NEXT:    vmov r7, r3, d16
-; BE-NEXT:    mla r4, r4, r8, r5
-; BE-NEXT:    umull r1, r6, r3, r9
-; BE-NEXT:    mla r3, r3, lr, r6
-; BE-NEXT:    mla r3, r7, r9, r3
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    vmov.32 d17[0], r4
-; BE-NEXT:    vmov.32 d16[1], r1
-; BE-NEXT:    vmov.32 d17[1], r10
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vadd.i64 q0, q0, q8
-; BE-NEXT:    bne .LBB8_1
-; BE-NEXT:  @ %bb.2: @ %exit
-; BE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, pc}
+; CHECK-LABEL: gain_vmlal_i32:
+; CHECK:       @ %bb.0: @ %entry
+; CHECK-NEXT:    vmov.i32 q0, #0x0
+; CHECK-NEXT:    vdup.32 d16, r1
+; CHECK-NEXT:  .LBB8_1: @ %loop
+; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
+; CHECK-NEXT:    vld1.32 {d17}, [r0:64]!
+; CHECK-NEXT:    subs r2, r2, #1
+; CHECK-NEXT:    vmlal.s32 q0, d17, d16
+; CHECK-NEXT:    bne .LBB8_1
+; CHECK-NEXT:  @ %bb.2: @ %exit
+; CHECK-NEXT:    bx lr
 entry:
   %eg = sext i32 %g to i64
   %gi = insertelement <2 x i64> poison, i64 %eg, i64 0
@@ -536,24 +340,42 @@ exit:
 
 ; Becomes VQDMULH once the clamp is matched as well.
 define void @gain_q15_clamp(ptr %p, i16 %g, i32 %n) {
-; CHECK-LABEL: gain_q15_clamp:
-; CHECK:       @ %bb.0: @ %entry
-; CHECK-NEXT:    sxth r1, r1
-; CHECK-NEXT:    vmov.i32 q9, #0x7fff
-; CHECK-NEXT:    vdup.32 q8, r1
-; CHECK-NEXT:  .LBB9_1: @ %loop
-; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vld1.16 {d20}, [r0:64]
-; CHECK-NEXT:    subs r2, r2, #1
-; CHECK-NEXT:    vmovl.s16 q10, d20
-; CHECK-NEXT:    vmul.i32 q10, q10, q8
-; CHECK-NEXT:    vshr.s32 q10, q10, #15
-; CHECK-NEXT:    vmin.s32 q10, q10, q9
-; CHECK-NEXT:    vmovn.i32 d20, q10
-; CHECK-NEXT:    vst1.16 {d20}, [r0:64]!
-; CHECK-NEXT:    bne .LBB9_1
-; CHECK-NEXT:  @ %bb.2: @ %exit
-; CHECK-NEXT:    bx lr
+; LE-LABEL: gain_q15_clamp:
+; LE:       @ %bb.0: @ %entry
+; LE-NEXT:    sxth r1, r1
+; LE-NEXT:    vmov.i32 q9, #0x7fff
+; LE-NEXT:    vdup.16 d16, r1
+; LE-NEXT:  .LBB9_1: @ %loop
+; LE-NEXT:    @ =>This Inner Loop Header: Depth=1
+; LE-NEXT:    vldr d17, [r0]
+; LE-NEXT:    subs r2, r2, #1
+; LE-NEXT:    vmull.s16 q10, d17, d16
+; LE-NEXT:    vshr.s32 q10, q10, #15
+; LE-NEXT:    vmin.s32 q10, q10, q9
+; LE-NEXT:    vmovn.i32 d17, q10
+; LE-NEXT:    vst1.16 {d17}, [r0:64]!
+; LE-NEXT:    bne .LBB9_1
+; LE-NEXT:  @ %bb.2: @ %exit
+; LE-NEXT:    bx lr
+;
+; BE-LABEL: gain_q15_clamp:
+; BE:       @ %bb.0: @ %entry
+; BE-NEXT:    sxth r1, r1
+; BE-NEXT:    vmov.i32 q9, #0x7fff
+; BE-NEXT:    vdup.16 d16, r1
+; BE-NEXT:  .LBB9_1: @ %loop
+; BE-NEXT:    @ =>This Inner Loop Header: Depth=1
+; BE-NEXT:    vldr d17, [r0]
+; BE-NEXT:    subs r2, r2, #1
+; BE-NEXT:    vrev64.16 d17, d17
+; BE-NEXT:    vmull.s16 q10, d17, d16
+; BE-NEXT:    vshr.s32 q10, q10, #15
+; BE-NEXT:    vmin.s32 q10, q10, q9
+; BE-NEXT:    vmovn.i32 d17, q10
+; BE-NEXT:    vst1.16 {d17}, [r0:64]!
+; BE-NEXT:    bne .LBB9_1
+; BE-NEXT:  @ %bb.2: @ %exit
+; BE-NEXT:    bx lr
 entry:
   %eg = sext i16 %g to i32
   %gi = insertelement <4 x i32> poison, i32 %eg, i64 0
@@ -580,95 +402,59 @@ exit:
 define void @gain_q31_clamp(ptr %p, i32 %g, i32 %n) {
 ; LE-LABEL: gain_q31_clamp:
 ; LE:       @ %bb.0: @ %entry
-; LE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; LE-NEXT:    vmov.32 d16[0], r1
-; LE-NEXT:    asr r1, r1, #31
-; LE-NEXT:    mvn r10, #-2147483648
-; LE-NEXT:    vmov.32 d16[1], r1
-; LE-NEXT:    vmov r8, r12, d16
-; LE-NEXT:    vmov r9, lr, d16
+; LE-NEXT:    .save {r4, r5, r11, lr}
+; LE-NEXT:    push {r4, r5, r11, lr}
+; LE-NEXT:    vdup.32 d16, r1
+; LE-NEXT:    mvn r12, #-2147483648
 ; LE-NEXT:  .LBB10_1: @ %loop
 ; LE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; LE-NEXT:    vld1.32 {d16}, [r0:64]
-; LE-NEXT:    vmovl.s32 q8, d16
-; LE-NEXT:    vmov r5, r6, d17
-; LE-NEXT:    umull r11, r1, r5, r8
-; LE-NEXT:    mla r1, r5, r12, r1
-; LE-NEXT:    vmov r5, r3, d16
-; LE-NEXT:    mla r1, r6, r8, r1
-; LE-NEXT:    umull r4, r7, r5, r9
-; LE-NEXT:    mla r5, r5, lr, r7
-; LE-NEXT:    mla r3, r3, r9, r5
-; LE-NEXT:    vmov.32 d16[0], r4
-; LE-NEXT:    vmov.32 d17[0], r11
-; LE-NEXT:    vmov.32 d16[1], r3
-; LE-NEXT:    vmov.32 d17[1], r1
-; LE-NEXT:    vshr.s64 q8, q8, #31
-; LE-NEXT:    vmov r3, r1, d16
-; LE-NEXT:    vmov r5, r4, d17
-; LE-NEXT:    subs r6, r3, r10
-; LE-NEXT:    sbcs r1, r1, #0
-; LE-NEXT:    movge r3, r10
-; LE-NEXT:    subs r1, r5, r10
-; LE-NEXT:    vmov.32 d16[0], r3
-; LE-NEXT:    sbcs r1, r4, #0
-; LE-NEXT:    movge r5, r10
+; LE-NEXT:    vldr d17, [r0]
+; LE-NEXT:    vmull.s32 q9, d17, d16
+; LE-NEXT:    vshr.s64 q9, q9, #31
+; LE-NEXT:    vmov r1, r3, d18
+; LE-NEXT:    vmov r4, lr, d19
+; LE-NEXT:    subs r5, r1, r12
+; LE-NEXT:    sbcs r3, r3, #0
+; LE-NEXT:    movge r1, r12
+; LE-NEXT:    subs r3, r4, r12
+; LE-NEXT:    vmov.32 d17[0], r1
+; LE-NEXT:    sbcs r1, lr, #0
+; LE-NEXT:    movge r4, r12
 ; LE-NEXT:    subs r2, r2, #1
-; LE-NEXT:    vmov.32 d16[1], r5
-; LE-NEXT:    vst1.32 {d16}, [r0:64]!
+; LE-NEXT:    vmov.32 d17[1], r4
+; LE-NEXT:    vst1.32 {d17}, [r0:64]!
 ; LE-NEXT:    bne .LBB10_1
 ; LE-NEXT:  @ %bb.2: @ %exit
-; LE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
+; LE-NEXT:    pop {r4, r5, r11, pc}
 ;
 ; BE-LABEL: gain_q31_clamp:
 ; BE:       @ %bb.0: @ %entry
-; BE-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; BE-NEXT:    asr r3, r1, #31
-; BE-NEXT:    mvn r10, #-2147483648
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    vmov.32 d16[1], r1
-; BE-NEXT:    vorr d17, d16, d16
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r12, r8, d17
-; BE-NEXT:    vmov lr, r9, d16
+; BE-NEXT:    .save {r4, r5, r11, lr}
+; BE-NEXT:    push {r4, r5, r11, lr}
+; BE-NEXT:    vdup.32 d16, r1
+; BE-NEXT:    mvn r12, #-2147483648
 ; BE-NEXT:  .LBB10_1: @ %loop
 ; BE-NEXT:    @ =>This Inner Loop Header: Depth=1
-; BE-NEXT:    vld1.32 {d16}, [r0:64]
-; BE-NEXT:    vmovl.s32 q8, d16
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r5, r6, d17
-; BE-NEXT:    umull r11, r3, r6, r8
-; BE-NEXT:    mla r3, r6, r12, r3
-; BE-NEXT:    vmov r6, r1, d16
-; BE-NEXT:    mla r3, r5, r8, r3
-; BE-NEXT:    umull r4, r7, r1, r9
-; BE-NEXT:    mla r1, r1, lr, r7
-; BE-NEXT:    mla r1, r6, r9, r1
-; BE-NEXT:    vmov.32 d16[0], r1
-; BE-NEXT:    vmov.32 d17[0], r3
-; BE-NEXT:    vmov.32 d16[1], r4
-; BE-NEXT:    vmov.32 d17[1], r11
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vshr.s64 q8, q8, #31
-; BE-NEXT:    vrev64.32 q8, q8
-; BE-NEXT:    vmov r1, r3, d16
-; BE-NEXT:    vmov r4, r5, d17
-; BE-NEXT:    subs r6, r3, r10
-; BE-NEXT:    sbcs r1, r1, #0
-; BE-NEXT:    movge r3, r10
-; BE-NEXT:    subs r1, r5, r10
-; BE-NEXT:    vmov.32 d16[0], r3
-; BE-NEXT:    sbcs r1, r4, #0
-; BE-NEXT:    movge r5, r10
+; BE-NEXT:    vldr d17, [r0]
+; BE-NEXT:    vrev64.32 d17, d17
+; BE-NEXT:    vmull.s32 q9, d17, d16
+; BE-NEXT:    vshr.s64 q9, q9, #31
+; BE-NEXT:    vrev64.32 q9, q9
+; BE-NEXT:    vmov r3, r1, d18
+; BE-NEXT:    vmov lr, r4, d19
+; BE-NEXT:    subs r5, r1, r12
+; BE-NEXT:    sbcs r3, r3, #0
+; BE-NEXT:    movge r1, r12
+; BE-NEXT:    subs r3, r4, r12
+; BE-NEXT:    vmov.32 d17[0], r1
+; BE-NEXT:    sbcs r1, lr, #0
+; BE-NEXT:    movge r4, r12
 ; BE-NEXT:    subs r2, r2, #1
-; BE-NEXT:    vmov.32 d16[1], r5
-; BE-NEXT:    vst1.32 {d16}, [r0:64]!
+; BE-NEXT:    vmov.32 d17[1], r4
+; BE-NEXT:    vst1.32 {d17}, [r0:64]!
 ; BE-NEXT:    bne .LBB10_1
 ; BE-NEXT:  @ %bb.2: @ %exit
-; BE-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
+; BE-NEXT:    pop {r4, r5, r11, pc}
 entry:
   %eg = sext i32 %g to i64
   %gi = insertelement <2 x i64> poison, i64 %eg, i64 0

@@ -2889,6 +2889,63 @@ bool ARMTTIImpl::isProfitableToSinkOperands(Instruction *I,
       Ops.push_back(&I->getOperandUse(1));
       return true;
     }
+    case Instruction::Mul: {
+      // Sink a scalar repeated across lanes and extended (or repeated after
+      // extending), along with the other operand's extend, so that selection
+      // sees both extends and can form VMULL. The vectorizer and LICM put a
+      // loop-invariant gain in the preheader.
+      auto IsSplat = [](Value *V) {
+        return match(V,
+                     m_Shuffle(m_InsertElt(m_Undef(), m_Value(), m_ZeroInt()),
+                               m_Undef(), m_ZeroMask()));
+      };
+      // Only extends that VMULL can use: a vector extend that doubles the
+      // element width, or a repeated scalar of at most half the element width.
+      unsigned EltBits = I->getType()->getScalarSizeInBits();
+      auto SrcBits = [](Instruction *Ext) {
+        return Ext->getOperand(0)->getType()->getScalarSizeInBits();
+      };
+      // Return the extend's opcode, or 0, and add the uses to sink to Uses,
+      // operands before their users.
+      auto GetExt = [&](Use &U, SmallVectorImpl<Use *> &Uses) -> unsigned {
+        auto *Op = dyn_cast<Instruction>(U.get());
+        if (!Op)
+          return 0;
+        if (isa<SExtInst, ZExtInst>(Op)) {
+          if (SrcBits(Op) * 2 != EltBits)
+            return 0;
+          auto *Shuffle = dyn_cast<Instruction>(Op->getOperand(0));
+          if (Shuffle && IsSplat(Shuffle)) {
+            Uses.push_back(&Shuffle->getOperandUse(0));
+            Uses.push_back(&Op->getOperandUse(0));
+          }
+          Uses.push_back(&U);
+          return Op->getOpcode();
+        }
+        if (!IsSplat(Op))
+          return 0;
+        auto *Insert = cast<Instruction>(Op->getOperand(0));
+        auto *Ext = dyn_cast<Instruction>(Insert->getOperand(1));
+        if (!Ext || !isa<SExtInst, ZExtInst>(Ext) || SrcBits(Ext) * 2 > EltBits)
+          return 0;
+        Uses.push_back(&Insert->getOperandUse(1));
+        Uses.push_back(&Op->getOperandUse(0));
+        Uses.push_back(&U);
+        return Ext->getOpcode();
+      };
+      // A square would sink only one copy; nothing to gain.
+      if (I->getOperand(0) == I->getOperand(1))
+        return false;
+      SmallVector<Use *, 6> Uses;
+      unsigned Ext0 = GetExt(I->getOperandUse(0), Uses);
+      unsigned Ext1 = GetExt(I->getOperandUse(1), Uses);
+      if (!Ext0 || Ext0 != Ext1)
+        return false;
+      for (Use *U : Uses)
+        if (!is_contained(Ops, U))
+          Ops.push_back(U);
+      return true;
+    }
     default:
       return false;
     }
