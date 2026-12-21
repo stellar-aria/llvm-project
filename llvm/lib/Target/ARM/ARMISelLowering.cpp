@@ -9247,25 +9247,83 @@ static bool isExtendedBUILD_VECTOR(SDNode *N, SelectionDAG &DAG,
   return true;
 }
 
-/// isSignExtended - Check if a node is a vector value that is sign-extended
-/// or a constant BUILD_VECTOR with sign-extended elements.
+/// Return the scalar if N repeats one non-constant scalar in every lane, and
+/// that scalar is sign-extended (or zero-extended, if !isSigned) from half the
+/// element width. A v2i64 repeat has been legalized to a BITCAST of a v4i32
+/// BUILD_VECTOR of its low and high words. Constants are handled by
+/// isExtendedBUILD_VECTOR.
+static SDValue getExtendedSplatScalar(SDNode *N, SelectionDAG &DAG,
+                                      bool isSigned) {
+  EVT VT = N->getValueType(0);
+  if (!VT.isVector())
+    return SDValue();
+
+  if (VT == MVT::v2i64 && N->getOpcode() == ISD::BITCAST) {
+    auto *BVN = dyn_cast<BuildVectorSDNode>(N->getOperand(0));
+    if (!BVN || BVN->getValueType(0) != MVT::v4i32)
+      return SDValue();
+    unsigned LoElt = DAG.getDataLayout().isBigEndian() ? 1 : 0;
+    SDValue Lo = BVN->getOperand(LoElt);
+    SDValue Hi = BVN->getOperand(1 - LoElt);
+    if (isa<ConstantSDNode>(Lo) || BVN->getOperand(LoElt + 2) != Lo ||
+        BVN->getOperand(3 - LoElt) != Hi)
+      return SDValue();
+    if (isSigned) {
+      if (Hi.getOpcode() != ISD::SRA || Hi.getOperand(0) != Lo ||
+          !isa<ConstantSDNode>(Hi.getOperand(1)) ||
+          Hi.getConstantOperandVal(1) != 31)
+        return SDValue();
+    } else if (!isNullConstant(Hi)) {
+      return SDValue();
+    }
+    return Lo;
+  }
+
+  SDValue Scalar;
+  if (N->getOpcode() == ARMISD::VDUP)
+    Scalar = N->getOperand(0);
+  else if (auto *BVN = dyn_cast<BuildVectorSDNode>(N))
+    Scalar = BVN->getSplatValue();
+  if (!Scalar || isa<ConstantSDNode>(Scalar))
+    return SDValue();
+
+  // The scalar may be wider than the element; the lanes hold its low bits.
+  unsigned EltBits = VT.getScalarSizeInBits();
+  unsigned ScalarBits = Scalar.getValueSizeInBits();
+  if (ScalarBits < EltBits)
+    return SDValue();
+  if (isSigned) {
+    if (DAG.ComputeNumSignBits(Scalar) <= ScalarBits - EltBits / 2)
+      return SDValue();
+  } else if (DAG.computeKnownBits(Scalar)
+                 .trunc(EltBits)
+                 .countMinLeadingZeros() < EltBits / 2) {
+    return SDValue();
+  }
+  return Scalar;
+}
+
+/// isSignExtended - Check if a node is a vector value that is sign-extended,
+/// a constant BUILD_VECTOR with sign-extended elements, or a repeat of a
+/// sign-extended scalar.
 static bool isSignExtended(SDNode *N, SelectionDAG &DAG) {
   if (N->getOpcode() == ISD::SIGN_EXTEND || ISD::isSEXTLoad(N))
     return true;
   if (isExtendedBUILD_VECTOR(N, DAG, true))
     return true;
-  return false;
+  return getExtendedSplatScalar(N, DAG, true).getNode() != nullptr;
 }
 
 /// isZeroExtended - Check if a node is a vector value that is zero-extended (or
-/// any-extended) or a constant BUILD_VECTOR with zero-extended elements.
+/// any-extended), a constant BUILD_VECTOR with zero-extended elements, or a
+/// repeat of a zero-extended scalar.
 static bool isZeroExtended(SDNode *N, SelectionDAG &DAG) {
   if (N->getOpcode() == ISD::ZERO_EXTEND || N->getOpcode() == ISD::ANY_EXTEND ||
       ISD::isZEXTLoad(N))
     return true;
   if (isExtendedBUILD_VECTOR(N, DAG, false))
     return true;
-  return false;
+  return getExtendedSplatScalar(N, DAG, false).getNode() != nullptr;
 }
 
 static EVT getExtensionTo64Bits(const EVT &OrigVT) {
@@ -9367,12 +9425,22 @@ static SDValue SkipExtensionForVMULL(SDNode *N, SelectionDAG &DAG) {
         MVT::v2i32, SDLoc(N),
         {BVN->getOperand(LowElt), BVN->getOperand(LowElt + 2)});
   }
-  // Construct a new BUILD_VECTOR with elements truncated to half the size.
-  assert(N->getOpcode() == ISD::BUILD_VECTOR && "expected BUILD_VECTOR");
   EVT VT = N->getValueType(0);
   unsigned EltSize = VT.getScalarSizeInBits() / 2;
   unsigned NumElts = VT.getVectorNumElements();
   MVT TruncVT = MVT::getIntegerVT(EltSize);
+
+  // A repeated scalar: repeat it in the narrow type, which keeps its low bits.
+  // Signedness doesn't matter here: either way the low half is the same.
+  SDValue Scalar = getExtendedSplatScalar(N, DAG, true);
+  if (!Scalar)
+    Scalar = getExtendedSplatScalar(N, DAG, false);
+  if (Scalar)
+    return DAG.getSplatBuildVector(MVT::getVectorVT(TruncVT, NumElts), SDLoc(N),
+                                   Scalar);
+
+  // Construct a new BUILD_VECTOR with elements truncated to half the size.
+  assert(N->getOpcode() == ISD::BUILD_VECTOR && "expected BUILD_VECTOR");
   SmallVector<SDValue, 8> Ops;
   SDLoc dl(N);
   for (unsigned i = 0; i != NumElts; ++i) {
