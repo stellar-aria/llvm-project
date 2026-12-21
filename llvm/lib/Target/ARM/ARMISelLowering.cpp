@@ -1370,6 +1370,13 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
     setOperationAction(ISD::FMINIMUM, MVT::v4f32, Legal);
     setOperationAction(ISD::FMAXIMUM, MVT::v4f32, Legal);
 
+    // Reduce with pairwise vpmax/vpmin. VECREDUCE_FMAX/FMIN fall back to the
+    // default expansion unless they have nnan.
+    for (auto VT : {MVT::v2f32, MVT::v4f32})
+      for (auto Op : {ISD::VECREDUCE_FMAXIMUM, ISD::VECREDUCE_FMINIMUM,
+                      ISD::VECREDUCE_FMAX, ISD::VECREDUCE_FMIN})
+        setOperationAction(Op, VT, Custom);
+
     if (Subtarget->hasV8Ops()) {
       for (auto Op :
            {ISD::FROUND, ISD::STRICT_FROUND, ISD::FROUNDEVEN,
@@ -1390,6 +1397,11 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
       setOperationAction(ISD::FMAXIMUM, MVT::v4f16, Legal);
       setOperationAction(ISD::FMINIMUM, MVT::v8f16, Legal);
       setOperationAction(ISD::FMAXIMUM, MVT::v8f16, Legal);
+
+      // v2f16 is Custom only so that widening doesn't pad it to v4f16.
+      for (auto VT : {MVT::v2f16, MVT::v4f16, MVT::v8f16})
+        for (auto Op : {ISD::VECREDUCE_FMAXIMUM, ISD::VECREDUCE_FMINIMUM})
+          setOperationAction(Op, VT, Custom);
 
       for (auto Op :
            {ISD::FROUND, ISD::STRICT_FROUND, ISD::FROUNDEVEN,
@@ -10155,7 +10167,13 @@ static SDValue LowerVecReduceMinMax(SDValue Op, SelectionDAG &DAG,
     PairwiseIntrinsic = Intrinsic::arm_neon_vpmins;
     break;
   case ISD::VECREDUCE_SMAX:
+  case ISD::VECREDUCE_FMAX:
+  case ISD::VECREDUCE_FMAXIMUM:
     PairwiseIntrinsic = Intrinsic::arm_neon_vpmaxs;
+    break;
+  case ISD::VECREDUCE_FMIN:
+  case ISD::VECREDUCE_FMINIMUM:
+    PairwiseIntrinsic = Intrinsic::arm_neon_vpmins;
     break;
   }
   SDValue PairwiseOp = DAG.getConstant(PairwiseIntrinsic, dl, MVT::i32);
@@ -10203,6 +10221,20 @@ static SDValue LowerVecReduceMinMax(SDValue Op, SelectionDAG &DAG,
     Res = DAG.getNode(Extend, dl, Op.getValueType(), Res);
   }
   return Res;
+}
+
+// fmax/fmin reductions can use vpmax/vpmin when NaNs don't matter. Leave them
+// alone where vmaxnm/vminnm are available, which reduce just as quickly.
+static SDValue LowerVecReduceFMinMaxNum(SDValue Op, SelectionDAG &DAG,
+                                        const ARMSubtarget *ST) {
+  EVT VT = Op->getOperand(0).getValueType();
+  unsigned BaseOpcode =
+      Op->getOpcode() == ISD::VECREDUCE_FMAX ? ISD::FMAXNUM : ISD::FMINNUM;
+  if (!ST->hasNEON() || !Op->getFlags().hasNoNaNs() ||
+      (VT != MVT::v2f32 && VT != MVT::v4f32) ||
+      DAG.getTargetLoweringInfo().isOperationLegal(BaseOpcode, VT))
+    return SDValue();
+  return LowerVecReduceMinMax(Op, DAG, ST);
 }
 
 static void ReplaceREADCYCLECOUNTER(SDNode *N,
@@ -10579,9 +10611,17 @@ SDValue ARMTargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
     return LowerVecReduce(Op, DAG, Subtarget);
   case ISD::VECREDUCE_FADD:
   case ISD::VECREDUCE_FMUL:
+    return LowerVecReduceF(Op, DAG, Subtarget);
   case ISD::VECREDUCE_FMIN:
   case ISD::VECREDUCE_FMAX:
+    if (SDValue Res = LowerVecReduceFMinMaxNum(Op, DAG, Subtarget))
+      return Res;
     return LowerVecReduceF(Op, DAG, Subtarget);
+  case ISD::VECREDUCE_FMAXIMUM:
+  case ISD::VECREDUCE_FMINIMUM:
+    if (Op.getOperand(0).getValueType() == MVT::v2f16)
+      return expandVecReduce(Op.getNode(), DAG);
+    return LowerVecReduceMinMax(Op, DAG, Subtarget);
   case ISD::VECREDUCE_UMIN:
   case ISD::VECREDUCE_UMAX:
   case ISD::VECREDUCE_SMIN:

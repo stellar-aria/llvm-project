@@ -10,30 +10,26 @@
 define float @fmaximum_v2f32(<2 x float> %a) {
 ; CHECK-V7-LABEL: fmaximum_v2f32:
 ; CHECK-V7:       @ %bb.0:
-; CHECK-V7-NEXT:    vmov.f32 s2, s1
-; CHECK-V7-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V7-NEXT:    vpmax.f32 d0, d0, d0
 ; CHECK-V7-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7-NEXT:    bx lr
 ;
 ; CHECK-V7BE-LABEL: fmaximum_v2f32:
 ; CHECK-V7BE:       @ %bb.0:
-; CHECK-V7BE-NEXT:    vrev64.32 d0, d0
-; CHECK-V7BE-NEXT:    vmov.f32 s2, s1
-; CHECK-V7BE-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V7BE-NEXT:    vrev64.32 d16, d0
+; CHECK-V7BE-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V7BE-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7BE-NEXT:    bx lr
 ;
 ; CHECK-V8-LABEL: fmaximum_v2f32:
 ; CHECK-V8:       @ %bb.0:
-; CHECK-V8-NEXT:    vmov.f32 s2, s1
-; CHECK-V8-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V8-NEXT:    vpmax.f32 d0, d0, d0
 ; CHECK-V8-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V8-NEXT:    bx lr
 ;
 ; CHECK-FP16-LABEL: fmaximum_v2f32:
 ; CHECK-FP16:       @ %bb.0:
-; CHECK-FP16-NEXT:    vmov.f32 s2, s1
-; CHECK-FP16-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-FP16-NEXT:    vpmax.f32 d0, d0, d0
 ; CHECK-FP16-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-FP16-NEXT:    bx lr
   %r = call float @llvm.vector.reduce.fmaximum.v2f32(<2 x float> %a)
@@ -43,9 +39,8 @@ define float @fmaximum_v2f32(<2 x float> %a) {
 define float @fmaximum_v4f32(<4 x float> %a) {
 ; CHECK-V7-LABEL: fmaximum_v4f32:
 ; CHECK-V7:       @ %bb.0:
-; CHECK-V7-NEXT:    vmax.f32 d0, d0, d1
-; CHECK-V7-NEXT:    vmov.f32 s2, s1
-; CHECK-V7-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V7-NEXT:    vpmax.f32 d16, d0, d1
+; CHECK-V7-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V7-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7-NEXT:    bx lr
 ;
@@ -53,25 +48,22 @@ define float @fmaximum_v4f32(<4 x float> %a) {
 ; CHECK-V7BE:       @ %bb.0:
 ; CHECK-V7BE-NEXT:    vrev64.32 d16, d1
 ; CHECK-V7BE-NEXT:    vrev64.32 d17, d0
-; CHECK-V7BE-NEXT:    vmax.f32 d0, d17, d16
-; CHECK-V7BE-NEXT:    vmov.f32 s2, s1
-; CHECK-V7BE-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V7BE-NEXT:    vpmax.f32 d16, d17, d16
+; CHECK-V7BE-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V7BE-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7BE-NEXT:    bx lr
 ;
 ; CHECK-V8-LABEL: fmaximum_v4f32:
 ; CHECK-V8:       @ %bb.0:
-; CHECK-V8-NEXT:    vmax.f32 d0, d0, d1
-; CHECK-V8-NEXT:    vmov.f32 s2, s1
-; CHECK-V8-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V8-NEXT:    vpmax.f32 d16, d0, d1
+; CHECK-V8-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V8-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V8-NEXT:    bx lr
 ;
 ; CHECK-FP16-LABEL: fmaximum_v4f32:
 ; CHECK-FP16:       @ %bb.0:
-; CHECK-FP16-NEXT:    vmax.f32 d0, d0, d1
-; CHECK-FP16-NEXT:    vmov.f32 s2, s1
-; CHECK-FP16-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-FP16-NEXT:    vpmax.f32 d16, d0, d1
+; CHECK-FP16-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-FP16-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-FP16-NEXT:    bx lr
   %r = call float @llvm.vector.reduce.fmaximum.v4f32(<4 x float> %a)
@@ -82,9 +74,8 @@ define float @fmaximum_v8f32(<8 x float> %a) {
 ; CHECK-V7-LABEL: fmaximum_v8f32:
 ; CHECK-V7:       @ %bb.0:
 ; CHECK-V7-NEXT:    vmax.f32 q8, q0, q1
-; CHECK-V7-NEXT:    vmax.f32 d0, d16, d17
-; CHECK-V7-NEXT:    vmov.f32 s2, s1
-; CHECK-V7-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V7-NEXT:    vpmax.f32 d16, d16, d17
+; CHECK-V7-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V7-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7-NEXT:    bx lr
 ;
@@ -93,27 +84,24 @@ define float @fmaximum_v8f32(<8 x float> %a) {
 ; CHECK-V7BE-NEXT:    vrev64.32 q8, q1
 ; CHECK-V7BE-NEXT:    vrev64.32 q9, q0
 ; CHECK-V7BE-NEXT:    vmax.f32 q8, q9, q8
-; CHECK-V7BE-NEXT:    vmax.f32 d0, d16, d17
-; CHECK-V7BE-NEXT:    vmov.f32 s2, s1
-; CHECK-V7BE-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V7BE-NEXT:    vpmax.f32 d16, d16, d17
+; CHECK-V7BE-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V7BE-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7BE-NEXT:    bx lr
 ;
 ; CHECK-V8-LABEL: fmaximum_v8f32:
 ; CHECK-V8:       @ %bb.0:
 ; CHECK-V8-NEXT:    vmax.f32 q8, q0, q1
-; CHECK-V8-NEXT:    vmax.f32 d0, d16, d17
-; CHECK-V8-NEXT:    vmov.f32 s2, s1
-; CHECK-V8-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V8-NEXT:    vpmax.f32 d16, d16, d17
+; CHECK-V8-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V8-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V8-NEXT:    bx lr
 ;
 ; CHECK-FP16-LABEL: fmaximum_v8f32:
 ; CHECK-FP16:       @ %bb.0:
 ; CHECK-FP16-NEXT:    vmax.f32 q8, q0, q1
-; CHECK-FP16-NEXT:    vmax.f32 d0, d16, d17
-; CHECK-FP16-NEXT:    vmov.f32 s2, s1
-; CHECK-FP16-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-FP16-NEXT:    vpmax.f32 d16, d16, d17
+; CHECK-FP16-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-FP16-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-FP16-NEXT:    bx lr
   %r = call float @llvm.vector.reduce.fmaximum.v8f32(<8 x float> %a)
@@ -123,30 +111,26 @@ define float @fmaximum_v8f32(<8 x float> %a) {
 define float @fminimum_v2f32(<2 x float> %a) {
 ; CHECK-V7-LABEL: fminimum_v2f32:
 ; CHECK-V7:       @ %bb.0:
-; CHECK-V7-NEXT:    vmov.f32 s2, s1
-; CHECK-V7-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-V7-NEXT:    vpmin.f32 d0, d0, d0
 ; CHECK-V7-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7-NEXT:    bx lr
 ;
 ; CHECK-V7BE-LABEL: fminimum_v2f32:
 ; CHECK-V7BE:       @ %bb.0:
-; CHECK-V7BE-NEXT:    vrev64.32 d0, d0
-; CHECK-V7BE-NEXT:    vmov.f32 s2, s1
-; CHECK-V7BE-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-V7BE-NEXT:    vrev64.32 d16, d0
+; CHECK-V7BE-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-V7BE-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7BE-NEXT:    bx lr
 ;
 ; CHECK-V8-LABEL: fminimum_v2f32:
 ; CHECK-V8:       @ %bb.0:
-; CHECK-V8-NEXT:    vmov.f32 s2, s1
-; CHECK-V8-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-V8-NEXT:    vpmin.f32 d0, d0, d0
 ; CHECK-V8-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V8-NEXT:    bx lr
 ;
 ; CHECK-FP16-LABEL: fminimum_v2f32:
 ; CHECK-FP16:       @ %bb.0:
-; CHECK-FP16-NEXT:    vmov.f32 s2, s1
-; CHECK-FP16-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-FP16-NEXT:    vpmin.f32 d0, d0, d0
 ; CHECK-FP16-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-FP16-NEXT:    bx lr
   %r = call float @llvm.vector.reduce.fminimum.v2f32(<2 x float> %a)
@@ -156,9 +140,8 @@ define float @fminimum_v2f32(<2 x float> %a) {
 define float @fminimum_v4f32(<4 x float> %a) {
 ; CHECK-V7-LABEL: fminimum_v4f32:
 ; CHECK-V7:       @ %bb.0:
-; CHECK-V7-NEXT:    vmin.f32 d0, d0, d1
-; CHECK-V7-NEXT:    vmov.f32 s2, s1
-; CHECK-V7-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-V7-NEXT:    vpmin.f32 d16, d0, d1
+; CHECK-V7-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-V7-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7-NEXT:    bx lr
 ;
@@ -166,25 +149,22 @@ define float @fminimum_v4f32(<4 x float> %a) {
 ; CHECK-V7BE:       @ %bb.0:
 ; CHECK-V7BE-NEXT:    vrev64.32 d16, d1
 ; CHECK-V7BE-NEXT:    vrev64.32 d17, d0
-; CHECK-V7BE-NEXT:    vmin.f32 d0, d17, d16
-; CHECK-V7BE-NEXT:    vmov.f32 s2, s1
-; CHECK-V7BE-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-V7BE-NEXT:    vpmin.f32 d16, d17, d16
+; CHECK-V7BE-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-V7BE-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7BE-NEXT:    bx lr
 ;
 ; CHECK-V8-LABEL: fminimum_v4f32:
 ; CHECK-V8:       @ %bb.0:
-; CHECK-V8-NEXT:    vmin.f32 d0, d0, d1
-; CHECK-V8-NEXT:    vmov.f32 s2, s1
-; CHECK-V8-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-V8-NEXT:    vpmin.f32 d16, d0, d1
+; CHECK-V8-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-V8-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V8-NEXT:    bx lr
 ;
 ; CHECK-FP16-LABEL: fminimum_v4f32:
 ; CHECK-FP16:       @ %bb.0:
-; CHECK-FP16-NEXT:    vmin.f32 d0, d0, d1
-; CHECK-FP16-NEXT:    vmov.f32 s2, s1
-; CHECK-FP16-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-FP16-NEXT:    vpmin.f32 d16, d0, d1
+; CHECK-FP16-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-FP16-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-FP16-NEXT:    bx lr
   %r = call float @llvm.vector.reduce.fminimum.v4f32(<4 x float> %a)
@@ -195,9 +175,8 @@ define float @fminimum_v8f32(<8 x float> %a) {
 ; CHECK-V7-LABEL: fminimum_v8f32:
 ; CHECK-V7:       @ %bb.0:
 ; CHECK-V7-NEXT:    vmin.f32 q8, q0, q1
-; CHECK-V7-NEXT:    vmin.f32 d0, d16, d17
-; CHECK-V7-NEXT:    vmov.f32 s2, s1
-; CHECK-V7-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-V7-NEXT:    vpmin.f32 d16, d16, d17
+; CHECK-V7-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-V7-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7-NEXT:    bx lr
 ;
@@ -206,27 +185,24 @@ define float @fminimum_v8f32(<8 x float> %a) {
 ; CHECK-V7BE-NEXT:    vrev64.32 q8, q1
 ; CHECK-V7BE-NEXT:    vrev64.32 q9, q0
 ; CHECK-V7BE-NEXT:    vmin.f32 q8, q9, q8
-; CHECK-V7BE-NEXT:    vmin.f32 d0, d16, d17
-; CHECK-V7BE-NEXT:    vmov.f32 s2, s1
-; CHECK-V7BE-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-V7BE-NEXT:    vpmin.f32 d16, d16, d17
+; CHECK-V7BE-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-V7BE-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7BE-NEXT:    bx lr
 ;
 ; CHECK-V8-LABEL: fminimum_v8f32:
 ; CHECK-V8:       @ %bb.0:
 ; CHECK-V8-NEXT:    vmin.f32 q8, q0, q1
-; CHECK-V8-NEXT:    vmin.f32 d0, d16, d17
-; CHECK-V8-NEXT:    vmov.f32 s2, s1
-; CHECK-V8-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-V8-NEXT:    vpmin.f32 d16, d16, d17
+; CHECK-V8-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-V8-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V8-NEXT:    bx lr
 ;
 ; CHECK-FP16-LABEL: fminimum_v8f32:
 ; CHECK-FP16:       @ %bb.0:
 ; CHECK-FP16-NEXT:    vmin.f32 q8, q0, q1
-; CHECK-FP16-NEXT:    vmin.f32 d0, d16, d17
-; CHECK-FP16-NEXT:    vmov.f32 s2, s1
-; CHECK-FP16-NEXT:    vmin.f32 d0, d0, d1
+; CHECK-FP16-NEXT:    vpmin.f32 d16, d16, d17
+; CHECK-FP16-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-FP16-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-FP16-NEXT:    bx lr
   %r = call float @llvm.vector.reduce.fminimum.v8f32(<8 x float> %a)
@@ -334,12 +310,8 @@ define half @fmaximum_v4f16(<4 x half> %a) {
 ;
 ; CHECK-FP16-LABEL: fmaximum_v4f16:
 ; CHECK-FP16:       @ %bb.0:
-; CHECK-FP16-NEXT:    vmovx.f16 s2, s0
-; CHECK-FP16-NEXT:    vmax.f16 d16, d0, d1
-; CHECK-FP16-NEXT:    vmov.f32 s2, s1
-; CHECK-FP16-NEXT:    vmovx.f16 s0, s1
-; CHECK-FP16-NEXT:    vmax.f16 d16, d16, d1
-; CHECK-FP16-NEXT:    vmax.f16 d0, d16, d0
+; CHECK-FP16-NEXT:    vpmax.f16 d16, d0, d0
+; CHECK-FP16-NEXT:    vpmax.f16 d0, d16, d16
 ; CHECK-FP16-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-FP16-NEXT:    bx lr
   %r = call half @llvm.vector.reduce.fmaximum.v4f16(<4 x half> %a)
@@ -543,13 +515,9 @@ define half @fmaximum_v8f16(<8 x half> %a) {
 ;
 ; CHECK-FP16-LABEL: fmaximum_v8f16:
 ; CHECK-FP16:       @ %bb.0:
-; CHECK-FP16-NEXT:    vmax.f16 d0, d0, d1
-; CHECK-FP16-NEXT:    vmovx.f16 s2, s0
-; CHECK-FP16-NEXT:    vmax.f16 d16, d0, d1
-; CHECK-FP16-NEXT:    vmov.f32 s2, s1
-; CHECK-FP16-NEXT:    vmovx.f16 s0, s1
-; CHECK-FP16-NEXT:    vmax.f16 d16, d16, d1
-; CHECK-FP16-NEXT:    vmax.f16 d0, d16, d0
+; CHECK-FP16-NEXT:    vpmax.f16 d16, d0, d1
+; CHECK-FP16-NEXT:    vpmax.f16 d16, d16, d16
+; CHECK-FP16-NEXT:    vpmax.f16 d0, d16, d16
 ; CHECK-FP16-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-FP16-NEXT:    bx lr
   %r = call half @llvm.vector.reduce.fmaximum.v8f16(<8 x half> %a)
@@ -753,13 +721,9 @@ define half @fminimum_v8f16(<8 x half> %a) {
 ;
 ; CHECK-FP16-LABEL: fminimum_v8f16:
 ; CHECK-FP16:       @ %bb.0:
-; CHECK-FP16-NEXT:    vmin.f16 d0, d0, d1
-; CHECK-FP16-NEXT:    vmovx.f16 s2, s0
-; CHECK-FP16-NEXT:    vmin.f16 d16, d0, d1
-; CHECK-FP16-NEXT:    vmov.f32 s2, s1
-; CHECK-FP16-NEXT:    vmovx.f16 s0, s1
-; CHECK-FP16-NEXT:    vmin.f16 d16, d16, d1
-; CHECK-FP16-NEXT:    vmin.f16 d0, d16, d0
+; CHECK-FP16-NEXT:    vpmin.f16 d16, d0, d1
+; CHECK-FP16-NEXT:    vpmin.f16 d16, d16, d16
+; CHECK-FP16-NEXT:    vpmin.f16 d0, d16, d16
 ; CHECK-FP16-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-FP16-NEXT:    bx lr
   %r = call half @llvm.vector.reduce.fminimum.v8f16(<8 x half> %a)
@@ -830,16 +794,14 @@ define half @fmaximum_v2f16(<2 x half> %a) {
 define float @fmax_nnan_v2f32(<2 x float> %a) {
 ; CHECK-V7-LABEL: fmax_nnan_v2f32:
 ; CHECK-V7:       @ %bb.0:
-; CHECK-V7-NEXT:    vmov.f32 s2, s1
-; CHECK-V7-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V7-NEXT:    vpmax.f32 d0, d0, d0
 ; CHECK-V7-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7-NEXT:    bx lr
 ;
 ; CHECK-V7BE-LABEL: fmax_nnan_v2f32:
 ; CHECK-V7BE:       @ %bb.0:
-; CHECK-V7BE-NEXT:    vrev64.32 d0, d0
-; CHECK-V7BE-NEXT:    vmov.f32 s2, s1
-; CHECK-V7BE-NEXT:    vmax.f32 d0, d0, d1
+; CHECK-V7BE-NEXT:    vrev64.32 d16, d0
+; CHECK-V7BE-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V7BE-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7BE-NEXT:    bx lr
 ;
@@ -859,22 +821,17 @@ define float @fmax_nnan_v2f32(<2 x float> %a) {
 define float @fmax_nnan_v4f32(<4 x float> %a) {
 ; CHECK-V7-LABEL: fmax_nnan_v4f32:
 ; CHECK-V7:       @ %bb.0:
-; CHECK-V7-NEXT:    vmov.f32 s4, s1
-; CHECK-V7-NEXT:    vmax.f32 d16, d0, d2
-; CHECK-V7-NEXT:    vmov.f32 s0, s3
-; CHECK-V7-NEXT:    vmax.f32 d16, d16, d1
-; CHECK-V7-NEXT:    vmax.f32 d0, d16, d0
+; CHECK-V7-NEXT:    vpmax.f32 d16, d0, d1
+; CHECK-V7-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V7-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7-NEXT:    bx lr
 ;
 ; CHECK-V7BE-LABEL: fmax_nnan_v4f32:
 ; CHECK-V7BE:       @ %bb.0:
-; CHECK-V7BE-NEXT:    vrev64.32 q0, q0
-; CHECK-V7BE-NEXT:    vmov.f32 s4, s1
-; CHECK-V7BE-NEXT:    vmax.f32 d16, d0, d2
-; CHECK-V7BE-NEXT:    vmov.f32 s0, s3
-; CHECK-V7BE-NEXT:    vmax.f32 d16, d16, d1
-; CHECK-V7BE-NEXT:    vmax.f32 d0, d16, d0
+; CHECK-V7BE-NEXT:    vrev64.32 d16, d1
+; CHECK-V7BE-NEXT:    vrev64.32 d17, d0
+; CHECK-V7BE-NEXT:    vpmax.f32 d16, d17, d16
+; CHECK-V7BE-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V7BE-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7BE-NEXT:    bx lr
 ;
@@ -896,22 +853,17 @@ define float @fmax_nnan_v4f32(<4 x float> %a) {
 define float @fmin_nnan_v4f32(<4 x float> %a) {
 ; CHECK-V7-LABEL: fmin_nnan_v4f32:
 ; CHECK-V7:       @ %bb.0:
-; CHECK-V7-NEXT:    vmov.f32 s4, s1
-; CHECK-V7-NEXT:    vmin.f32 d16, d0, d2
-; CHECK-V7-NEXT:    vmov.f32 s0, s3
-; CHECK-V7-NEXT:    vmin.f32 d16, d16, d1
-; CHECK-V7-NEXT:    vmin.f32 d0, d16, d0
+; CHECK-V7-NEXT:    vpmin.f32 d16, d0, d1
+; CHECK-V7-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-V7-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7-NEXT:    bx lr
 ;
 ; CHECK-V7BE-LABEL: fmin_nnan_v4f32:
 ; CHECK-V7BE:       @ %bb.0:
-; CHECK-V7BE-NEXT:    vrev64.32 q0, q0
-; CHECK-V7BE-NEXT:    vmov.f32 s4, s1
-; CHECK-V7BE-NEXT:    vmin.f32 d16, d0, d2
-; CHECK-V7BE-NEXT:    vmov.f32 s0, s3
-; CHECK-V7BE-NEXT:    vmin.f32 d16, d16, d1
-; CHECK-V7BE-NEXT:    vmin.f32 d0, d16, d0
+; CHECK-V7BE-NEXT:    vrev64.32 d16, d1
+; CHECK-V7BE-NEXT:    vrev64.32 d17, d0
+; CHECK-V7BE-NEXT:    vpmin.f32 d16, d17, d16
+; CHECK-V7BE-NEXT:    vpmin.f32 d0, d16, d16
 ; CHECK-V7BE-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7BE-NEXT:    bx lr
 ;
@@ -933,12 +885,9 @@ define float @fmin_nnan_v4f32(<4 x float> %a) {
 define float @fmax_nnan_v8f32(<8 x float> %a) {
 ; CHECK-V7-LABEL: fmax_nnan_v8f32:
 ; CHECK-V7:       @ %bb.0:
-; CHECK-V7-NEXT:    vmax.f32 q0, q0, q1
-; CHECK-V7-NEXT:    vmov.f32 s4, s1
-; CHECK-V7-NEXT:    vmax.f32 d16, d0, d2
-; CHECK-V7-NEXT:    vmov.f32 s0, s3
-; CHECK-V7-NEXT:    vmax.f32 d16, d16, d1
-; CHECK-V7-NEXT:    vmax.f32 d0, d16, d0
+; CHECK-V7-NEXT:    vmax.f32 q8, q0, q1
+; CHECK-V7-NEXT:    vpmax.f32 d16, d16, d17
+; CHECK-V7-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V7-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7-NEXT:    bx lr
 ;
@@ -946,12 +895,9 @@ define float @fmax_nnan_v8f32(<8 x float> %a) {
 ; CHECK-V7BE:       @ %bb.0:
 ; CHECK-V7BE-NEXT:    vrev64.32 q8, q1
 ; CHECK-V7BE-NEXT:    vrev64.32 q9, q0
-; CHECK-V7BE-NEXT:    vmax.f32 q0, q9, q8
-; CHECK-V7BE-NEXT:    vmov.f32 s4, s1
-; CHECK-V7BE-NEXT:    vmax.f32 d16, d0, d2
-; CHECK-V7BE-NEXT:    vmov.f32 s0, s3
-; CHECK-V7BE-NEXT:    vmax.f32 d16, d16, d1
-; CHECK-V7BE-NEXT:    vmax.f32 d0, d16, d0
+; CHECK-V7BE-NEXT:    vmax.f32 q8, q9, q8
+; CHECK-V7BE-NEXT:    vpmax.f32 d16, d16, d17
+; CHECK-V7BE-NEXT:    vpmax.f32 d0, d16, d16
 ; CHECK-V7BE-NEXT:    @ kill: def $s0 killed $s0 killed $d0
 ; CHECK-V7BE-NEXT:    bx lr
 ;
