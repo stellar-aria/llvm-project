@@ -196,9 +196,12 @@ void ARMTargetLowering::addTypeForNEON(MVT VT, MVT PromotedLdStVT) {
     for (auto Opcode : {ISD::ABS, ISD::ABDS, ISD::ABDU, ISD::SMIN, ISD::SMAX,
                         ISD::UMIN, ISD::UMAX, ISD::CTLS})
       setOperationAction(Opcode, VT, Legal);
-  if (!VT.isFloatingPoint())
+  if (!VT.isFloatingPoint()) {
     for (auto Opcode : {ISD::SADDSAT, ISD::UADDSAT, ISD::SSUBSAT, ISD::USUBSAT})
       setOperationAction(Opcode, VT, Legal);
+    for (auto Opcode : {ISD::SSHLSAT, ISD::USHLSAT})
+      setOperationAction(Opcode, VT, Custom);
+  }
 }
 
 void ARMTargetLowering::addDRTypeForNEON(MVT VT) {
@@ -6709,6 +6712,27 @@ static SDValue LowerShift(SDNode *N, SelectionDAG &DAG,
   return DAG.getNode(VShiftOpc, dl, VT, N->getOperand(0), NegatedCount);
 }
 
+// Lower a NEON saturating left shift to VQSHL, by immediate if possible.
+static SDValue LowerSHLSAT(SDValue Op, SelectionDAG &DAG) {
+  EVT VT = Op.getValueType();
+  SDLoc DL(Op);
+  bool IsSigned = Op.getOpcode() == ISD::SSHLSAT;
+
+  int64_t Cnt;
+  if (isVShiftLImm(Op.getOperand(1), VT, false, Cnt))
+    return DAG.getNode(IsSigned ? ARMISD::VQSHLsIMM : ARMISD::VQSHLuIMM, DL, VT,
+                       Op.getOperand(0), DAG.getConstant(Cnt, DL, MVT::i32));
+
+  // VQSHL reads a signed shift amount from the bottom byte of each lane. An
+  // amount of at least the lane width is poison, so all others are read as the
+  // same left shift.
+  unsigned IntNo =
+      IsSigned ? Intrinsic::arm_neon_vqshifts : Intrinsic::arm_neon_vqshiftu;
+  return DAG.getNode(ISD::INTRINSIC_WO_CHAIN, DL, VT,
+                     DAG.getConstant(IntNo, DL, MVT::i32), Op.getOperand(0),
+                     Op.getOperand(1));
+}
+
 static SDValue Expand64BitShift(SDNode *N, SelectionDAG &DAG,
                                 const ARMSubtarget *ST) {
   EVT VT = N->getValueType(0);
@@ -10555,6 +10579,9 @@ SDValue ARMTargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
   case ISD::UADDSAT:
   case ISD::USUBSAT:
     return LowerADDSUBSAT(Op, DAG, Subtarget);
+  case ISD::SSHLSAT:
+  case ISD::USHLSAT:
+    return LowerSHLSAT(Op, DAG);
   case ISD::LOAD: {
     auto *LD = cast<LoadSDNode>(Op);
     EVT MemVT = LD->getMemoryVT();
