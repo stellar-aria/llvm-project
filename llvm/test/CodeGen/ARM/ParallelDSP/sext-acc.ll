@@ -164,7 +164,7 @@ entry:
   %ld.b.1 = load i16, ptr %addr.b.1
   %sext.b.1 = sext i16 %ld.b.1 to i32
   %mul.1 = mul i32 %sext.a.1, %sext.b.1
-  %add = add i32 %mul.0, %mul.1
+  %add = add nsw i32 %mul.0, %mul.1
   %sext.add = sext i32 %add to i64
   %addr.a.2 = getelementptr i16, ptr %a, i32 2
   %addr.b.2 = getelementptr i16, ptr %b, i32 2

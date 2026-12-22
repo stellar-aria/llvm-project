@@ -306,7 +306,7 @@ define i64 @exchange_multi_use_64_1(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[SEXT_B_0:%.*]] = sext i16 [[LD_B_0]] to i32
 ; CHECK-NEXT:    [[MUL_0:%.*]] = mul i32 [[TMP3]], [[TMP14]]
 ; CHECK-NEXT:    [[MUL_1:%.*]] = mul i32 [[TMP6]], [[TMP11]]
-; CHECK-NEXT:    [[ADD:%.*]] = add i32 [[MUL_0]], [[MUL_1]]
+; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[MUL_0]], [[MUL_1]]
 ; CHECK-NEXT:    [[ADDR_A_2:%.*]] = getelementptr i16, ptr [[A]], i32 2
 ; CHECK-NEXT:    [[ADDR_A_3:%.*]] = getelementptr i16, ptr [[A]], i32 3
 ; CHECK-NEXT:    [[LD_A_2:%.*]] = load i16, ptr [[ADDR_A_2]], align 2
@@ -322,8 +322,8 @@ define i64 @exchange_multi_use_64_1(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[SEXT_A_3:%.*]] = sext i16 [[LD_A_3]] to i32
 ; CHECK-NEXT:    [[MUL_2:%.*]] = mul i32 [[TMP22]], [[TMP14]]
 ; CHECK-NEXT:    [[MUL_3:%.*]] = mul i32 [[TMP19]], [[TMP11]]
-; CHECK-NEXT:    [[ADD_1:%.*]] = add i32 [[MUL_2]], [[MUL_3]]
-; CHECK-NEXT:    [[ADD_2:%.*]] = add i32 [[ADD]], [[ADD_1]]
+; CHECK-NEXT:    [[ADD_1:%.*]] = add nsw i32 [[MUL_2]], [[MUL_3]]
+; CHECK-NEXT:    [[ADD_2:%.*]] = add nsw i32 [[ADD]], [[ADD_1]]
 ; CHECK-NEXT:    [[SEXT_ADD_2:%.*]] = sext i32 [[ADD_2]] to i64
 ; CHECK-NEXT:    [[RES:%.*]] = add i64 [[SEXT_ADD_2]], [[ACC]]
 ; CHECK-NEXT:    ret i64 [[TMP18]]
@@ -341,7 +341,7 @@ entry:
   %sext.b.0 = sext i16 %ld.b.0 to i32
   %mul.0 = mul i32 %sext.a.0, %sext.b.1
   %mul.1 = mul i32 %sext.a.1, %sext.b.0
-  %add = add i32 %mul.0, %mul.1
+  %add = add nsw i32 %mul.0, %mul.1
   %addr.a.2 = getelementptr i16, ptr %a, i32 2
   %addr.a.3 = getelementptr i16, ptr %a, i32 3
   %ld.a.2 = load i16, ptr %addr.a.2
@@ -350,8 +350,8 @@ entry:
   %sext.a.3 = sext i16 %ld.a.3 to i32
   %mul.2 = mul i32 %sext.a.3, %sext.b.1
   %mul.3 = mul i32 %sext.a.2, %sext.b.0
-  %add.1 = add i32 %mul.2, %mul.3
-  %add.2 = add i32 %add, %add.1
+  %add.1 = add nsw i32 %mul.2, %mul.3
+  %add.2 = add nsw i32 %add, %add.1
   %sext.add.2 = sext i32 %add.2 to i64
   %res = add i64 %sext.add.2, %acc
   ret i64 %res
@@ -385,7 +385,7 @@ define i64 @exchange_multi_use_64_2(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[SEXT_B_0:%.*]] = sext i16 [[LD_B_0]] to i32
 ; CHECK-NEXT:    [[MUL_0:%.*]] = mul i32 [[TMP3]], [[TMP14]]
 ; CHECK-NEXT:    [[MUL_1:%.*]] = mul i32 [[TMP6]], [[TMP11]]
-; CHECK-NEXT:    [[ADD:%.*]] = add i32 [[MUL_0]], [[MUL_1]]
+; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[MUL_0]], [[MUL_1]]
 ; CHECK-NEXT:    [[SEXT_ADD:%.*]] = sext i32 [[ADD]] to i64
 ; CHECK-NEXT:    [[ADDR_A_2:%.*]] = getelementptr i16, ptr [[A]], i32 2
 ; CHECK-NEXT:    [[ADDR_A_3:%.*]] = getelementptr i16, ptr [[A]], i32 3
@@ -402,7 +402,7 @@ define i64 @exchange_multi_use_64_2(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[SEXT_A_3:%.*]] = sext i16 [[LD_A_3]] to i32
 ; CHECK-NEXT:    [[MUL_2:%.*]] = mul i32 [[TMP22]], [[TMP14]]
 ; CHECK-NEXT:    [[MUL_3:%.*]] = mul i32 [[TMP19]], [[TMP11]]
-; CHECK-NEXT:    [[ADD_1:%.*]] = add i32 [[MUL_2]], [[MUL_3]]
+; CHECK-NEXT:    [[ADD_1:%.*]] = add nsw i32 [[MUL_2]], [[MUL_3]]
 ; CHECK-NEXT:    [[SEXT_ADD_1:%.*]] = sext i32 [[ADD_1]] to i64
 ; CHECK-NEXT:    [[ADD_2:%.*]] = add i64 [[SEXT_ADD]], [[SEXT_ADD_1]]
 ; CHECK-NEXT:    [[RES:%.*]] = add i64 [[ADD_2]], [[ACC]]
@@ -421,7 +421,7 @@ entry:
   %sext.b.0 = sext i16 %ld.b.0 to i32
   %mul.0 = mul i32 %sext.a.0, %sext.b.1
   %mul.1 = mul i32 %sext.a.1, %sext.b.0
-  %add = add i32 %mul.0, %mul.1
+  %add = add nsw i32 %mul.0, %mul.1
   %sext.add = sext i32 %add to i64
   %addr.a.2 = getelementptr i16, ptr %a, i32 2
   %addr.a.3 = getelementptr i16, ptr %a, i32 3
@@ -431,7 +431,7 @@ entry:
   %sext.a.3 = sext i16 %ld.a.3 to i32
   %mul.2 = mul i32 %sext.a.3, %sext.b.1
   %mul.3 = mul i32 %sext.a.2, %sext.b.0
-  %add.1 = add i32 %mul.2, %mul.3
+  %add.1 = add nsw i32 %mul.2, %mul.3
   %sext.add.1 = sext i32 %add.1 to i64
   %add.2 = add i64 %sext.add, %sext.add.1
   %res = add i64 %add.2, %acc
@@ -630,8 +630,8 @@ define i64 @exchange_multi_use_64_3(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[MUL_3:%.*]] = mul i32 [[TMP13]], [[TMP19]]
 ; CHECK-NEXT:    [[MUL_0:%.*]] = mul i32 [[TMP3]], [[TMP10]]
 ; CHECK-NEXT:    [[MUL_1:%.*]] = mul i32 [[TMP6]], [[TMP13]]
-; CHECK-NEXT:    [[ADD:%.*]] = add i32 [[MUL_0]], [[MUL_1]]
-; CHECK-NEXT:    [[ADD_1:%.*]] = add i32 [[MUL_2]], [[MUL_3]]
+; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[MUL_0]], [[MUL_1]]
+; CHECK-NEXT:    [[ADD_1:%.*]] = add nsw i32 [[MUL_2]], [[MUL_3]]
 ; CHECK-NEXT:    [[SEXT_ADD:%.*]] = sext i32 [[ADD]] to i64
 ; CHECK-NEXT:    [[SEXT_ADD_1:%.*]] = sext i32 [[ADD_1]] to i64
 ; CHECK-NEXT:    [[ADD_2:%.*]] = add i64 [[SEXT_ADD]], [[SEXT_ADD_1]]
@@ -659,8 +659,8 @@ entry:
   %mul.3 = mul i32 %sext.b.1, %sext.a.2
   %mul.0 = mul i32 %sext.a.0, %sext.b.0
   %mul.1 = mul i32 %sext.a.1, %sext.b.1
-  %add = add i32 %mul.0, %mul.1
-  %add.1 = add i32 %mul.2, %mul.3
+  %add = add nsw i32 %mul.0, %mul.1
+  %add.1 = add nsw i32 %mul.2, %mul.3
   %sext.add = sext i32 %add to i64
   %sext.add.1 = sext i32 %add.1 to i64
   %add.2 = add i64 %sext.add, %sext.add.1

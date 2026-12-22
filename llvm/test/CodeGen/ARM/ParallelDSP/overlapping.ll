@@ -132,8 +132,8 @@ define i64 @overlap_64_1(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[SEXT_A_2:%.*]] = sext i16 [[LD_A_2]] to i32
 ; CHECK-NEXT:    [[SEXT_B_2:%.*]] = sext i16 [[LD_B_2]] to i32
 ; CHECK-NEXT:    [[MUL_2:%.*]] = mul i32 [[TMP21]], [[TMP29]]
-; CHECK-NEXT:    [[ADD:%.*]] = add i32 [[MUL_0]], [[MUL_1]]
-; CHECK-NEXT:    [[ADD_1:%.*]] = add i32 [[MUL_1]], [[MUL_2]]
+; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[MUL_0]], [[MUL_1]]
+; CHECK-NEXT:    [[ADD_1:%.*]] = add nsw i32 [[MUL_1]], [[MUL_2]]
 ; CHECK-NEXT:    [[SEXT_ADD:%.*]] = sext i32 [[ADD]] to i64
 ; CHECK-NEXT:    [[SEXT_ADD_1:%.*]] = sext i32 [[ADD_1]] to i64
 ; CHECK-NEXT:    [[ADD_2:%.*]] = add i64 [[SEXT_ADD_1]], [[SEXT_ADD]]
@@ -160,8 +160,8 @@ entry:
   %sext.a.2 = sext i16 %ld.a.2 to i32
   %sext.b.2 = sext i16 %ld.b.2 to i32
   %mul.2 = mul i32 %sext.a.2, %sext.b.2
-  %add = add i32 %mul.0, %mul.1
-  %add.1 = add i32 %mul.1, %mul.2
+  %add = add nsw i32 %mul.0, %mul.1
+  %add.1 = add nsw i32 %mul.1, %mul.2
   %sext.add = sext i32 %add to i64
   %sext.add.1 = sext i32 %add.1 to i64
   %add.2 = add i64 %sext.add.1, %sext.add
