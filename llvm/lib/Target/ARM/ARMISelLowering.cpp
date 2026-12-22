@@ -827,6 +827,8 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
 
     setTargetDAGCombine({ISD::SHL, ISD::SRL, ISD::SRA, ISD::FP_TO_SINT,
                          ISD::FP_TO_UINT, ISD::FMUL, ISD::LOAD});
+    setTargetDAGCombine({ISD::TRUNCATE_SSAT_S, ISD::TRUNCATE_SSAT_U,
+                         ISD::TRUNCATE_USAT_U, ISD::CONCAT_VECTORS});
 
     // It is legal to extload from v4i8 to v4i16 or v4i32.
     for (MVT Ty : {MVT::v8i8, MVT::v4i8, MVT::v2i8, MVT::v4i16, MVT::v2i16,
@@ -18005,6 +18007,67 @@ static SDValue PerformVMOVNCombine(SDNode *N,
   return SDValue();
 }
 
+// A saturating narrow of a left shift of a value extended to twice its width
+// is a saturating shift of the narrow value, as the wide shift can't overflow:
+//   truncate_ssat_s(shl(sext X, C)) -> VQSHLs X, C
+//   truncate_ssat_u(shl(sext X, C)) -> VQSHLsu X, C
+//   truncate_usat_u(shl(zext X, C)) -> VQSHLu X, C
+// With no shift, the narrow is X itself.
+static SDValue PerformTruncateSatCombine(SDNode *N, SelectionDAG &DAG,
+                                         const ARMSubtarget *ST) {
+  if (!ST->hasNEON())
+    return SDValue();
+  EVT VT = N->getValueType(0);
+  SDValue Op = N->getOperand(0);
+  unsigned ExtOpc = N->getOpcode() == ISD::TRUNCATE_USAT_U ? ISD::ZERO_EXTEND
+                                                           : ISD::SIGN_EXTEND;
+  uint64_t Amt = 0;
+  if (Op.getOpcode() == ISD::SHL) {
+    APInt C;
+    if (!ISD::isConstantSplatVector(Op.getOperand(1), C) ||
+        C.uge(VT.getScalarSizeInBits()))
+      return SDValue();
+    Amt = C.getZExtValue();
+    Op = Op.getOperand(0);
+  }
+  if (Op.getOpcode() != ExtOpc || Op.getOperand(0).getValueType() != VT)
+    return SDValue();
+  SDValue X = Op.getOperand(0);
+  // A signed value doesn't fit an unsigned narrow when it's negative.
+  if (Amt == 0 && N->getOpcode() != ISD::TRUNCATE_SSAT_U)
+    return X;
+  unsigned Opc = N->getOpcode() == ISD::TRUNCATE_SSAT_S   ? ARMISD::VQSHLsIMM
+                 : N->getOpcode() == ISD::TRUNCATE_SSAT_U ? ARMISD::VQSHLsuIMM
+                                                          : ARMISD::VQSHLuIMM;
+  SDLoc DL(N);
+  return DAG.getNode(Opc, DL, VT, X, DAG.getConstant(Amt, DL, MVT::i32));
+}
+
+// A Q-register saturating narrow is split into D halves before it reaches
+// PerformTruncateSatCombine, so join the halves again:
+//   concat(VQSHL (extract X, 0), C), (VQSHL (extract X, N), C)) -> VQSHL X, C
+static SDValue PerformConcatVQSHLCombine(SDNode *N, SelectionDAG &DAG,
+                                         const ARMSubtarget *ST) {
+  if (!ST->hasNEON() || N->getNumOperands() != 2)
+    return SDValue();
+  SDValue Lo = N->getOperand(0), Hi = N->getOperand(1);
+  unsigned Opc = Lo.getOpcode();
+  if ((Opc != ARMISD::VQSHLsIMM && Opc != ARMISD::VQSHLuIMM &&
+       Opc != ARMISD::VQSHLsuIMM) ||
+      Hi.getOpcode() != Opc || Lo.getOperand(1) != Hi.getOperand(1))
+    return SDValue();
+  SDValue LoX = Lo.getOperand(0), HiX = Hi.getOperand(0);
+  if (LoX.getOpcode() != ISD::EXTRACT_SUBVECTOR ||
+      HiX.getOpcode() != ISD::EXTRACT_SUBVECTOR ||
+      LoX.getOperand(0) != HiX.getOperand(0) ||
+      LoX.getOperand(0).getValueType() != N->getValueType(0) ||
+      LoX.getConstantOperandVal(1) != 0 ||
+      HiX.getConstantOperandVal(1) != Lo.getValueType().getVectorNumElements())
+    return SDValue();
+  return DAG.getNode(Opc, SDLoc(N), N->getValueType(0), LoX.getOperand(0),
+                     Lo.getOperand(1));
+}
+
 static SDValue PerformVQMOVNCombine(SDNode *N,
                                     TargetLowering::DAGCombinerInfo &DCI) {
   SDValue Op0 = N->getOperand(0);
@@ -19597,6 +19660,12 @@ SDValue ARMTargetLowering::PerformDAGCombine(SDNode *N,
     return PerformExtendCombine(N, DCI.DAG, Subtarget);
   case ISD::FP_EXTEND:
     return PerformFPExtendCombine(N, DCI.DAG, Subtarget);
+  case ISD::CONCAT_VECTORS:
+    return PerformConcatVQSHLCombine(N, DCI.DAG, Subtarget);
+  case ISD::TRUNCATE_SSAT_S:
+  case ISD::TRUNCATE_SSAT_U:
+  case ISD::TRUNCATE_USAT_U:
+    return PerformTruncateSatCombine(N, DCI.DAG, Subtarget);
   case ISD::SMIN:
   case ISD::UMIN:
   case ISD::SMAX:
