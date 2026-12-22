@@ -7033,7 +7033,7 @@ bool VectorCombine::shrinkLoadForShuffles(Instruction &I) {
         // Update costs.
         OldCost +=
             TTI.getShuffleCost(TTI::SK_PermuteSingleSrc, Shuffle->getType(),
-                               OldLoadTy, CostKind, OldMask);
+                               OldLoadTy, CostKind, OldMask, 0, nullptr, {&I});
         NewCost +=
             TTI.getShuffleCost(TTI::SK_PermuteSingleSrc, Shuffle->getType(),
                                NewLoadTy, CostKind, OldMask);

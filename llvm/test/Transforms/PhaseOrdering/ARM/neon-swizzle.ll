@@ -312,10 +312,15 @@ define dso_local void @rgba_to_rgb(ptr noalias noundef %d, ptr noalias noundef %
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[TMP3:%.*]] = shl nuw nsw i32 [[INDEX]], 2
 ; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds nuw i8, ptr [[S]], i32 [[TMP3]]
-; CHECK-NEXT:    [[TMP5:%.*]] = load <63 x i8>, ptr [[TMP4]], align 1, !tbaa [[CHAR_TBAA0]]
+; CHECK-NEXT:    [[WIDE_VEC:%.*]] = load <64 x i8>, ptr [[TMP4]], align 1, !tbaa [[CHAR_TBAA0]]
+; CHECK-NEXT:    [[STRIDED_VEC:%.*]] = shufflevector <64 x i8> [[WIDE_VEC]], <64 x i8> poison, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28, i32 32, i32 36, i32 40, i32 44, i32 48, i32 52, i32 56, i32 60>
+; CHECK-NEXT:    [[STRIDED_VEC14:%.*]] = shufflevector <64 x i8> [[WIDE_VEC]], <64 x i8> poison, <16 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29, i32 33, i32 37, i32 41, i32 45, i32 49, i32 53, i32 57, i32 61>
+; CHECK-NEXT:    [[STRIDED_VEC15:%.*]] = shufflevector <64 x i8> [[WIDE_VEC]], <64 x i8> poison, <16 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30, i32 34, i32 38, i32 42, i32 46, i32 50, i32 54, i32 58, i32 62>
 ; CHECK-NEXT:    [[TMP6:%.*]] = mul nuw nsw i32 [[INDEX]], 3
 ; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds nuw i8, ptr [[D]], i32 [[TMP6]]
-; CHECK-NEXT:    [[INTERLEAVED_VEC:%.*]] = shufflevector <63 x i8> [[TMP5]], <63 x i8> poison, <48 x i32> <i32 0, i32 1, i32 2, i32 4, i32 5, i32 6, i32 8, i32 9, i32 10, i32 12, i32 13, i32 14, i32 16, i32 17, i32 18, i32 20, i32 21, i32 22, i32 24, i32 25, i32 26, i32 28, i32 29, i32 30, i32 32, i32 33, i32 34, i32 36, i32 37, i32 38, i32 40, i32 41, i32 42, i32 44, i32 45, i32 46, i32 48, i32 49, i32 50, i32 52, i32 53, i32 54, i32 56, i32 57, i32 58, i32 60, i32 61, i32 62>
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[STRIDED_VEC]], <16 x i8> [[STRIDED_VEC14]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[STRIDED_VEC15]], <16 x i8> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+; CHECK-NEXT:    [[INTERLEAVED_VEC:%.*]] = shufflevector <32 x i8> [[TMP9]], <32 x i8> [[TMP13]], <48 x i32> <i32 0, i32 16, i32 32, i32 1, i32 17, i32 33, i32 2, i32 18, i32 34, i32 3, i32 19, i32 35, i32 4, i32 20, i32 36, i32 5, i32 21, i32 37, i32 6, i32 22, i32 38, i32 7, i32 23, i32 39, i32 8, i32 24, i32 40, i32 9, i32 25, i32 41, i32 10, i32 26, i32 42, i32 11, i32 27, i32 43, i32 12, i32 28, i32 44, i32 13, i32 29, i32 45, i32 14, i32 30, i32 46, i32 15, i32 31, i32 47>
 ; CHECK-NEXT:    store <48 x i8> [[INTERLEAVED_VEC]], ptr [[TMP7]], align 1, !tbaa [[CHAR_TBAA0]]
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 16
 ; CHECK-NEXT:    [[TMP8:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
@@ -326,18 +331,18 @@ define dso_local void @rgba_to_rgb(ptr noalias noundef %d, ptr noalias noundef %
 ; CHECK-NEXT:    [[I_013:%.*]] = phi i32 [ [[INC:%.*]], %[[FOR_BODY]] ], [ [[I_013_PH]], %[[FOR_BODY_PREHEADER16]] ]
 ; CHECK-NEXT:    [[MUL:%.*]] = shl nuw nsw i32 [[I_013]], 2
 ; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[S]], i32 [[MUL]]
-; CHECK-NEXT:    [[TMP9:%.*]] = load i8, ptr [[ARRAYIDX]], align 1, !tbaa [[CHAR_TBAA0]]
+; CHECK-NEXT:    [[TMP10:%.*]] = load i8, ptr [[ARRAYIDX]], align 1, !tbaa [[CHAR_TBAA0]]
 ; CHECK-NEXT:    [[MUL1:%.*]] = mul nuw nsw i32 [[I_013]], 3
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr inbounds nuw i8, ptr [[D]], i32 [[MUL1]]
-; CHECK-NEXT:    store i8 [[TMP9]], ptr [[ARRAYIDX3]], align 1, !tbaa [[CHAR_TBAA0]]
+; CHECK-NEXT:    store i8 [[TMP10]], ptr [[ARRAYIDX3]], align 1, !tbaa [[CHAR_TBAA0]]
 ; CHECK-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds nuw i8, ptr [[ARRAYIDX]], i32 1
-; CHECK-NEXT:    [[TMP10:%.*]] = load i8, ptr [[ARRAYIDX6]], align 1, !tbaa [[CHAR_TBAA0]]
+; CHECK-NEXT:    [[TMP11:%.*]] = load i8, ptr [[ARRAYIDX6]], align 1, !tbaa [[CHAR_TBAA0]]
 ; CHECK-NEXT:    [[ARRAYIDX9:%.*]] = getelementptr inbounds nuw i8, ptr [[ARRAYIDX3]], i32 1
-; CHECK-NEXT:    store i8 [[TMP10]], ptr [[ARRAYIDX9]], align 1, !tbaa [[CHAR_TBAA0]]
+; CHECK-NEXT:    store i8 [[TMP11]], ptr [[ARRAYIDX9]], align 1, !tbaa [[CHAR_TBAA0]]
 ; CHECK-NEXT:    [[ARRAYIDX12:%.*]] = getelementptr inbounds nuw i8, ptr [[ARRAYIDX]], i32 2
-; CHECK-NEXT:    [[TMP11:%.*]] = load i8, ptr [[ARRAYIDX12]], align 1, !tbaa [[CHAR_TBAA0]]
+; CHECK-NEXT:    [[TMP12:%.*]] = load i8, ptr [[ARRAYIDX12]], align 1, !tbaa [[CHAR_TBAA0]]
 ; CHECK-NEXT:    [[ARRAYIDX15:%.*]] = getelementptr inbounds nuw i8, ptr [[ARRAYIDX3]], i32 2
-; CHECK-NEXT:    store i8 [[TMP11]], ptr [[ARRAYIDX15]], align 1, !tbaa [[CHAR_TBAA0]]
+; CHECK-NEXT:    store i8 [[TMP12]], ptr [[ARRAYIDX15]], align 1, !tbaa [[CHAR_TBAA0]]
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_013]], 1
 ; CHECK-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i32 [[INC]], [[N]]
 ; CHECK-NEXT:    br i1 [[EXITCOND_NOT]], label %[[FOR_COND_CLEANUP]], label %[[FOR_BODY]], !llvm.loop [[LOOP11:![0-9]+]]
