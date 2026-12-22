@@ -11,15 +11,7 @@
 ; L_add, as clang -O2 leaves it.
 define i32 @l_add(i32 %a, i32 %b) {
 ; CHECK-LABEL: @l_add(
-; CHECK-NEXT:    [[S:%.*]] = add i32 [[B:%.*]], [[A:%.*]]
-; CHECK-NEXT:    [[X:%.*]] = xor i32 [[B]], [[A]]
-; CHECK-NEXT:    [[DIFFSIGN:%.*]] = icmp slt i32 [[X]], 0
-; CHECK-NEXT:    [[Y:%.*]] = xor i32 [[S]], [[A]]
-; CHECK-NEXT:    [[NOSIGNCHG:%.*]] = icmp sgt i32 [[Y]], -1
-; CHECK-NEXT:    [[OK:%.*]] = select i1 [[DIFFSIGN]], i1 true, i1 [[NOSIGNCHG]]
-; CHECK-NEXT:    [[NEG:%.*]] = icmp slt i32 [[A]], 0
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[NEG]], i32 -2147483648, i32 2147483647
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OK]], i32 [[S]], i32 [[SAT]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[B:%.*]], i32 [[A:%.*]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %s = add i32 %b, %a
@@ -37,15 +29,7 @@ define i32 @l_add(i32 %a, i32 %b) {
 ; L_sub, as clang -O2 leaves it.
 define i32 @l_sub(i32 %a, i32 %b) {
 ; CHECK-LABEL: @l_sub(
-; CHECK-NEXT:    [[S:%.*]] = sub i32 [[A:%.*]], [[B:%.*]]
-; CHECK-NEXT:    [[X:%.*]] = xor i32 [[B]], [[A]]
-; CHECK-NEXT:    [[SAMESIGN:%.*]] = icmp sgt i32 [[X]], -1
-; CHECK-NEXT:    [[Y:%.*]] = xor i32 [[S]], [[A]]
-; CHECK-NEXT:    [[NOSIGNCHG:%.*]] = icmp sgt i32 [[Y]], -1
-; CHECK-NEXT:    [[OK:%.*]] = select i1 [[SAMESIGN]], i1 true, i1 [[NOSIGNCHG]]
-; CHECK-NEXT:    [[NEG:%.*]] = icmp slt i32 [[A]], 0
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[NEG]], i32 -2147483648, i32 2147483647
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OK]], i32 [[S]], i32 [[SAT]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.ssub.sat.i32(i32 [[A:%.*]], i32 [[B:%.*]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %s = sub i32 %a, %b
@@ -63,15 +47,7 @@ define i32 @l_sub(i32 %a, i32 %b) {
 ; The overflow test as a bitwise and, the saturated value first.
 define i32 @add_overflow_and(i32 %a, i32 %b) {
 ; CHECK-LABEL: @add_overflow_and(
-; CHECK-NEXT:    [[S:%.*]] = add i32 [[A:%.*]], [[B:%.*]]
-; CHECK-NEXT:    [[X:%.*]] = xor i32 [[A]], [[B]]
-; CHECK-NEXT:    [[SAMESIGN:%.*]] = icmp sgt i32 [[X]], -1
-; CHECK-NEXT:    [[Y:%.*]] = xor i32 [[S]], [[A]]
-; CHECK-NEXT:    [[SIGNCHG:%.*]] = icmp slt i32 [[Y]], 0
-; CHECK-NEXT:    [[OVF:%.*]] = and i1 [[SAMESIGN]], [[SIGNCHG]]
-; CHECK-NEXT:    [[NEG:%.*]] = icmp slt i32 [[A]], 0
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[NEG]], i32 -2147483648, i32 2147483647
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OVF]], i32 [[SAT]], i32 [[S]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[A:%.*]], i32 [[B:%.*]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %s = add i32 %a, %b
@@ -89,15 +65,7 @@ define i32 @add_overflow_and(i32 %a, i32 %b) {
 ; The sum's sign compared with B's, and B's sign saturating.
 define i32 @add_sum_xor_b(i32 %a, i32 %b) {
 ; CHECK-LABEL: @add_sum_xor_b(
-; CHECK-NEXT:    [[S:%.*]] = add i32 [[A:%.*]], [[B:%.*]]
-; CHECK-NEXT:    [[X:%.*]] = xor i32 [[A]], [[B]]
-; CHECK-NEXT:    [[DIFFSIGN:%.*]] = icmp slt i32 [[X]], 0
-; CHECK-NEXT:    [[Y:%.*]] = xor i32 [[S]], [[B]]
-; CHECK-NEXT:    [[NOSIGNCHG:%.*]] = icmp sgt i32 [[Y]], -1
-; CHECK-NEXT:    [[OK:%.*]] = or i1 [[DIFFSIGN]], [[NOSIGNCHG]]
-; CHECK-NEXT:    [[NEG:%.*]] = icmp slt i32 [[B]], 0
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[NEG]], i32 -2147483648, i32 2147483647
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OK]], i32 [[S]], i32 [[SAT]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[A:%.*]], i32 [[B:%.*]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %s = add i32 %a, %b
@@ -115,14 +83,7 @@ define i32 @add_sum_xor_b(i32 %a, i32 %b) {
 ; Overflow as ((S ^ A) & (S ^ B)) < 0.
 define i32 @add_and_of_xors(i32 %a, i32 %b) {
 ; CHECK-LABEL: @add_and_of_xors(
-; CHECK-NEXT:    [[S:%.*]] = add i32 [[A:%.*]], [[B:%.*]]
-; CHECK-NEXT:    [[YA:%.*]] = xor i32 [[S]], [[A]]
-; CHECK-NEXT:    [[YB:%.*]] = xor i32 [[S]], [[B]]
-; CHECK-NEXT:    [[BOTH:%.*]] = and i32 [[YA]], [[YB]]
-; CHECK-NEXT:    [[OVF:%.*]] = icmp slt i32 [[BOTH]], 0
-; CHECK-NEXT:    [[NEG:%.*]] = icmp slt i32 [[A]], 0
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[NEG]], i32 -2147483648, i32 2147483647
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OVF]], i32 [[SAT]], i32 [[S]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[A:%.*]], i32 [[B:%.*]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %s = add i32 %a, %b
@@ -139,14 +100,7 @@ define i32 @add_and_of_xors(i32 %a, i32 %b) {
 ; Overflow of a subtraction as ((A ^ B) & (S ^ A)) < 0.
 define i32 @sub_and_of_xors(i32 %a, i32 %b) {
 ; CHECK-LABEL: @sub_and_of_xors(
-; CHECK-NEXT:    [[S:%.*]] = sub i32 [[A:%.*]], [[B:%.*]]
-; CHECK-NEXT:    [[X:%.*]] = xor i32 [[A]], [[B]]
-; CHECK-NEXT:    [[Y:%.*]] = xor i32 [[S]], [[A]]
-; CHECK-NEXT:    [[BOTH:%.*]] = and i32 [[X]], [[Y]]
-; CHECK-NEXT:    [[OVF:%.*]] = icmp slt i32 [[BOTH]], 0
-; CHECK-NEXT:    [[NEG:%.*]] = icmp slt i32 [[A]], 0
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[NEG]], i32 -2147483648, i32 2147483647
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OVF]], i32 [[SAT]], i32 [[S]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.ssub.sat.i32(i32 [[A:%.*]], i32 [[B:%.*]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %s = sub i32 %a, %b
@@ -163,15 +117,7 @@ define i32 @sub_and_of_xors(i32 %a, i32 %b) {
 ; The saturated value as (A >> 31) ^ INT_MAX.
 define i32 @add_sat_from_sign_xor(i32 %a, i32 %b) {
 ; CHECK-LABEL: @add_sat_from_sign_xor(
-; CHECK-NEXT:    [[S:%.*]] = add i32 [[A:%.*]], [[B:%.*]]
-; CHECK-NEXT:    [[X:%.*]] = xor i32 [[B]], [[A]]
-; CHECK-NEXT:    [[DIFFSIGN:%.*]] = icmp slt i32 [[X]], 0
-; CHECK-NEXT:    [[Y:%.*]] = xor i32 [[S]], [[A]]
-; CHECK-NEXT:    [[NOSIGNCHG:%.*]] = icmp sgt i32 [[Y]], -1
-; CHECK-NEXT:    [[OK:%.*]] = select i1 [[DIFFSIGN]], i1 true, i1 [[NOSIGNCHG]]
-; CHECK-NEXT:    [[TMP1:%.*]] = icmp sgt i32 [[A]], -1
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[TMP1]], i32 2147483647, i32 -2147483648
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OK]], i32 [[S]], i32 [[SAT]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[A:%.*]], i32 [[B:%.*]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %s = add i32 %a, %b
@@ -188,15 +134,7 @@ define i32 @add_sat_from_sign_xor(i32 %a, i32 %b) {
 
 define i16 @add_i16(i16 %a, i16 %b) {
 ; CHECK-LABEL: @add_i16(
-; CHECK-NEXT:    [[S:%.*]] = add i16 [[A:%.*]], [[B:%.*]]
-; CHECK-NEXT:    [[X:%.*]] = xor i16 [[B]], [[A]]
-; CHECK-NEXT:    [[DIFFSIGN:%.*]] = icmp slt i16 [[X]], 0
-; CHECK-NEXT:    [[Y:%.*]] = xor i16 [[S]], [[A]]
-; CHECK-NEXT:    [[NOSIGNCHG:%.*]] = icmp sgt i16 [[Y]], -1
-; CHECK-NEXT:    [[OK:%.*]] = select i1 [[DIFFSIGN]], i1 true, i1 [[NOSIGNCHG]]
-; CHECK-NEXT:    [[NEG:%.*]] = icmp slt i16 [[A]], 0
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[NEG]], i16 -32768, i16 32767
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OK]], i16 [[S]], i16 [[SAT]]
+; CHECK-NEXT:    [[R:%.*]] = call i16 @llvm.sadd.sat.i16(i16 [[A:%.*]], i16 [[B:%.*]])
 ; CHECK-NEXT:    ret i16 [[R]]
 ;
   %s = add i16 %a, %b
@@ -213,15 +151,7 @@ define i16 @add_i16(i16 %a, i16 %b) {
 
 define <4 x i32> @add_vec(<4 x i32> %a, <4 x i32> %b) {
 ; CHECK-LABEL: @add_vec(
-; CHECK-NEXT:    [[S:%.*]] = add <4 x i32> [[B:%.*]], [[A:%.*]]
-; CHECK-NEXT:    [[X:%.*]] = xor <4 x i32> [[B]], [[A]]
-; CHECK-NEXT:    [[DIFFSIGN:%.*]] = icmp slt <4 x i32> [[X]], zeroinitializer
-; CHECK-NEXT:    [[Y:%.*]] = xor <4 x i32> [[S]], [[A]]
-; CHECK-NEXT:    [[NOSIGNCHG:%.*]] = icmp sgt <4 x i32> [[Y]], splat (i32 -1)
-; CHECK-NEXT:    [[OK:%.*]] = or <4 x i1> [[DIFFSIGN]], [[NOSIGNCHG]]
-; CHECK-NEXT:    [[NEG:%.*]] = icmp slt <4 x i32> [[A]], zeroinitializer
-; CHECK-NEXT:    [[SAT:%.*]] = select <4 x i1> [[NEG]], <4 x i32> splat (i32 -2147483648), <4 x i32> splat (i32 2147483647)
-; CHECK-NEXT:    [[R:%.*]] = select <4 x i1> [[OK]], <4 x i32> [[S]], <4 x i32> [[SAT]]
+; CHECK-NEXT:    [[R:%.*]] = call <4 x i32> @llvm.sadd.sat.v4i32(<4 x i32> [[B:%.*]], <4 x i32> [[A:%.*]])
 ; CHECK-NEXT:    ret <4 x i32> [[R]]
 ;
   %s = add <4 x i32> %b, %a
@@ -472,15 +402,7 @@ define i32 @l_add_signmask_short_shift(i32 %a, i32 %b) {
 ; The subtraction's overflow test as a logical and, the saturated value first.
 define i32 @sub_overflow_and(i32 %a, i32 %b) {
 ; CHECK-LABEL: @sub_overflow_and(
-; CHECK-NEXT:    [[S:%.*]] = sub i32 [[A:%.*]], [[B:%.*]]
-; CHECK-NEXT:    [[X:%.*]] = xor i32 [[A]], [[B]]
-; CHECK-NEXT:    [[DIFFSIGN:%.*]] = icmp slt i32 [[X]], 0
-; CHECK-NEXT:    [[Y:%.*]] = xor i32 [[A]], [[S]]
-; CHECK-NEXT:    [[SIGNCHG:%.*]] = icmp slt i32 [[Y]], 0
-; CHECK-NEXT:    [[OVF:%.*]] = select i1 [[DIFFSIGN]], i1 [[SIGNCHG]], i1 false
-; CHECK-NEXT:    [[NEG:%.*]] = icmp slt i32 [[A]], 0
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[NEG]], i32 -2147483648, i32 2147483647
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OVF]], i32 [[SAT]], i32 [[S]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.ssub.sat.i32(i32 [[A:%.*]], i32 [[B:%.*]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %s = sub i32 %a, %b
@@ -498,15 +420,7 @@ define i32 @sub_overflow_and(i32 %a, i32 %b) {
 ; A subtraction saturating by B's sign: the opposite of B's.
 define i32 @sub_sat_on_b_select(i32 %a, i32 %b) {
 ; CHECK-LABEL: @sub_sat_on_b_select(
-; CHECK-NEXT:    [[S:%.*]] = sub i32 [[A:%.*]], [[B:%.*]]
-; CHECK-NEXT:    [[X:%.*]] = xor i32 [[B]], [[A]]
-; CHECK-NEXT:    [[SAMESIGN:%.*]] = icmp sgt i32 [[X]], -1
-; CHECK-NEXT:    [[Y:%.*]] = xor i32 [[S]], [[A]]
-; CHECK-NEXT:    [[NOSIGNCHG:%.*]] = icmp sgt i32 [[Y]], -1
-; CHECK-NEXT:    [[OK:%.*]] = select i1 [[SAMESIGN]], i1 true, i1 [[NOSIGNCHG]]
-; CHECK-NEXT:    [[NEG:%.*]] = icmp slt i32 [[B]], 0
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[NEG]], i32 2147483647, i32 -2147483648
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OK]], i32 [[S]], i32 [[SAT]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.ssub.sat.i32(i32 [[A:%.*]], i32 [[B:%.*]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %s = sub i32 %a, %b

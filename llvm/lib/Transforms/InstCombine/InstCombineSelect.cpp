@@ -2668,6 +2668,85 @@ static Instruction *foldAddSubSelect(SelectInst &SI,
   return nullptr;
 }
 
+/// Returns true if \p Limit is the value a signed saturating X + Y (\p IsAdd)
+/// or X - Y takes when it overflows, chosen by the sign of X or Y.
+static bool isSignedSaturateLimit(Value *Limit, Value *X, Value *Y,
+                                  bool IsAdd) {
+  // The limit chosen with the sign mask: (Op >>s (BW - 1)) ^ INTMAX is
+  // Op <s 0 ? INTMIN : INTMAX, and (Op >>s (BW - 1)) ^ INTMIN the reverse.
+  unsigned BW = Limit->getType()->getScalarSizeInBits();
+  Value *SignOf;
+  const APInt *XorC;
+  if (match(Limit, m_Xor(m_AShr(m_Value(SignOf), m_SpecificInt(BW - 1)),
+                         m_APInt(XorC))) &&
+      (SignOf == X || SignOf == Y)) {
+    // The saturated value has the sign of X, and for a subtraction the
+    // opposite sign of Y.
+    bool LikeSign = IsAdd || SignOf == X;
+    return LikeSign ? XorC->isMaxSignedValue() : XorC->isMinSignedValue();
+  }
+
+  Type *Ty = Limit->getType();
+
+  CmpPredicate Pred;
+  Value *TrueVal, *FalseVal, *Op;
+  const APInt *C;
+  if (!match(Limit, m_Select(m_ICmp(Pred, m_Value(Op), m_APInt(C)),
+                             m_Value(TrueVal), m_Value(FalseVal))))
+    return false;
+
+  auto IsZeroOrOne = [](const APInt &C) { return C.isZero() || C.isOne(); };
+  auto IsMinMax = [&](Value *Min, Value *Max) {
+    APInt MinVal = APInt::getSignedMinValue(Ty->getScalarSizeInBits());
+    APInt MaxVal = APInt::getSignedMaxValue(Ty->getScalarSizeInBits());
+    return match(Min, m_SpecificInt(MinVal)) &&
+           match(Max, m_SpecificInt(MaxVal));
+  };
+
+  if (Op != X && Op != Y)
+    return false;
+
+  if (IsAdd) {
+    // X + Y overflows ? (X <s 0 ? INTMIN : INTMAX) : X + Y --> sadd_sat X, Y
+    // X + Y overflows ? (X <s 1 ? INTMIN : INTMAX) : X + Y --> sadd_sat X, Y
+    // X + Y overflows ? (Y <s 0 ? INTMIN : INTMAX) : X + Y --> sadd_sat X, Y
+    // X + Y overflows ? (Y <s 1 ? INTMIN : INTMAX) : X + Y --> sadd_sat X, Y
+    if (Pred == ICmpInst::ICMP_SLT && IsZeroOrOne(*C) &&
+        IsMinMax(TrueVal, FalseVal))
+      return true;
+    // X + Y overflows ? (X >s 0 ? INTMAX : INTMIN) : X + Y --> sadd_sat X, Y
+    // X + Y overflows ? (X >s -1 ? INTMAX : INTMIN) : X + Y --> sadd_sat X, Y
+    // X + Y overflows ? (Y >s 0 ? INTMAX : INTMIN) : X + Y --> sadd_sat X, Y
+    // X + Y overflows ? (Y >s -1 ? INTMAX : INTMIN) : X + Y --> sadd_sat X, Y
+    if (Pred == ICmpInst::ICMP_SGT && IsZeroOrOne(*C + 1) &&
+        IsMinMax(FalseVal, TrueVal))
+      return true;
+  } else {
+    // X - Y overflows ? (X <s 0 ? INTMIN : INTMAX) : X - Y --> ssub_sat X, Y
+    // X - Y overflows ? (X <s -1 ? INTMIN : INTMAX) : X - Y --> ssub_sat X, Y
+    if (Op == X && Pred == ICmpInst::ICMP_SLT && IsZeroOrOne(*C + 1) &&
+        IsMinMax(TrueVal, FalseVal))
+      return true;
+    // X - Y overflows ? (X >s -1 ? INTMAX : INTMIN) : X - Y --> ssub_sat X, Y
+    // X - Y overflows ? (X >s -2 ? INTMAX : INTMIN) : X - Y --> ssub_sat X, Y
+    if (Op == X && Pred == ICmpInst::ICMP_SGT && IsZeroOrOne(*C + 2) &&
+        IsMinMax(FalseVal, TrueVal))
+      return true;
+    // X - Y overflows ? (Y <s 0 ? INTMAX : INTMIN) : X - Y --> ssub_sat X, Y
+    // X - Y overflows ? (Y <s 1 ? INTMAX : INTMIN) : X - Y --> ssub_sat X, Y
+    if (Op == Y && Pred == ICmpInst::ICMP_SLT && IsZeroOrOne(*C) &&
+        IsMinMax(FalseVal, TrueVal))
+      return true;
+    // X - Y overflows ? (Y >s 0 ? INTMIN : INTMAX) : X - Y --> ssub_sat X, Y
+    // X - Y overflows ? (Y >s -1 ? INTMIN : INTMAX) : X - Y --> ssub_sat X, Y
+    if (Op == Y && Pred == ICmpInst::ICMP_SGT && IsZeroOrOne(*C + 1) &&
+        IsMinMax(TrueVal, FalseVal))
+      return true;
+  }
+
+  return false;
+}
+
 /// Turn X + Y overflows ? -1 : X + Y -> uadd_sat X, Y
 /// And X - Y overflows ? 0 : X - Y -> usub_sat X, Y
 /// Along with a number of patterns similar to:
@@ -2687,67 +2766,6 @@ foldOverflowingAddSubSelect(SelectInst &SI, InstCombiner::BuilderTy &Builder) {
   Value *X = II->getLHS();
   Value *Y = II->getRHS();
 
-  auto IsSignedSaturateLimit = [&](Value *Limit, bool IsAdd) {
-    Type *Ty = Limit->getType();
-
-    CmpPredicate Pred;
-    Value *TrueVal, *FalseVal, *Op;
-    const APInt *C;
-    if (!match(Limit, m_Select(m_ICmp(Pred, m_Value(Op), m_APInt(C)),
-                               m_Value(TrueVal), m_Value(FalseVal))))
-      return false;
-
-    auto IsZeroOrOne = [](const APInt &C) { return C.isZero() || C.isOne(); };
-    auto IsMinMax = [&](Value *Min, Value *Max) {
-      APInt MinVal = APInt::getSignedMinValue(Ty->getScalarSizeInBits());
-      APInt MaxVal = APInt::getSignedMaxValue(Ty->getScalarSizeInBits());
-      return match(Min, m_SpecificInt(MinVal)) &&
-             match(Max, m_SpecificInt(MaxVal));
-    };
-
-    if (Op != X && Op != Y)
-      return false;
-
-    if (IsAdd) {
-      // X + Y overflows ? (X <s 0 ? INTMIN : INTMAX) : X + Y --> sadd_sat X, Y
-      // X + Y overflows ? (X <s 1 ? INTMIN : INTMAX) : X + Y --> sadd_sat X, Y
-      // X + Y overflows ? (Y <s 0 ? INTMIN : INTMAX) : X + Y --> sadd_sat X, Y
-      // X + Y overflows ? (Y <s 1 ? INTMIN : INTMAX) : X + Y --> sadd_sat X, Y
-      if (Pred == ICmpInst::ICMP_SLT && IsZeroOrOne(*C) &&
-          IsMinMax(TrueVal, FalseVal))
-        return true;
-      // X + Y overflows ? (X >s 0 ? INTMAX : INTMIN) : X + Y --> sadd_sat X, Y
-      // X + Y overflows ? (X >s -1 ? INTMAX : INTMIN) : X + Y --> sadd_sat X, Y
-      // X + Y overflows ? (Y >s 0 ? INTMAX : INTMIN) : X + Y --> sadd_sat X, Y
-      // X + Y overflows ? (Y >s -1 ? INTMAX : INTMIN) : X + Y --> sadd_sat X, Y
-      if (Pred == ICmpInst::ICMP_SGT && IsZeroOrOne(*C + 1) &&
-          IsMinMax(FalseVal, TrueVal))
-        return true;
-    } else {
-      // X - Y overflows ? (X <s 0 ? INTMIN : INTMAX) : X - Y --> ssub_sat X, Y
-      // X - Y overflows ? (X <s -1 ? INTMIN : INTMAX) : X - Y --> ssub_sat X, Y
-      if (Op == X && Pred == ICmpInst::ICMP_SLT && IsZeroOrOne(*C + 1) &&
-          IsMinMax(TrueVal, FalseVal))
-        return true;
-      // X - Y overflows ? (X >s -1 ? INTMAX : INTMIN) : X - Y --> ssub_sat X, Y
-      // X - Y overflows ? (X >s -2 ? INTMAX : INTMIN) : X - Y --> ssub_sat X, Y
-      if (Op == X && Pred == ICmpInst::ICMP_SGT && IsZeroOrOne(*C + 2) &&
-          IsMinMax(FalseVal, TrueVal))
-        return true;
-      // X - Y overflows ? (Y <s 0 ? INTMAX : INTMIN) : X - Y --> ssub_sat X, Y
-      // X - Y overflows ? (Y <s 1 ? INTMAX : INTMIN) : X - Y --> ssub_sat X, Y
-      if (Op == Y && Pred == ICmpInst::ICMP_SLT && IsZeroOrOne(*C) &&
-          IsMinMax(FalseVal, TrueVal))
-        return true;
-      // X - Y overflows ? (Y >s 0 ? INTMIN : INTMAX) : X - Y --> ssub_sat X, Y
-      // X - Y overflows ? (Y >s -1 ? INTMIN : INTMAX) : X - Y --> ssub_sat X, Y
-      if (Op == Y && Pred == ICmpInst::ICMP_SGT && IsZeroOrOne(*C + 1) &&
-          IsMinMax(TrueVal, FalseVal))
-        return true;
-    }
-
-    return false;
-  };
 
   Intrinsic::ID NewIntrinsicID;
   if (II->getIntrinsicID() == Intrinsic::uadd_with_overflow &&
@@ -2759,7 +2777,7 @@ foldOverflowingAddSubSelect(SelectInst &SI, InstCombiner::BuilderTy &Builder) {
     // X - Y overflows ? 0 : X - Y -> usub_sat X, Y
     NewIntrinsicID = Intrinsic::usub_sat;
   else if (II->getIntrinsicID() == Intrinsic::sadd_with_overflow &&
-           IsSignedSaturateLimit(TrueVal, /*IsAdd=*/true))
+           isSignedSaturateLimit(TrueVal, X, Y, /*IsAdd=*/true))
     // X + Y overflows ? (X <s 0 ? INTMIN : INTMAX) : X + Y --> sadd_sat X, Y
     // X + Y overflows ? (X <s 1 ? INTMIN : INTMAX) : X + Y --> sadd_sat X, Y
     // X + Y overflows ? (X >s 0 ? INTMAX : INTMIN) : X + Y --> sadd_sat X, Y
@@ -2770,7 +2788,7 @@ foldOverflowingAddSubSelect(SelectInst &SI, InstCombiner::BuilderTy &Builder) {
     // X + Y overflows ? (Y >s -1 ? INTMAX : INTMIN) : X + Y --> sadd_sat X, Y
     NewIntrinsicID = Intrinsic::sadd_sat;
   else if (II->getIntrinsicID() == Intrinsic::ssub_with_overflow &&
-           IsSignedSaturateLimit(TrueVal, /*IsAdd=*/false))
+           isSignedSaturateLimit(TrueVal, X, Y, /*IsAdd=*/false))
     // X - Y overflows ? (X <s 0 ? INTMIN : INTMAX) : X - Y --> ssub_sat X, Y
     // X - Y overflows ? (X <s -1 ? INTMIN : INTMAX) : X - Y --> ssub_sat X, Y
     // X - Y overflows ? (X >s -1 ? INTMAX : INTMIN) : X - Y --> ssub_sat X, Y
@@ -2786,6 +2804,108 @@ foldOverflowingAddSubSelect(SelectInst &SI, InstCombiner::BuilderTy &Builder) {
   Function *F = Intrinsic::getOrInsertDeclaration(SI.getModule(),
                                                   NewIntrinsicID, SI.getType());
   return CallInst::Create(F, {X, Y});
+}
+
+/// Returns true if \p Cond tests whether S = A + B (\p IsAdd) or S = A - B
+/// overflowed as a signed operation, or with \p Overflow false whether it did
+/// not, using sign bits:
+///   A + B overflows iff (A ^ B) >=s 0 && (S ^ A) <s 0, or (S ^ B) <s 0,
+///                   iff ((S ^ A) & (S ^ B)) <s 0
+///   A - B overflows iff (A ^ B) <s 0 && (S ^ A) <s 0
+///                   iff ((A ^ B) & (S ^ A)) <s 0
+static bool isSignBitOverflowTest(Value *Cond, Value *A, Value *B, Value *S,
+                                  bool IsAdd, bool Overflow) {
+  // Matches V as a test of whether Op is negative (IsNeg) or not.
+  auto MatchSignTest = [](Value *V, Value *&Op, bool &IsNeg) {
+    CmpPredicate Pred;
+    if (match(V, m_ICmp(Pred, m_Value(Op), m_Zero())) &&
+        Pred == ICmpInst::ICMP_SLT) {
+      IsNeg = true;
+      return true;
+    }
+    if (match(V, m_ICmp(Pred, m_Value(Op), m_AllOnes())) &&
+        Pred == ICmpInst::ICMP_SGT) {
+      IsNeg = false;
+      return true;
+    }
+    return false;
+  };
+  auto IsOperandsXor = [&](Value *V) {
+    return match(V, m_c_Xor(m_Specific(A), m_Specific(B)));
+  };
+  auto IsResultXor = [&](Value *V) {
+    return match(V, m_c_Xor(m_Specific(S), m_Specific(A))) ||
+           (IsAdd && match(V, m_c_Xor(m_Specific(S), m_Specific(B))));
+  };
+
+  Value *Op;
+  bool IsNeg;
+  // The single test of the AND of two sign-bearing values.
+  if (MatchSignTest(Cond, Op, IsNeg)) {
+    Value *L, *R;
+    if (IsNeg != Overflow || !match(Op, m_And(m_Value(L), m_Value(R))))
+      return false;
+    if (IsAdd)
+      return match(L, m_c_Xor(m_Specific(S), m_Specific(A))) &&
+                 match(R, m_c_Xor(m_Specific(S), m_Specific(B))) ||
+             match(L, m_c_Xor(m_Specific(S), m_Specific(B))) &&
+                 match(R, m_c_Xor(m_Specific(S), m_Specific(A)));
+    return (IsOperandsXor(L) && IsResultXor(R)) ||
+           (IsOperandsXor(R) && IsResultXor(L));
+  }
+
+  // Overflow is P1 && P2 for P1 the operands' sign test and P2 the result's;
+  // no overflow is !P1 || !P2.
+  Value *C1, *C2;
+  if (Overflow ? !match(Cond, m_LogicalAnd(m_Value(C1), m_Value(C2)))
+               : !match(Cond, m_LogicalOr(m_Value(C1), m_Value(C2))))
+    return false;
+  // P1 is that A and B have the same sign for an addition, differ for a
+  // subtraction; P2 that the result's sign differs from A's (or B's).
+  auto IsP1Test = [&](Value *C) {
+    Value *X;
+    bool Neg;
+    return MatchSignTest(C, X, Neg) && IsOperandsXor(X) &&
+           Neg == (IsAdd != Overflow);
+  };
+  auto IsP2Test = [&](Value *C) {
+    Value *X;
+    bool Neg;
+    return MatchSignTest(C, X, Neg) && IsResultXor(X) && Neg == Overflow;
+  };
+  return (IsP1Test(C1) && IsP2Test(C2)) || (IsP1Test(C2) && IsP2Test(C1));
+}
+
+/// Fold a saturating signed add or sub whose overflow test is written with
+/// sign bits, as in the ETSI/ITU basic operators L_add and L_sub:
+///   (A ^ B) <s 0 || ((A + B) ^ A) >=s 0 ? A + B : (A <s 0 ? INTMIN : INTMAX)
+///     --> sadd_sat A, B
+///   (A ^ B) >=s 0 || ((A - B) ^ A) >=s 0 ? A - B : (A <s 0 ? INTMIN : INTMAX)
+///     --> ssub_sat A, B
+/// with the other spellings of the test isSignBitOverflowTest matches and of
+/// the limit isSignedSaturateLimit matches.
+static Instruction *foldSignBitOverflowAddSubSelect(SelectInst &SI) {
+  for (bool ResultIsTrue : {true, false}) {
+    Value *S = ResultIsTrue ? SI.getTrueValue() : SI.getFalseValue();
+    Value *Limit = ResultIsTrue ? SI.getFalseValue() : SI.getTrueValue();
+    Value *A, *B;
+    bool IsAdd;
+    if (match(S, m_Add(m_Value(A), m_Value(B))))
+      IsAdd = true;
+    else if (match(S, m_Sub(m_Value(A), m_Value(B))))
+      IsAdd = false;
+    else
+      continue;
+    if (!isSignBitOverflowTest(SI.getCondition(), A, B, S, IsAdd,
+                               /*Overflow=*/!ResultIsTrue) ||
+        !isSignedSaturateLimit(Limit, A, B, IsAdd))
+      continue;
+    Function *F = Intrinsic::getOrInsertDeclaration(
+        SI.getModule(), IsAdd ? Intrinsic::sadd_sat : Intrinsic::ssub_sat,
+        SI.getType());
+    return CallInst::Create(F, {A, B});
+  }
+  return nullptr;
 }
 
 Instruction *InstCombinerImpl::foldSelectExtConst(SelectInst &Sel) {
@@ -5072,6 +5192,8 @@ Instruction *InstCombinerImpl::visitSelectInst(SelectInst &SI) {
   if (Instruction *Add = foldAddSubSelect(SI, Builder))
     return Add;
   if (Instruction *Add = foldOverflowingAddSubSelect(SI, Builder))
+    return Add;
+  if (Instruction *Add = foldSignBitOverflowAddSubSelect(SI))
     return Add;
   if (Instruction *Or = foldSetClearBits(SI, Builder))
     return Or;
