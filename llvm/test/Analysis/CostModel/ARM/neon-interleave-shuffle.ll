@@ -47,12 +47,12 @@ define void @int_i8x8_f2(<8 x i8> %a0, <8 x i8> %a1, ptr %p) {
 ;
 ;
 ; NEON-LABEL: 'int_i8x8_f2'
-; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %iv = shufflevector <8 x i8> %a0, <8 x i8> %a1, <16 x i32> <i32 0, i32 8, i32 1, i32 9, i32 2, i32 10, i32 3, i32 11, i32 4, i32 12, i32 5, i32 13, i32 6, i32 14, i32 7, i32 15>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <8 x i8> %a0, <8 x i8> %a1, <16 x i32> <i32 0, i32 8, i32 1, i32 9, i32 2, i32 10, i32 3, i32 11, i32 4, i32 12, i32 5, i32 13, i32 6, i32 14, i32 7, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %iv, ptr %p, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i8x8_f2'
-; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %iv = shufflevector <8 x i8> %a0, <8 x i8> %a1, <16 x i32> <i32 0, i32 8, i32 1, i32 9, i32 2, i32 10, i32 3, i32 11, i32 4, i32 12, i32 5, i32 13, i32 6, i32 14, i32 7, i32 15>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <8 x i8> %a0, <8 x i8> %a1, <16 x i32> <i32 0, i32 8, i32 1, i32 9, i32 2, i32 10, i32 3, i32 11, i32 4, i32 12, i32 5, i32 13, i32 6, i32 14, i32 7, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %iv, ptr %p, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -71,21 +71,21 @@ define void @deint_i8x8_f3(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i8x8_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <24 x i8>, ptr %p, align 32
-; NEON-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m0 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m1 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m2 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m2, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i8x8_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <24 x i8>, ptr %p, align 32
-; FP16-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m0 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m1 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m2 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <24 x i8> %w, <24 x i8> poison, <8 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m2, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -115,14 +115,14 @@ define void @int_i8x8_f3(<8 x i8> %a0, <8 x i8> %a1, <8 x i8> %a2, ptr %p) {
 ; NEON-LABEL: 'int_i8x8_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %c01 = shufflevector <8 x i8> %a0, <8 x i8> %a1, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <8 x i8> %a2, <8 x i8> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %iv = shufflevector <16 x i8> %c01, <16 x i8> %c2, <24 x i32> <i32 0, i32 8, i32 16, i32 1, i32 9, i32 17, i32 2, i32 10, i32 18, i32 3, i32 11, i32 19, i32 4, i32 12, i32 20, i32 5, i32 13, i32 21, i32 6, i32 14, i32 22, i32 7, i32 15, i32 23>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <16 x i8> %c01, <16 x i8> %c2, <24 x i32> <i32 0, i32 8, i32 16, i32 1, i32 9, i32 17, i32 2, i32 10, i32 18, i32 3, i32 11, i32 19, i32 4, i32 12, i32 20, i32 5, i32 13, i32 21, i32 6, i32 14, i32 22, i32 7, i32 15, i32 23>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <24 x i8> %iv, ptr %p, align 32
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i8x8_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %c01 = shufflevector <8 x i8> %a0, <8 x i8> %a1, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <8 x i8> %a2, <8 x i8> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %iv = shufflevector <16 x i8> %c01, <16 x i8> %c2, <24 x i32> <i32 0, i32 8, i32 16, i32 1, i32 9, i32 17, i32 2, i32 10, i32 18, i32 3, i32 11, i32 19, i32 4, i32 12, i32 20, i32 5, i32 13, i32 21, i32 6, i32 14, i32 22, i32 7, i32 15, i32 23>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <16 x i8> %c01, <16 x i8> %c2, <24 x i32> <i32 0, i32 8, i32 16, i32 1, i32 9, i32 17, i32 2, i32 10, i32 18, i32 3, i32 11, i32 19, i32 4, i32 12, i32 20, i32 5, i32 13, i32 21, i32 6, i32 14, i32 22, i32 7, i32 15, i32 23>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <24 x i8> %iv, ptr %p, align 32
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -145,25 +145,25 @@ define void @deint_i8x8_f4(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i8x8_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <32 x i8>, ptr %p, align 32
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m0 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m1 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m2 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m2, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m3 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m3, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i8x8_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <32 x i8>, ptr %p, align 32
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m0 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m1 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m2 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m2, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m3 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <32 x i8> %w, <32 x i8> poison, <8 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i8> %m3, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -197,14 +197,14 @@ define void @int_i8x8_f4(<8 x i8> %a0, <8 x i8> %a1, <8 x i8> %a2, <8 x i8> %a3,
 ; NEON-LABEL: 'int_i8x8_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %c01 = shufflevector <8 x i8> %a0, <8 x i8> %a1, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %c2 = shufflevector <8 x i8> %a2, <8 x i8> %a3, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %iv = shufflevector <16 x i8> %c01, <16 x i8> %c2, <32 x i32> <i32 0, i32 8, i32 16, i32 24, i32 1, i32 9, i32 17, i32 25, i32 2, i32 10, i32 18, i32 26, i32 3, i32 11, i32 19, i32 27, i32 4, i32 12, i32 20, i32 28, i32 5, i32 13, i32 21, i32 29, i32 6, i32 14, i32 22, i32 30, i32 7, i32 15, i32 23, i32 31>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <16 x i8> %c01, <16 x i8> %c2, <32 x i32> <i32 0, i32 8, i32 16, i32 24, i32 1, i32 9, i32 17, i32 25, i32 2, i32 10, i32 18, i32 26, i32 3, i32 11, i32 19, i32 27, i32 4, i32 12, i32 20, i32 28, i32 5, i32 13, i32 21, i32 29, i32 6, i32 14, i32 22, i32 30, i32 7, i32 15, i32 23, i32 31>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <32 x i8> %iv, ptr %p, align 32
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i8x8_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %c01 = shufflevector <8 x i8> %a0, <8 x i8> %a1, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %c2 = shufflevector <8 x i8> %a2, <8 x i8> %a3, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %iv = shufflevector <16 x i8> %c01, <16 x i8> %c2, <32 x i32> <i32 0, i32 8, i32 16, i32 24, i32 1, i32 9, i32 17, i32 25, i32 2, i32 10, i32 18, i32 26, i32 3, i32 11, i32 19, i32 27, i32 4, i32 12, i32 20, i32 28, i32 5, i32 13, i32 21, i32 29, i32 6, i32 14, i32 22, i32 30, i32 7, i32 15, i32 23, i32 31>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <16 x i8> %c01, <16 x i8> %c2, <32 x i32> <i32 0, i32 8, i32 16, i32 24, i32 1, i32 9, i32 17, i32 25, i32 2, i32 10, i32 18, i32 26, i32 3, i32 11, i32 19, i32 27, i32 4, i32 12, i32 20, i32 28, i32 5, i32 13, i32 21, i32 29, i32 6, i32 14, i32 22, i32 30, i32 7, i32 15, i32 23, i32 31>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <32 x i8> %iv, ptr %p, align 32
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -227,17 +227,17 @@ define void @deint_i8x16_f2(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i8x16_f2'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <32 x i8>, ptr %p, align 32
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m0 = shufflevector <32 x i8> %w, <32 x i8> poison, <16 x i32> <i32 0, i32 2, i32 4, i32 6, i32 8, i32 10, i32 12, i32 14, i32 16, i32 18, i32 20, i32 22, i32 24, i32 26, i32 28, i32 30>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <32 x i8> %w, <32 x i8> poison, <16 x i32> <i32 0, i32 2, i32 4, i32 6, i32 8, i32 10, i32 12, i32 14, i32 16, i32 18, i32 20, i32 22, i32 24, i32 26, i32 28, i32 30>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m1 = shufflevector <32 x i8> %w, <32 x i8> poison, <16 x i32> <i32 1, i32 3, i32 5, i32 7, i32 9, i32 11, i32 13, i32 15, i32 17, i32 19, i32 21, i32 23, i32 25, i32 27, i32 29, i32 31>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <32 x i8> %w, <32 x i8> poison, <16 x i32> <i32 1, i32 3, i32 5, i32 7, i32 9, i32 11, i32 13, i32 15, i32 17, i32 19, i32 21, i32 23, i32 25, i32 27, i32 29, i32 31>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m1, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i8x16_f2'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <32 x i8>, ptr %p, align 32
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m0 = shufflevector <32 x i8> %w, <32 x i8> poison, <16 x i32> <i32 0, i32 2, i32 4, i32 6, i32 8, i32 10, i32 12, i32 14, i32 16, i32 18, i32 20, i32 22, i32 24, i32 26, i32 28, i32 30>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <32 x i8> %w, <32 x i8> poison, <16 x i32> <i32 0, i32 2, i32 4, i32 6, i32 8, i32 10, i32 12, i32 14, i32 16, i32 18, i32 20, i32 22, i32 24, i32 26, i32 28, i32 30>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m1 = shufflevector <32 x i8> %w, <32 x i8> poison, <16 x i32> <i32 1, i32 3, i32 5, i32 7, i32 9, i32 11, i32 13, i32 15, i32 17, i32 19, i32 21, i32 23, i32 25, i32 27, i32 29, i32 31>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <32 x i8> %w, <32 x i8> poison, <16 x i32> <i32 1, i32 3, i32 5, i32 7, i32 9, i32 11, i32 13, i32 15, i32 17, i32 19, i32 21, i32 23, i32 25, i32 27, i32 29, i32 31>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m1, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -261,12 +261,12 @@ define void @int_i8x16_f2(<16 x i8> %a0, <16 x i8> %a1, ptr %p) {
 ;
 ;
 ; NEON-LABEL: 'int_i8x16_f2'
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %iv = shufflevector <16 x i8> %a0, <16 x i8> %a1, <32 x i32> <i32 0, i32 16, i32 1, i32 17, i32 2, i32 18, i32 3, i32 19, i32 4, i32 20, i32 5, i32 21, i32 6, i32 22, i32 7, i32 23, i32 8, i32 24, i32 9, i32 25, i32 10, i32 26, i32 11, i32 27, i32 12, i32 28, i32 13, i32 29, i32 14, i32 30, i32 15, i32 31>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <16 x i8> %a0, <16 x i8> %a1, <32 x i32> <i32 0, i32 16, i32 1, i32 17, i32 2, i32 18, i32 3, i32 19, i32 4, i32 20, i32 5, i32 21, i32 6, i32 22, i32 7, i32 23, i32 8, i32 24, i32 9, i32 25, i32 10, i32 26, i32 11, i32 27, i32 12, i32 28, i32 13, i32 29, i32 14, i32 30, i32 15, i32 31>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <32 x i8> %iv, ptr %p, align 32
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i8x16_f2'
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %iv = shufflevector <16 x i8> %a0, <16 x i8> %a1, <32 x i32> <i32 0, i32 16, i32 1, i32 17, i32 2, i32 18, i32 3, i32 19, i32 4, i32 20, i32 5, i32 21, i32 6, i32 22, i32 7, i32 23, i32 8, i32 24, i32 9, i32 25, i32 10, i32 26, i32 11, i32 27, i32 12, i32 28, i32 13, i32 29, i32 14, i32 30, i32 15, i32 31>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <16 x i8> %a0, <16 x i8> %a1, <32 x i32> <i32 0, i32 16, i32 1, i32 17, i32 2, i32 18, i32 3, i32 19, i32 4, i32 20, i32 5, i32 21, i32 6, i32 22, i32 7, i32 23, i32 8, i32 24, i32 9, i32 25, i32 10, i32 26, i32 11, i32 27, i32 12, i32 28, i32 13, i32 29, i32 14, i32 30, i32 15, i32 31>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <32 x i8> %iv, ptr %p, align 32
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -285,21 +285,21 @@ define void @deint_i8x16_f3(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i8x16_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <48 x i8>, ptr %p, align 64
-; NEON-NEXT:  Cost Model: Found an estimated cost of 288 for instruction: %m0 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21, i32 24, i32 27, i32 30, i32 33, i32 36, i32 39, i32 42, i32 45>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21, i32 24, i32 27, i32 30, i32 33, i32 36, i32 39, i32 42, i32 45>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 288 for instruction: %m1 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22, i32 25, i32 28, i32 31, i32 34, i32 37, i32 40, i32 43, i32 46>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22, i32 25, i32 28, i32 31, i32 34, i32 37, i32 40, i32 43, i32 46>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 288 for instruction: %m2 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23, i32 26, i32 29, i32 32, i32 35, i32 38, i32 41, i32 44, i32 47>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23, i32 26, i32 29, i32 32, i32 35, i32 38, i32 41, i32 44, i32 47>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m2, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i8x16_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <48 x i8>, ptr %p, align 64
-; FP16-NEXT:  Cost Model: Found an estimated cost of 288 for instruction: %m0 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21, i32 24, i32 27, i32 30, i32 33, i32 36, i32 39, i32 42, i32 45>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21, i32 24, i32 27, i32 30, i32 33, i32 36, i32 39, i32 42, i32 45>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 288 for instruction: %m1 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22, i32 25, i32 28, i32 31, i32 34, i32 37, i32 40, i32 43, i32 46>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22, i32 25, i32 28, i32 31, i32 34, i32 37, i32 40, i32 43, i32 46>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 288 for instruction: %m2 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23, i32 26, i32 29, i32 32, i32 35, i32 38, i32 41, i32 44, i32 47>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <48 x i8> %w, <48 x i8> poison, <16 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23, i32 26, i32 29, i32 32, i32 35, i32 38, i32 41, i32 44, i32 47>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m2, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -329,14 +329,14 @@ define void @int_i8x16_f3(<16 x i8> %a0, <16 x i8> %a1, <16 x i8> %a2, ptr %p) {
 ; NEON-LABEL: 'int_i8x16_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <16 x i8> %a0, <16 x i8> %a1, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <16 x i8> %a2, <16 x i8> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 288 for instruction: %iv = shufflevector <32 x i8> %c01, <32 x i8> %c2, <48 x i32> <i32 0, i32 16, i32 32, i32 1, i32 17, i32 33, i32 2, i32 18, i32 34, i32 3, i32 19, i32 35, i32 4, i32 20, i32 36, i32 5, i32 21, i32 37, i32 6, i32 22, i32 38, i32 7, i32 23, i32 39, i32 8, i32 24, i32 40, i32 9, i32 25, i32 41, i32 10, i32 26, i32 42, i32 11, i32 27, i32 43, i32 12, i32 28, i32 44, i32 13, i32 29, i32 45, i32 14, i32 30, i32 46, i32 15, i32 31, i32 47>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <32 x i8> %c01, <32 x i8> %c2, <48 x i32> <i32 0, i32 16, i32 32, i32 1, i32 17, i32 33, i32 2, i32 18, i32 34, i32 3, i32 19, i32 35, i32 4, i32 20, i32 36, i32 5, i32 21, i32 37, i32 6, i32 22, i32 38, i32 7, i32 23, i32 39, i32 8, i32 24, i32 40, i32 9, i32 25, i32 41, i32 10, i32 26, i32 42, i32 11, i32 27, i32 43, i32 12, i32 28, i32 44, i32 13, i32 29, i32 45, i32 14, i32 30, i32 46, i32 15, i32 31, i32 47>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <48 x i8> %iv, ptr %p, align 64
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i8x16_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <16 x i8> %a0, <16 x i8> %a1, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <16 x i8> %a2, <16 x i8> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 288 for instruction: %iv = shufflevector <32 x i8> %c01, <32 x i8> %c2, <48 x i32> <i32 0, i32 16, i32 32, i32 1, i32 17, i32 33, i32 2, i32 18, i32 34, i32 3, i32 19, i32 35, i32 4, i32 20, i32 36, i32 5, i32 21, i32 37, i32 6, i32 22, i32 38, i32 7, i32 23, i32 39, i32 8, i32 24, i32 40, i32 9, i32 25, i32 41, i32 10, i32 26, i32 42, i32 11, i32 27, i32 43, i32 12, i32 28, i32 44, i32 13, i32 29, i32 45, i32 14, i32 30, i32 46, i32 15, i32 31, i32 47>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <32 x i8> %c01, <32 x i8> %c2, <48 x i32> <i32 0, i32 16, i32 32, i32 1, i32 17, i32 33, i32 2, i32 18, i32 34, i32 3, i32 19, i32 35, i32 4, i32 20, i32 36, i32 5, i32 21, i32 37, i32 6, i32 22, i32 38, i32 7, i32 23, i32 39, i32 8, i32 24, i32 40, i32 9, i32 25, i32 41, i32 10, i32 26, i32 42, i32 11, i32 27, i32 43, i32 12, i32 28, i32 44, i32 13, i32 29, i32 45, i32 14, i32 30, i32 46, i32 15, i32 31, i32 47>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <48 x i8> %iv, ptr %p, align 64
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -359,25 +359,25 @@ define void @deint_i8x16_f4(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i8x16_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <64 x i8>, ptr %p, align 64
-; NEON-NEXT:  Cost Model: Found an estimated cost of 384 for instruction: %m0 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28, i32 32, i32 36, i32 40, i32 44, i32 48, i32 52, i32 56, i32 60>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28, i32 32, i32 36, i32 40, i32 44, i32 48, i32 52, i32 56, i32 60>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 384 for instruction: %m1 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29, i32 33, i32 37, i32 41, i32 45, i32 49, i32 53, i32 57, i32 61>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29, i32 33, i32 37, i32 41, i32 45, i32 49, i32 53, i32 57, i32 61>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 384 for instruction: %m2 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30, i32 34, i32 38, i32 42, i32 46, i32 50, i32 54, i32 58, i32 62>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30, i32 34, i32 38, i32 42, i32 46, i32 50, i32 54, i32 58, i32 62>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m2, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 384 for instruction: %m3 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31, i32 35, i32 39, i32 43, i32 47, i32 51, i32 55, i32 59, i32 63>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31, i32 35, i32 39, i32 43, i32 47, i32 51, i32 55, i32 59, i32 63>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m3, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i8x16_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <64 x i8>, ptr %p, align 64
-; FP16-NEXT:  Cost Model: Found an estimated cost of 384 for instruction: %m0 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28, i32 32, i32 36, i32 40, i32 44, i32 48, i32 52, i32 56, i32 60>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28, i32 32, i32 36, i32 40, i32 44, i32 48, i32 52, i32 56, i32 60>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 384 for instruction: %m1 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29, i32 33, i32 37, i32 41, i32 45, i32 49, i32 53, i32 57, i32 61>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29, i32 33, i32 37, i32 41, i32 45, i32 49, i32 53, i32 57, i32 61>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 384 for instruction: %m2 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30, i32 34, i32 38, i32 42, i32 46, i32 50, i32 54, i32 58, i32 62>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30, i32 34, i32 38, i32 42, i32 46, i32 50, i32 54, i32 58, i32 62>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m2, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 384 for instruction: %m3 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31, i32 35, i32 39, i32 43, i32 47, i32 51, i32 55, i32 59, i32 63>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <64 x i8> %w, <64 x i8> poison, <16 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31, i32 35, i32 39, i32 43, i32 47, i32 51, i32 55, i32 59, i32 63>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <16 x i8> %m3, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -411,14 +411,14 @@ define void @int_i8x16_f4(<16 x i8> %a0, <16 x i8> %a1, <16 x i8> %a2, <16 x i8>
 ; NEON-LABEL: 'int_i8x16_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <16 x i8> %a0, <16 x i8> %a1, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <16 x i8> %a2, <16 x i8> %a3, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 384 for instruction: %iv = shufflevector <32 x i8> %c01, <32 x i8> %c2, <64 x i32> <i32 0, i32 16, i32 32, i32 48, i32 1, i32 17, i32 33, i32 49, i32 2, i32 18, i32 34, i32 50, i32 3, i32 19, i32 35, i32 51, i32 4, i32 20, i32 36, i32 52, i32 5, i32 21, i32 37, i32 53, i32 6, i32 22, i32 38, i32 54, i32 7, i32 23, i32 39, i32 55, i32 8, i32 24, i32 40, i32 56, i32 9, i32 25, i32 41, i32 57, i32 10, i32 26, i32 42, i32 58, i32 11, i32 27, i32 43, i32 59, i32 12, i32 28, i32 44, i32 60, i32 13, i32 29, i32 45, i32 61, i32 14, i32 30, i32 46, i32 62, i32 15, i32 31, i32 47, i32 63>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <32 x i8> %c01, <32 x i8> %c2, <64 x i32> <i32 0, i32 16, i32 32, i32 48, i32 1, i32 17, i32 33, i32 49, i32 2, i32 18, i32 34, i32 50, i32 3, i32 19, i32 35, i32 51, i32 4, i32 20, i32 36, i32 52, i32 5, i32 21, i32 37, i32 53, i32 6, i32 22, i32 38, i32 54, i32 7, i32 23, i32 39, i32 55, i32 8, i32 24, i32 40, i32 56, i32 9, i32 25, i32 41, i32 57, i32 10, i32 26, i32 42, i32 58, i32 11, i32 27, i32 43, i32 59, i32 12, i32 28, i32 44, i32 60, i32 13, i32 29, i32 45, i32 61, i32 14, i32 30, i32 46, i32 62, i32 15, i32 31, i32 47, i32 63>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <64 x i8> %iv, ptr %p, align 64
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i8x16_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <16 x i8> %a0, <16 x i8> %a1, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <16 x i8> %a2, <16 x i8> %a3, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 384 for instruction: %iv = shufflevector <32 x i8> %c01, <32 x i8> %c2, <64 x i32> <i32 0, i32 16, i32 32, i32 48, i32 1, i32 17, i32 33, i32 49, i32 2, i32 18, i32 34, i32 50, i32 3, i32 19, i32 35, i32 51, i32 4, i32 20, i32 36, i32 52, i32 5, i32 21, i32 37, i32 53, i32 6, i32 22, i32 38, i32 54, i32 7, i32 23, i32 39, i32 55, i32 8, i32 24, i32 40, i32 56, i32 9, i32 25, i32 41, i32 57, i32 10, i32 26, i32 42, i32 58, i32 11, i32 27, i32 43, i32 59, i32 12, i32 28, i32 44, i32 60, i32 13, i32 29, i32 45, i32 61, i32 14, i32 30, i32 46, i32 62, i32 15, i32 31, i32 47, i32 63>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <32 x i8> %c01, <32 x i8> %c2, <64 x i32> <i32 0, i32 16, i32 32, i32 48, i32 1, i32 17, i32 33, i32 49, i32 2, i32 18, i32 34, i32 50, i32 3, i32 19, i32 35, i32 51, i32 4, i32 20, i32 36, i32 52, i32 5, i32 21, i32 37, i32 53, i32 6, i32 22, i32 38, i32 54, i32 7, i32 23, i32 39, i32 55, i32 8, i32 24, i32 40, i32 56, i32 9, i32 25, i32 41, i32 57, i32 10, i32 26, i32 42, i32 58, i32 11, i32 27, i32 43, i32 59, i32 12, i32 28, i32 44, i32 60, i32 13, i32 29, i32 45, i32 61, i32 14, i32 30, i32 46, i32 62, i32 15, i32 31, i32 47, i32 63>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <64 x i8> %iv, ptr %p, align 64
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -475,12 +475,12 @@ define void @int_i16x4_f2(<4 x i16> %a0, <4 x i16> %a1, ptr %p) {
 ;
 ;
 ; NEON-LABEL: 'int_i16x4_f2'
-; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %iv = shufflevector <4 x i16> %a0, <4 x i16> %a1, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <4 x i16> %a0, <4 x i16> %a1, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %iv, ptr %p, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i16x4_f2'
-; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %iv = shufflevector <4 x i16> %a0, <4 x i16> %a1, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <4 x i16> %a0, <4 x i16> %a1, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %iv, ptr %p, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -499,21 +499,21 @@ define void @deint_i16x4_f3(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i16x4_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <12 x i16>, ptr %p, align 32
-; NEON-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m0 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m1 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 1, i32 4, i32 7, i32 10>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 1, i32 4, i32 7, i32 10>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m2 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 2, i32 5, i32 8, i32 11>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 2, i32 5, i32 8, i32 11>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m2, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i16x4_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <12 x i16>, ptr %p, align 32
-; FP16-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m0 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m1 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 1, i32 4, i32 7, i32 10>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 1, i32 4, i32 7, i32 10>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m2 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 2, i32 5, i32 8, i32 11>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <12 x i16> %w, <12 x i16> poison, <4 x i32> <i32 2, i32 5, i32 8, i32 11>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m2, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -543,14 +543,14 @@ define void @int_i16x4_f3(<4 x i16> %a0, <4 x i16> %a1, <4 x i16> %a2, ptr %p) {
 ; NEON-LABEL: 'int_i16x4_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %c01 = shufflevector <4 x i16> %a0, <4 x i16> %a1, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <4 x i16> %a2, <4 x i16> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %iv = shufflevector <8 x i16> %c01, <8 x i16> %c2, <12 x i32> <i32 0, i32 4, i32 8, i32 1, i32 5, i32 9, i32 2, i32 6, i32 10, i32 3, i32 7, i32 11>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <8 x i16> %c01, <8 x i16> %c2, <12 x i32> <i32 0, i32 4, i32 8, i32 1, i32 5, i32 9, i32 2, i32 6, i32 10, i32 3, i32 7, i32 11>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <12 x i16> %iv, ptr %p, align 32
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i16x4_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %c01 = shufflevector <4 x i16> %a0, <4 x i16> %a1, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <4 x i16> %a2, <4 x i16> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %iv = shufflevector <8 x i16> %c01, <8 x i16> %c2, <12 x i32> <i32 0, i32 4, i32 8, i32 1, i32 5, i32 9, i32 2, i32 6, i32 10, i32 3, i32 7, i32 11>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <8 x i16> %c01, <8 x i16> %c2, <12 x i32> <i32 0, i32 4, i32 8, i32 1, i32 5, i32 9, i32 2, i32 6, i32 10, i32 3, i32 7, i32 11>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <12 x i16> %iv, ptr %p, align 32
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -573,25 +573,25 @@ define void @deint_i16x4_f4(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i16x4_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <16 x i16>, ptr %p, align 32
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m0 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m1 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m2 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 2, i32 6, i32 10, i32 14>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 2, i32 6, i32 10, i32 14>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m2, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m3 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 3, i32 7, i32 11, i32 15>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 3, i32 7, i32 11, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m3, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i16x4_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <16 x i16>, ptr %p, align 32
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m0 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m1 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m2 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 2, i32 6, i32 10, i32 14>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 2, i32 6, i32 10, i32 14>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m2, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m3 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 3, i32 7, i32 11, i32 15>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <16 x i16> %w, <16 x i16> poison, <4 x i32> <i32 3, i32 7, i32 11, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i16> %m3, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -625,14 +625,14 @@ define void @int_i16x4_f4(<4 x i16> %a0, <4 x i16> %a1, <4 x i16> %a2, <4 x i16>
 ; NEON-LABEL: 'int_i16x4_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %c01 = shufflevector <4 x i16> %a0, <4 x i16> %a1, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %c2 = shufflevector <4 x i16> %a2, <4 x i16> %a3, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %iv = shufflevector <8 x i16> %c01, <8 x i16> %c2, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 1, i32 5, i32 9, i32 13, i32 2, i32 6, i32 10, i32 14, i32 3, i32 7, i32 11, i32 15>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <8 x i16> %c01, <8 x i16> %c2, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 1, i32 5, i32 9, i32 13, i32 2, i32 6, i32 10, i32 14, i32 3, i32 7, i32 11, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <16 x i16> %iv, ptr %p, align 32
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i16x4_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %c01 = shufflevector <4 x i16> %a0, <4 x i16> %a1, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %c2 = shufflevector <4 x i16> %a2, <4 x i16> %a3, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %iv = shufflevector <8 x i16> %c01, <8 x i16> %c2, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 1, i32 5, i32 9, i32 13, i32 2, i32 6, i32 10, i32 14, i32 3, i32 7, i32 11, i32 15>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <8 x i16> %c01, <8 x i16> %c2, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 1, i32 5, i32 9, i32 13, i32 2, i32 6, i32 10, i32 14, i32 3, i32 7, i32 11, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <16 x i16> %iv, ptr %p, align 32
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -655,17 +655,17 @@ define void @deint_i16x8_f2(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i16x8_f2'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <16 x i16>, ptr %p, align 32
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m0 = shufflevector <16 x i16> %w, <16 x i16> poison, <8 x i32> <i32 0, i32 2, i32 4, i32 6, i32 8, i32 10, i32 12, i32 14>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <16 x i16> %w, <16 x i16> poison, <8 x i32> <i32 0, i32 2, i32 4, i32 6, i32 8, i32 10, i32 12, i32 14>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m1 = shufflevector <16 x i16> %w, <16 x i16> poison, <8 x i32> <i32 1, i32 3, i32 5, i32 7, i32 9, i32 11, i32 13, i32 15>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <16 x i16> %w, <16 x i16> poison, <8 x i32> <i32 1, i32 3, i32 5, i32 7, i32 9, i32 11, i32 13, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m1, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i16x8_f2'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <16 x i16>, ptr %p, align 32
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m0 = shufflevector <16 x i16> %w, <16 x i16> poison, <8 x i32> <i32 0, i32 2, i32 4, i32 6, i32 8, i32 10, i32 12, i32 14>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <16 x i16> %w, <16 x i16> poison, <8 x i32> <i32 0, i32 2, i32 4, i32 6, i32 8, i32 10, i32 12, i32 14>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m1 = shufflevector <16 x i16> %w, <16 x i16> poison, <8 x i32> <i32 1, i32 3, i32 5, i32 7, i32 9, i32 11, i32 13, i32 15>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <16 x i16> %w, <16 x i16> poison, <8 x i32> <i32 1, i32 3, i32 5, i32 7, i32 9, i32 11, i32 13, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m1, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -689,12 +689,12 @@ define void @int_i16x8_f2(<8 x i16> %a0, <8 x i16> %a1, ptr %p) {
 ;
 ;
 ; NEON-LABEL: 'int_i16x8_f2'
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %iv = shufflevector <8 x i16> %a0, <8 x i16> %a1, <16 x i32> <i32 0, i32 8, i32 1, i32 9, i32 2, i32 10, i32 3, i32 11, i32 4, i32 12, i32 5, i32 13, i32 6, i32 14, i32 7, i32 15>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <8 x i16> %a0, <8 x i16> %a1, <16 x i32> <i32 0, i32 8, i32 1, i32 9, i32 2, i32 10, i32 3, i32 11, i32 4, i32 12, i32 5, i32 13, i32 6, i32 14, i32 7, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <16 x i16> %iv, ptr %p, align 32
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i16x8_f2'
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %iv = shufflevector <8 x i16> %a0, <8 x i16> %a1, <16 x i32> <i32 0, i32 8, i32 1, i32 9, i32 2, i32 10, i32 3, i32 11, i32 4, i32 12, i32 5, i32 13, i32 6, i32 14, i32 7, i32 15>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <8 x i16> %a0, <8 x i16> %a1, <16 x i32> <i32 0, i32 8, i32 1, i32 9, i32 2, i32 10, i32 3, i32 11, i32 4, i32 12, i32 5, i32 13, i32 6, i32 14, i32 7, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <16 x i16> %iv, ptr %p, align 32
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -713,21 +713,21 @@ define void @deint_i16x8_f3(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i16x8_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <24 x i16>, ptr %p, align 64
-; NEON-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m0 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m1 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m2 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m2, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i16x8_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <24 x i16>, ptr %p, align 64
-; FP16-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m0 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m1 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %m2 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <24 x i16> %w, <24 x i16> poison, <8 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m2, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -757,14 +757,14 @@ define void @int_i16x8_f3(<8 x i16> %a0, <8 x i16> %a1, <8 x i16> %a2, ptr %p) {
 ; NEON-LABEL: 'int_i16x8_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <8 x i16> %a0, <8 x i16> %a1, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <8 x i16> %a2, <8 x i16> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %iv = shufflevector <16 x i16> %c01, <16 x i16> %c2, <24 x i32> <i32 0, i32 8, i32 16, i32 1, i32 9, i32 17, i32 2, i32 10, i32 18, i32 3, i32 11, i32 19, i32 4, i32 12, i32 20, i32 5, i32 13, i32 21, i32 6, i32 14, i32 22, i32 7, i32 15, i32 23>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <16 x i16> %c01, <16 x i16> %c2, <24 x i32> <i32 0, i32 8, i32 16, i32 1, i32 9, i32 17, i32 2, i32 10, i32 18, i32 3, i32 11, i32 19, i32 4, i32 12, i32 20, i32 5, i32 13, i32 21, i32 6, i32 14, i32 22, i32 7, i32 15, i32 23>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <24 x i16> %iv, ptr %p, align 64
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i16x8_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <8 x i16> %a0, <8 x i16> %a1, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <8 x i16> %a2, <8 x i16> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 144 for instruction: %iv = shufflevector <16 x i16> %c01, <16 x i16> %c2, <24 x i32> <i32 0, i32 8, i32 16, i32 1, i32 9, i32 17, i32 2, i32 10, i32 18, i32 3, i32 11, i32 19, i32 4, i32 12, i32 20, i32 5, i32 13, i32 21, i32 6, i32 14, i32 22, i32 7, i32 15, i32 23>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <16 x i16> %c01, <16 x i16> %c2, <24 x i32> <i32 0, i32 8, i32 16, i32 1, i32 9, i32 17, i32 2, i32 10, i32 18, i32 3, i32 11, i32 19, i32 4, i32 12, i32 20, i32 5, i32 13, i32 21, i32 6, i32 14, i32 22, i32 7, i32 15, i32 23>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <24 x i16> %iv, ptr %p, align 64
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -787,25 +787,25 @@ define void @deint_i16x8_f4(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i16x8_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <32 x i16>, ptr %p, align 64
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m0 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m1 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m2 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m2, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m3 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m3, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i16x8_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <32 x i16>, ptr %p, align 64
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m0 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m1 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 1, i32 5, i32 9, i32 13, i32 17, i32 21, i32 25, i32 29>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m2 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 2, i32 6, i32 10, i32 14, i32 18, i32 22, i32 26, i32 30>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m2, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %m3 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <32 x i16> %w, <32 x i16> poison, <8 x i32> <i32 3, i32 7, i32 11, i32 15, i32 19, i32 23, i32 27, i32 31>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <8 x i16> %m3, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -839,14 +839,14 @@ define void @int_i16x8_f4(<8 x i16> %a0, <8 x i16> %a1, <8 x i16> %a2, <8 x i16>
 ; NEON-LABEL: 'int_i16x8_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <8 x i16> %a0, <8 x i16> %a1, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <8 x i16> %a2, <8 x i16> %a3, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %iv = shufflevector <16 x i16> %c01, <16 x i16> %c2, <32 x i32> <i32 0, i32 8, i32 16, i32 24, i32 1, i32 9, i32 17, i32 25, i32 2, i32 10, i32 18, i32 26, i32 3, i32 11, i32 19, i32 27, i32 4, i32 12, i32 20, i32 28, i32 5, i32 13, i32 21, i32 29, i32 6, i32 14, i32 22, i32 30, i32 7, i32 15, i32 23, i32 31>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <16 x i16> %c01, <16 x i16> %c2, <32 x i32> <i32 0, i32 8, i32 16, i32 24, i32 1, i32 9, i32 17, i32 25, i32 2, i32 10, i32 18, i32 26, i32 3, i32 11, i32 19, i32 27, i32 4, i32 12, i32 20, i32 28, i32 5, i32 13, i32 21, i32 29, i32 6, i32 14, i32 22, i32 30, i32 7, i32 15, i32 23, i32 31>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <32 x i16> %iv, ptr %p, align 64
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i16x8_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <8 x i16> %a0, <8 x i16> %a1, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <8 x i16> %a2, <8 x i16> %a3, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 192 for instruction: %iv = shufflevector <16 x i16> %c01, <16 x i16> %c2, <32 x i32> <i32 0, i32 8, i32 16, i32 24, i32 1, i32 9, i32 17, i32 25, i32 2, i32 10, i32 18, i32 26, i32 3, i32 11, i32 19, i32 27, i32 4, i32 12, i32 20, i32 28, i32 5, i32 13, i32 21, i32 29, i32 6, i32 14, i32 22, i32 30, i32 7, i32 15, i32 23, i32 31>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <16 x i16> %c01, <16 x i16> %c2, <32 x i32> <i32 0, i32 8, i32 16, i32 24, i32 1, i32 9, i32 17, i32 25, i32 2, i32 10, i32 18, i32 26, i32 3, i32 11, i32 19, i32 27, i32 4, i32 12, i32 20, i32 28, i32 5, i32 13, i32 21, i32 29, i32 6, i32 14, i32 22, i32 30, i32 7, i32 15, i32 23, i32 31>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <32 x i16> %iv, ptr %p, align 64
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -903,12 +903,12 @@ define void @int_i32x2_f2(<2 x i32> %a0, <2 x i32> %a1, ptr %p) {
 ;
 ;
 ; NEON-LABEL: 'int_i32x2_f2'
-; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %iv = shufflevector <2 x i32> %a0, <2 x i32> %a1, <4 x i32> <i32 0, i32 2, i32 1, i32 3>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <2 x i32> %a0, <2 x i32> %a1, <4 x i32> <i32 0, i32 2, i32 1, i32 3>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %iv, ptr %p, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i32x2_f2'
-; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %iv = shufflevector <2 x i32> %a0, <2 x i32> %a1, <4 x i32> <i32 0, i32 2, i32 1, i32 3>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <2 x i32> %a0, <2 x i32> %a1, <4 x i32> <i32 0, i32 2, i32 1, i32 3>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %iv, ptr %p, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -927,21 +927,21 @@ define void @deint_i32x2_f3(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i32x2_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <6 x i32>, ptr %p, align 32
-; NEON-NEXT:  Cost Model: Found an estimated cost of 36 for instruction: %m0 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 0, i32 3>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 0, i32 3>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 36 for instruction: %m1 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 1, i32 4>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 1, i32 4>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 36 for instruction: %m2 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 2, i32 5>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 2, i32 5>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m2, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i32x2_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <6 x i32>, ptr %p, align 32
-; FP16-NEXT:  Cost Model: Found an estimated cost of 36 for instruction: %m0 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 0, i32 3>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 0, i32 3>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 36 for instruction: %m1 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 1, i32 4>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 1, i32 4>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 36 for instruction: %m2 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 2, i32 5>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <6 x i32> %w, <6 x i32> poison, <2 x i32> <i32 2, i32 5>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m2, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -971,14 +971,14 @@ define void @int_i32x2_f3(<2 x i32> %a0, <2 x i32> %a1, <2 x i32> %a2, ptr %p) {
 ; NEON-LABEL: 'int_i32x2_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %c01 = shufflevector <2 x i32> %a0, <2 x i32> %a1, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <2 x i32> %a2, <2 x i32> poison, <4 x i32> <i32 0, i32 1, i32 poison, i32 poison>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 36 for instruction: %iv = shufflevector <4 x i32> %c01, <4 x i32> %c2, <6 x i32> <i32 0, i32 2, i32 4, i32 1, i32 3, i32 5>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <4 x i32> %c01, <4 x i32> %c2, <6 x i32> <i32 0, i32 2, i32 4, i32 1, i32 3, i32 5>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <6 x i32> %iv, ptr %p, align 32
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i32x2_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %c01 = shufflevector <2 x i32> %a0, <2 x i32> %a1, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <2 x i32> %a2, <2 x i32> poison, <4 x i32> <i32 0, i32 1, i32 poison, i32 poison>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 36 for instruction: %iv = shufflevector <4 x i32> %c01, <4 x i32> %c2, <6 x i32> <i32 0, i32 2, i32 4, i32 1, i32 3, i32 5>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <4 x i32> %c01, <4 x i32> %c2, <6 x i32> <i32 0, i32 2, i32 4, i32 1, i32 3, i32 5>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <6 x i32> %iv, ptr %p, align 32
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -1001,25 +1001,25 @@ define void @deint_i32x2_f4(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i32x2_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <8 x i32>, ptr %p, align 32
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m0 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 0, i32 4>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 0, i32 4>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m1 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 1, i32 5>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 1, i32 5>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m2 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 2, i32 6>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 2, i32 6>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m2, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m3 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 3, i32 7>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 3, i32 7>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m3, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i32x2_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <8 x i32>, ptr %p, align 32
-; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m0 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 0, i32 4>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 0, i32 4>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m1 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 1, i32 5>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 1, i32 5>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m2 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 2, i32 6>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 2, i32 6>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m2, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m3 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 3, i32 7>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <8 x i32> %w, <8 x i32> poison, <2 x i32> <i32 3, i32 7>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <2 x i32> %m3, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -1053,14 +1053,14 @@ define void @int_i32x2_f4(<2 x i32> %a0, <2 x i32> %a1, <2 x i32> %a2, <2 x i32>
 ; NEON-LABEL: 'int_i32x2_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %c01 = shufflevector <2 x i32> %a0, <2 x i32> %a1, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %c2 = shufflevector <2 x i32> %a2, <2 x i32> %a3, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %iv = shufflevector <4 x i32> %c01, <4 x i32> %c2, <8 x i32> <i32 0, i32 2, i32 4, i32 6, i32 1, i32 3, i32 5, i32 7>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <4 x i32> %c01, <4 x i32> %c2, <8 x i32> <i32 0, i32 2, i32 4, i32 6, i32 1, i32 3, i32 5, i32 7>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <8 x i32> %iv, ptr %p, align 32
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i32x2_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %c01 = shufflevector <2 x i32> %a0, <2 x i32> %a1, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %c2 = shufflevector <2 x i32> %a2, <2 x i32> %a3, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %iv = shufflevector <4 x i32> %c01, <4 x i32> %c2, <8 x i32> <i32 0, i32 2, i32 4, i32 6, i32 1, i32 3, i32 5, i32 7>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <4 x i32> %c01, <4 x i32> %c2, <8 x i32> <i32 0, i32 2, i32 4, i32 6, i32 1, i32 3, i32 5, i32 7>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <8 x i32> %iv, ptr %p, align 32
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -1083,17 +1083,17 @@ define void @deint_i32x4_f2(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i32x4_f2'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <8 x i32>, ptr %p, align 32
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m0 = shufflevector <8 x i32> %w, <8 x i32> poison, <4 x i32> <i32 0, i32 2, i32 4, i32 6>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <8 x i32> %w, <8 x i32> poison, <4 x i32> <i32 0, i32 2, i32 4, i32 6>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m1 = shufflevector <8 x i32> %w, <8 x i32> poison, <4 x i32> <i32 1, i32 3, i32 5, i32 7>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <8 x i32> %w, <8 x i32> poison, <4 x i32> <i32 1, i32 3, i32 5, i32 7>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m1, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i32x4_f2'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %w = load <8 x i32>, ptr %p, align 32
-; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m0 = shufflevector <8 x i32> %w, <8 x i32> poison, <4 x i32> <i32 0, i32 2, i32 4, i32 6>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <8 x i32> %w, <8 x i32> poison, <4 x i32> <i32 0, i32 2, i32 4, i32 6>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m1 = shufflevector <8 x i32> %w, <8 x i32> poison, <4 x i32> <i32 1, i32 3, i32 5, i32 7>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <8 x i32> %w, <8 x i32> poison, <4 x i32> <i32 1, i32 3, i32 5, i32 7>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m1, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -1117,12 +1117,12 @@ define void @int_i32x4_f2(<4 x i32> %a0, <4 x i32> %a1, ptr %p) {
 ;
 ;
 ; NEON-LABEL: 'int_i32x4_f2'
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %iv = shufflevector <4 x i32> %a0, <4 x i32> %a1, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <4 x i32> %a0, <4 x i32> %a1, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <8 x i32> %iv, ptr %p, align 32
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i32x4_f2'
-; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %iv = shufflevector <4 x i32> %a0, <4 x i32> %a1, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %iv = shufflevector <4 x i32> %a0, <4 x i32> %a1, <8 x i32> <i32 0, i32 4, i32 1, i32 5, i32 2, i32 6, i32 3, i32 7>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <8 x i32> %iv, ptr %p, align 32
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -1141,21 +1141,21 @@ define void @deint_i32x4_f3(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i32x4_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <12 x i32>, ptr %p, align 64
-; NEON-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m0 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m1 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 1, i32 4, i32 7, i32 10>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 1, i32 4, i32 7, i32 10>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m2 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 2, i32 5, i32 8, i32 11>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 2, i32 5, i32 8, i32 11>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m2, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i32x4_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <12 x i32>, ptr %p, align 64
-; FP16-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m0 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m1 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 1, i32 4, i32 7, i32 10>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 1, i32 4, i32 7, i32 10>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %m2 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 2, i32 5, i32 8, i32 11>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <12 x i32> %w, <12 x i32> poison, <4 x i32> <i32 2, i32 5, i32 8, i32 11>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m2, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -1185,14 +1185,14 @@ define void @int_i32x4_f3(<4 x i32> %a0, <4 x i32> %a1, <4 x i32> %a2, ptr %p) {
 ; NEON-LABEL: 'int_i32x4_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <4 x i32> %a0, <4 x i32> %a1, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <4 x i32> %a2, <4 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %iv = shufflevector <8 x i32> %c01, <8 x i32> %c2, <12 x i32> <i32 0, i32 4, i32 8, i32 1, i32 5, i32 9, i32 2, i32 6, i32 10, i32 3, i32 7, i32 11>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <8 x i32> %c01, <8 x i32> %c2, <12 x i32> <i32 0, i32 4, i32 8, i32 1, i32 5, i32 9, i32 2, i32 6, i32 10, i32 3, i32 7, i32 11>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <12 x i32> %iv, ptr %p, align 64
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i32x4_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <4 x i32> %a0, <4 x i32> %a1, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <4 x i32> %a2, <4 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 72 for instruction: %iv = shufflevector <8 x i32> %c01, <8 x i32> %c2, <12 x i32> <i32 0, i32 4, i32 8, i32 1, i32 5, i32 9, i32 2, i32 6, i32 10, i32 3, i32 7, i32 11>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %iv = shufflevector <8 x i32> %c01, <8 x i32> %c2, <12 x i32> <i32 0, i32 4, i32 8, i32 1, i32 5, i32 9, i32 2, i32 6, i32 10, i32 3, i32 7, i32 11>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <12 x i32> %iv, ptr %p, align 64
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -1215,25 +1215,25 @@ define void @deint_i32x4_f4(ptr %p, ptr %q) {
 ;
 ; NEON-LABEL: 'deint_i32x4_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <16 x i32>, ptr %p, align 64
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m0 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m0, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m1 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m1, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m2 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 2, i32 6, i32 10, i32 14>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 2, i32 6, i32 10, i32 14>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m2, ptr %q, align 8
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m3 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 3, i32 7, i32 11, i32 15>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 3, i32 7, i32 11, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m3, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i32x4_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <16 x i32>, ptr %p, align 64
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m0 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m0, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m1 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m1 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m1, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m2 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 2, i32 6, i32 10, i32 14>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m2 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 2, i32 6, i32 10, i32 14>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m2, ptr %q, align 8
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %m3 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 3, i32 7, i32 11, i32 15>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m3 = shufflevector <16 x i32> %w, <16 x i32> poison, <4 x i32> <i32 3, i32 7, i32 11, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x i32> %m3, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -1267,14 +1267,14 @@ define void @int_i32x4_f4(<4 x i32> %a0, <4 x i32> %a1, <4 x i32> %a2, <4 x i32>
 ; NEON-LABEL: 'int_i32x4_f4'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <4 x i32> %a0, <4 x i32> %a1, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <4 x i32> %a2, <4 x i32> %a3, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %iv = shufflevector <8 x i32> %c01, <8 x i32> %c2, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 1, i32 5, i32 9, i32 13, i32 2, i32 6, i32 10, i32 14, i32 3, i32 7, i32 11, i32 15>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <8 x i32> %c01, <8 x i32> %c2, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 1, i32 5, i32 9, i32 13, i32 2, i32 6, i32 10, i32 14, i32 3, i32 7, i32 11, i32 15>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <16 x i32> %iv, ptr %p, align 64
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'int_i32x4_f4'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c01 = shufflevector <4 x i32> %a0, <4 x i32> %a1, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %c2 = shufflevector <4 x i32> %a2, <4 x i32> %a3, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; FP16-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %iv = shufflevector <8 x i32> %c01, <8 x i32> %c2, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 1, i32 5, i32 9, i32 13, i32 2, i32 6, i32 10, i32 14, i32 3, i32 7, i32 11, i32 15>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %iv = shufflevector <8 x i32> %c01, <8 x i32> %c2, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 1, i32 5, i32 9, i32 13, i32 2, i32 6, i32 10, i32 14, i32 3, i32 7, i32 11, i32 15>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: store <16 x i32> %iv, ptr %p, align 64
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -1372,13 +1372,13 @@ define void @deint_two_members(ptr %p, ptr %q) {
 define void @deint_f32x4_f3(ptr %p, ptr %q) {
 ; NEON-LABEL: 'deint_f32x4_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <12 x float>, ptr %p, align 64
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m0 = shufflevector <12 x float> %w, <12 x float> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <12 x float> %w, <12 x float> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x float> %m0, ptr %q, align 8
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_f32x4_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %w = load <12 x float>, ptr %p, align 64
-; FP16-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %m0 = shufflevector <12 x float> %w, <12 x float> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %m0 = shufflevector <12 x float> %w, <12 x float> poison, <4 x i32> <i32 0, i32 3, i32 6, i32 9>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: store <4 x float> %m0, ptr %q, align 8
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
@@ -1397,13 +1397,13 @@ define void @deint_f32x4_f3(ptr %p, ptr %q) {
 define void @deint_i8x32_f3(ptr %p, ptr %q) {
 ; NEON-LABEL: 'deint_i8x32_f3'
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 8 for instruction: %w = load <96 x i8>, ptr %p, align 128
-; NEON-NEXT:  Cost Model: Found an estimated cost of 576 for instruction: %m0 = shufflevector <96 x i8> %w, <96 x i8> poison, <32 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21, i32 24, i32 27, i32 30, i32 33, i32 36, i32 39, i32 42, i32 45, i32 48, i32 51, i32 54, i32 57, i32 60, i32 63, i32 66, i32 69, i32 72, i32 75, i32 78, i32 81, i32 84, i32 87, i32 90, i32 93>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %m0 = shufflevector <96 x i8> %w, <96 x i8> poison, <32 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21, i32 24, i32 27, i32 30, i32 33, i32 36, i32 39, i32 42, i32 45, i32 48, i32 51, i32 54, i32 57, i32 60, i32 63, i32 66, i32 69, i32 72, i32 75, i32 78, i32 81, i32 84, i32 87, i32 90, i32 93>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <32 x i8> %m0, ptr %q, align 32
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; FP16-LABEL: 'deint_i8x32_f3'
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 8 for instruction: %w = load <96 x i8>, ptr %p, align 128
-; FP16-NEXT:  Cost Model: Found an estimated cost of 576 for instruction: %m0 = shufflevector <96 x i8> %w, <96 x i8> poison, <32 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21, i32 24, i32 27, i32 30, i32 33, i32 36, i32 39, i32 42, i32 45, i32 48, i32 51, i32 54, i32 57, i32 60, i32 63, i32 66, i32 69, i32 72, i32 75, i32 78, i32 81, i32 84, i32 87, i32 90, i32 93>
+; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %m0 = shufflevector <96 x i8> %w, <96 x i8> poison, <32 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21, i32 24, i32 27, i32 30, i32 33, i32 36, i32 39, i32 42, i32 45, i32 48, i32 51, i32 54, i32 57, i32 60, i32 63, i32 66, i32 69, i32 72, i32 75, i32 78, i32 81, i32 84, i32 87, i32 90, i32 93>
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: store <32 x i8> %m0, ptr %q, align 32
 ; FP16-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;

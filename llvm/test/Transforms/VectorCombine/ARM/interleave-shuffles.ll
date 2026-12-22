@@ -8,7 +8,12 @@ define void @rgb_to_bgr_lv(ptr %o, ptr %a) {
 ; CHECK-LABEL: define void @rgb_to_bgr_lv(
 ; CHECK-SAME: ptr [[O:%.*]], ptr [[A:%.*]]) #[[ATTR0:[0-9]+]] {
 ; CHECK-NEXT:    [[W:%.*]] = load <24 x i16>, ptr [[A]], align 2
-; CHECK-NEXT:    [[IV:%.*]] = shufflevector <24 x i16> [[W]], <24 x i16> poison, <24 x i32> <i32 2, i32 1, i32 0, i32 5, i32 4, i32 3, i32 8, i32 7, i32 6, i32 11, i32 10, i32 9, i32 14, i32 13, i32 12, i32 17, i32 16, i32 15, i32 20, i32 19, i32 18, i32 23, i32 22, i32 21>
+; CHECK-NEXT:    [[R:%.*]] = shufflevector <24 x i16> [[W]], <24 x i16> poison, <8 x i32> <i32 0, i32 3, i32 6, i32 9, i32 12, i32 15, i32 18, i32 21>
+; CHECK-NEXT:    [[G:%.*]] = shufflevector <24 x i16> [[W]], <24 x i16> poison, <8 x i32> <i32 1, i32 4, i32 7, i32 10, i32 13, i32 16, i32 19, i32 22>
+; CHECK-NEXT:    [[B:%.*]] = shufflevector <24 x i16> [[W]], <24 x i16> poison, <8 x i32> <i32 2, i32 5, i32 8, i32 11, i32 14, i32 17, i32 20, i32 23>
+; CHECK-NEXT:    [[BG:%.*]] = shufflevector <8 x i16> [[B]], <8 x i16> [[G]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[RR:%.*]] = shufflevector <8 x i16> [[R]], <8 x i16> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+; CHECK-NEXT:    [[IV:%.*]] = shufflevector <16 x i16> [[BG]], <16 x i16> [[RR]], <24 x i32> <i32 0, i32 8, i32 16, i32 1, i32 9, i32 17, i32 2, i32 10, i32 18, i32 3, i32 11, i32 19, i32 4, i32 12, i32 20, i32 5, i32 13, i32 21, i32 6, i32 14, i32 22, i32 7, i32 15, i32 23>
 ; CHECK-NEXT:    store <24 x i16> [[IV]], ptr [[O]], align 2
 ; CHECK-NEXT:    ret void
 ;

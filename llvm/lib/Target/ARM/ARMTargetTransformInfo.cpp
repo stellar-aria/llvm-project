@@ -1242,6 +1242,78 @@ InstructionCost ARMTTIImpl::getMemcpyCost(const Instruction *I) const {
   return NumOps;
 }
 
+/// Return the cost of a shuffle that is part of a NEON VLD2/VLD3/VLD4 or
+/// VST2/VST3/VST4: one per register of a member.
+///
+/// A deinterleave of a load comes either as a shuffle that extracts one member
+/// or, when the generic cost of a shortening shuffle is computed, as a shuffle
+/// of the source's length whose mask is the member followed by poison. An
+/// interleave into a store is a shuffle whose only use is the store, which is
+/// how the loop vectorizer emits it: for factor 3, with two members
+/// concatenated in the first operand and the third in the second.
+std::optional<InstructionCost> ARMTTIImpl::getNEONInterleavedAccessShuffleCost(
+    VectorType *DstTy, VectorType *SrcTy, ArrayRef<int> Mask,
+    ArrayRef<const Value *> Args, const Instruction *CtxI) const {
+  auto *FixedSrcTy = dyn_cast<FixedVectorType>(SrcTy);
+  if (!FixedSrcTy || Mask.empty())
+    return std::nullopt;
+  unsigned EltBits = SrcTy->getScalarSizeInBits();
+  if (EltBits != 8 && EltBits != 16 && EltBits != 32)
+    return std::nullopt;
+  unsigned NumSrcElts = FixedSrcTy->getNumElements();
+
+  // The number of registers of a member of NumElts elements, if the
+  // interleaved access pass would form a VLDn or VSTn for it: the same check
+  // as there, and members that fill whole D or Q registers.
+  auto MemberRegs = [&](unsigned Factor, unsigned NumElts,
+                        Align Alignment) -> std::optional<InstructionCost> {
+    auto *MemberTy = FixedVectorType::get(SrcTy->getScalarType(), NumElts);
+    if (!TLI->isLegalInterleavedAccessType(Factor, MemberTy, Alignment, DL))
+      return std::nullopt;
+    std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(MemberTy);
+    if (!LT.second.isVector() || LT.second.getScalarSizeInBits() != EltBits)
+      return std::nullopt;
+    return LT.first;
+  };
+
+  unsigned MaxFactor = TLI->getMaxSupportedInterleaveFactor();
+  // Like the interleaved access pass, only simple loads all of whose users are
+  // shuffles.
+  auto *LI = Args.empty() ? nullptr : dyn_cast_or_null<LoadInst>(Args[0]);
+  if (LI && LI->isSimple() && all_of(LI->users(), [](const User *U) {
+        return isa<ShuffleVectorInst>(U);
+      })) {
+    for (unsigned Factor = 2; Factor <= MaxFactor; ++Factor) {
+      if (NumSrcElts % Factor != 0)
+        continue;
+      unsigned NumMemberElts = NumSrcElts / Factor;
+      ArrayRef<int> Member = Mask;
+      if (Mask.size() == NumSrcElts) {
+        Member = Mask.take_front(NumMemberElts);
+        if (!all_of(Mask.drop_front(NumMemberElts),
+                    [](int M) { return M == PoisonMaskElem; }))
+          continue;
+      }
+      if (Member.size() == NumMemberElts &&
+          ShuffleVectorInst::isDeInterleaveMaskOfFactor(Member, Factor))
+        return MemberRegs(Factor, NumMemberElts, LI->getAlign());
+    }
+  }
+
+  if (CtxI && CtxI->hasOneUse()) {
+    auto *SI = dyn_cast<StoreInst>(*CtxI->user_begin());
+    if (SI && SI->isSimple() && SI->getValueOperand() == CtxI) {
+      for (unsigned Factor = 2; Factor <= MaxFactor; ++Factor)
+        if (Mask.size() % Factor == 0 &&
+            ShuffleVectorInst::isInterleaveMask(Mask, Factor, 2 * NumSrcElts))
+          if (std::optional<InstructionCost> Regs =
+                  MemberRegs(Factor, Mask.size() / Factor, SI->getAlign()))
+            return *Regs * Factor;
+    }
+  }
+  return std::nullopt;
+}
+
 /// Return true if each register of the result of a shuffle is a whole register
 /// of one of its sources, so that the shuffle only renames registers: for
 /// example the high half of a vector split across two Q registers, the low D
@@ -1315,6 +1387,12 @@ InstructionCost ARMTTIImpl::getShuffleCost(
   if (ST->hasNEON() &&
       isNEONWholeRegisterShuffle(Kind, DstTy, SrcTy, Mask, Index, SubTp))
     return 0;
+  // Deinterleaving shuffles of a load and interleaving shuffles into a store
+  // are part of a VLDn or VSTn.
+  if (ST->hasNEON())
+    if (std::optional<InstructionCost> Cost =
+            getNEONInterleavedAccessShuffleCost(DstTy, SrcTy, Mask, Args, CtxI))
+      return *Cost;
   // Treat extractsubvector as single op permutation.
   bool IsExtractSubvector = Kind == TTI::SK_ExtractSubvector;
   if (IsExtractSubvector)

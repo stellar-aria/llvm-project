@@ -176,6 +176,9 @@ public:
 
   int getNumMemOps(const IntrinsicInst *I) const;
 
+  std::optional<InstructionCost> getNEONInterleavedAccessShuffleCost(
+      VectorType *DstTy, VectorType *SrcTy, ArrayRef<int> Mask,
+      ArrayRef<const Value *> Args, const Instruction *CtxI) const;
   bool isNEONWholeRegisterShuffle(TTI::ShuffleKind Kind, VectorType *DstTy,
                                   VectorType *SrcTy, ArrayRef<int> Mask,
                                   int Index, VectorType *SubTp) const;
