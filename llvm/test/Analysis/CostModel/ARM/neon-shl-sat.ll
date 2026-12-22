@@ -7,7 +7,7 @@
 
 define <8 x i8> @sshl_v8i8(<8 x i8> %a, <8 x i8> %b) {
 ; NEON-LABEL: 'sshl_v8i8'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <8 x i8> @llvm.sshl.sat.v8i8(<8 x i8> %a, <8 x i8> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <8 x i8> @llvm.sshl.sat.v8i8(<8 x i8> %a, <8 x i8> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <8 x i8> %r
 ;
 ; MVE-LABEL: 'sshl_v8i8'
@@ -20,7 +20,7 @@ define <8 x i8> @sshl_v8i8(<8 x i8> %a, <8 x i8> %b) {
 
 define <16 x i8> @sshl_v16i8(<16 x i8> %a, <16 x i8> %b) {
 ; NEON-LABEL: 'sshl_v16i8'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <16 x i8> @llvm.sshl.sat.v16i8(<16 x i8> %a, <16 x i8> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <16 x i8> @llvm.sshl.sat.v16i8(<16 x i8> %a, <16 x i8> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <16 x i8> %r
 ;
 ; MVE-LABEL: 'sshl_v16i8'
@@ -33,7 +33,7 @@ define <16 x i8> @sshl_v16i8(<16 x i8> %a, <16 x i8> %b) {
 
 define <4 x i16> @sshl_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; NEON-LABEL: 'sshl_v4i16'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <4 x i16> @llvm.sshl.sat.v4i16(<4 x i16> %a, <4 x i16> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <4 x i16> @llvm.sshl.sat.v4i16(<4 x i16> %a, <4 x i16> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <4 x i16> %r
 ;
 ; MVE-LABEL: 'sshl_v4i16'
@@ -46,7 +46,7 @@ define <4 x i16> @sshl_v4i16(<4 x i16> %a, <4 x i16> %b) {
 
 define <8 x i16> @sshl_v8i16(<8 x i16> %a, <8 x i16> %b) {
 ; NEON-LABEL: 'sshl_v8i16'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <8 x i16> @llvm.sshl.sat.v8i16(<8 x i16> %a, <8 x i16> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <8 x i16> @llvm.sshl.sat.v8i16(<8 x i16> %a, <8 x i16> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <8 x i16> %r
 ;
 ; MVE-LABEL: 'sshl_v8i16'
@@ -59,7 +59,7 @@ define <8 x i16> @sshl_v8i16(<8 x i16> %a, <8 x i16> %b) {
 
 define <2 x i32> @sshl_v2i32(<2 x i32> %a, <2 x i32> %b) {
 ; NEON-LABEL: 'sshl_v2i32'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <2 x i32> @llvm.sshl.sat.v2i32(<2 x i32> %a, <2 x i32> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <2 x i32> @llvm.sshl.sat.v2i32(<2 x i32> %a, <2 x i32> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i32> %r
 ;
 ; MVE-LABEL: 'sshl_v2i32'
@@ -72,7 +72,7 @@ define <2 x i32> @sshl_v2i32(<2 x i32> %a, <2 x i32> %b) {
 
 define <4 x i32> @sshl_v4i32(<4 x i32> %a, <4 x i32> %b) {
 ; NEON-LABEL: 'sshl_v4i32'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <4 x i32> @llvm.sshl.sat.v4i32(<4 x i32> %a, <4 x i32> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <4 x i32> @llvm.sshl.sat.v4i32(<4 x i32> %a, <4 x i32> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <4 x i32> %r
 ;
 ; MVE-LABEL: 'sshl_v4i32'
@@ -85,7 +85,7 @@ define <4 x i32> @sshl_v4i32(<4 x i32> %a, <4 x i32> %b) {
 
 define <1 x i64> @sshl_v1i64(<1 x i64> %a, <1 x i64> %b) {
 ; NEON-LABEL: 'sshl_v1i64'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <1 x i64> @llvm.sshl.sat.v1i64(<1 x i64> %a, <1 x i64> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <1 x i64> @llvm.sshl.sat.v1i64(<1 x i64> %a, <1 x i64> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <1 x i64> %r
 ;
 ; MVE-LABEL: 'sshl_v1i64'
@@ -98,7 +98,7 @@ define <1 x i64> @sshl_v1i64(<1 x i64> %a, <1 x i64> %b) {
 
 define <2 x i64> @sshl_v2i64(<2 x i64> %a, <2 x i64> %b) {
 ; NEON-LABEL: 'sshl_v2i64'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <2 x i64> @llvm.sshl.sat.v2i64(<2 x i64> %a, <2 x i64> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <2 x i64> @llvm.sshl.sat.v2i64(<2 x i64> %a, <2 x i64> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
 ; MVE-LABEL: 'sshl_v2i64'
@@ -111,7 +111,7 @@ define <2 x i64> @sshl_v2i64(<2 x i64> %a, <2 x i64> %b) {
 
 define <8 x i32> @sshl_v8i32(<8 x i32> %a, <8 x i32> %b) {
 ; NEON-LABEL: 'sshl_v8i32'
-; NEON-NEXT:  Cost Model: Found costs of 4 for: %r = call <8 x i32> @llvm.sshl.sat.v8i32(<8 x i32> %a, <8 x i32> %b)
+; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <8 x i32> @llvm.sshl.sat.v8i32(<8 x i32> %a, <8 x i32> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <8 x i32> %r
 ;
 ; MVE-LABEL: 'sshl_v8i32'
@@ -137,7 +137,7 @@ define <4 x i8> @sshl_v4i8(<4 x i8> %a, <4 x i8> %b) {
 
 define <8 x i8> @ushl_v8i8(<8 x i8> %a, <8 x i8> %b) {
 ; NEON-LABEL: 'ushl_v8i8'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <8 x i8> @llvm.ushl.sat.v8i8(<8 x i8> %a, <8 x i8> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <8 x i8> @llvm.ushl.sat.v8i8(<8 x i8> %a, <8 x i8> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <8 x i8> %r
 ;
 ; MVE-LABEL: 'ushl_v8i8'
@@ -150,7 +150,7 @@ define <8 x i8> @ushl_v8i8(<8 x i8> %a, <8 x i8> %b) {
 
 define <16 x i8> @ushl_v16i8(<16 x i8> %a, <16 x i8> %b) {
 ; NEON-LABEL: 'ushl_v16i8'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <16 x i8> @llvm.ushl.sat.v16i8(<16 x i8> %a, <16 x i8> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <16 x i8> @llvm.ushl.sat.v16i8(<16 x i8> %a, <16 x i8> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <16 x i8> %r
 ;
 ; MVE-LABEL: 'ushl_v16i8'
@@ -163,7 +163,7 @@ define <16 x i8> @ushl_v16i8(<16 x i8> %a, <16 x i8> %b) {
 
 define <4 x i16> @ushl_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; NEON-LABEL: 'ushl_v4i16'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <4 x i16> @llvm.ushl.sat.v4i16(<4 x i16> %a, <4 x i16> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <4 x i16> @llvm.ushl.sat.v4i16(<4 x i16> %a, <4 x i16> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <4 x i16> %r
 ;
 ; MVE-LABEL: 'ushl_v4i16'
@@ -176,7 +176,7 @@ define <4 x i16> @ushl_v4i16(<4 x i16> %a, <4 x i16> %b) {
 
 define <8 x i16> @ushl_v8i16(<8 x i16> %a, <8 x i16> %b) {
 ; NEON-LABEL: 'ushl_v8i16'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <8 x i16> @llvm.ushl.sat.v8i16(<8 x i16> %a, <8 x i16> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <8 x i16> @llvm.ushl.sat.v8i16(<8 x i16> %a, <8 x i16> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <8 x i16> %r
 ;
 ; MVE-LABEL: 'ushl_v8i16'
@@ -189,7 +189,7 @@ define <8 x i16> @ushl_v8i16(<8 x i16> %a, <8 x i16> %b) {
 
 define <2 x i32> @ushl_v2i32(<2 x i32> %a, <2 x i32> %b) {
 ; NEON-LABEL: 'ushl_v2i32'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <2 x i32> @llvm.ushl.sat.v2i32(<2 x i32> %a, <2 x i32> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <2 x i32> @llvm.ushl.sat.v2i32(<2 x i32> %a, <2 x i32> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i32> %r
 ;
 ; MVE-LABEL: 'ushl_v2i32'
@@ -202,7 +202,7 @@ define <2 x i32> @ushl_v2i32(<2 x i32> %a, <2 x i32> %b) {
 
 define <4 x i32> @ushl_v4i32(<4 x i32> %a, <4 x i32> %b) {
 ; NEON-LABEL: 'ushl_v4i32'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <4 x i32> @llvm.ushl.sat.v4i32(<4 x i32> %a, <4 x i32> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <4 x i32> @llvm.ushl.sat.v4i32(<4 x i32> %a, <4 x i32> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <4 x i32> %r
 ;
 ; MVE-LABEL: 'ushl_v4i32'
@@ -215,7 +215,7 @@ define <4 x i32> @ushl_v4i32(<4 x i32> %a, <4 x i32> %b) {
 
 define <1 x i64> @ushl_v1i64(<1 x i64> %a, <1 x i64> %b) {
 ; NEON-LABEL: 'ushl_v1i64'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <1 x i64> @llvm.ushl.sat.v1i64(<1 x i64> %a, <1 x i64> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <1 x i64> @llvm.ushl.sat.v1i64(<1 x i64> %a, <1 x i64> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <1 x i64> %r
 ;
 ; MVE-LABEL: 'ushl_v1i64'
@@ -228,7 +228,7 @@ define <1 x i64> @ushl_v1i64(<1 x i64> %a, <1 x i64> %b) {
 
 define <2 x i64> @ushl_v2i64(<2 x i64> %a, <2 x i64> %b) {
 ; NEON-LABEL: 'ushl_v2i64'
-; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <2 x i64> @llvm.ushl.sat.v2i64(<2 x i64> %a, <2 x i64> %b)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <2 x i64> @llvm.ushl.sat.v2i64(<2 x i64> %a, <2 x i64> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i64> %r
 ;
 ; MVE-LABEL: 'ushl_v2i64'
@@ -241,7 +241,7 @@ define <2 x i64> @ushl_v2i64(<2 x i64> %a, <2 x i64> %b) {
 
 define <8 x i32> @ushl_v8i32(<8 x i32> %a, <8 x i32> %b) {
 ; NEON-LABEL: 'ushl_v8i32'
-; NEON-NEXT:  Cost Model: Found costs of 4 for: %r = call <8 x i32> @llvm.ushl.sat.v8i32(<8 x i32> %a, <8 x i32> %b)
+; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <8 x i32> @llvm.ushl.sat.v8i32(<8 x i32> %a, <8 x i32> %b)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <8 x i32> %r
 ;
 ; MVE-LABEL: 'ushl_v8i32'

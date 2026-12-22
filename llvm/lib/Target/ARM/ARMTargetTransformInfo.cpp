@@ -2129,6 +2129,19 @@ ARMTTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
       return LT.first * ST->getMVEVectorCostFactor(CostKind);
     break;
   }
+  case Intrinsic::sshl_sat:
+  case Intrinsic::ushl_sat: {
+    // NEON lowers these to a single VQSHL.
+    if (!ST->hasNEON() || ST->hasMVEIntegerOps())
+      break;
+    Type *RetTy = ICA.getReturnType();
+    std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(RetTy);
+    if (LT.second.isInteger() && LT.second.isVector() &&
+        (LT.second.is64BitVector() || LT.second.is128BitVector()) &&
+        LT.second.getScalarSizeInBits() == RetTy->getScalarSizeInBits())
+      return LT.first;
+    break;
+  }
   case Intrinsic::minnum:
   case Intrinsic::maxnum: {
     if (!ST->hasMVEFloatOps())
