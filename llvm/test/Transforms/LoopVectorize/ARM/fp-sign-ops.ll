@@ -13,17 +13,38 @@ define void @fabs(ptr noalias %d, ptr noalias %a, ptr noalias %b, i32 %n) {
 ; NEON-NEXT:    [[C:%.*]] = icmp sgt i32 [[N]], 0
 ; NEON-NEXT:    br i1 [[C]], label %[[LOOP_PREHEADER:.*]], label %[[EXIT:.*]]
 ; NEON:       [[LOOP_PREHEADER]]:
+; NEON-NEXT:    [[MIN_ITERS_CHECK:%.*]] = icmp ult i32 [[N]], 4
+; NEON-NEXT:    br i1 [[MIN_ITERS_CHECK]], label %[[SCALAR_PH:.*]], label %[[VECTOR_PH:.*]]
+; NEON:       [[VECTOR_PH]]:
+; NEON-NEXT:    [[TMP0:%.*]] = and i32 [[N]], 3
+; NEON-NEXT:    [[N_VEC:%.*]] = sub i32 [[N]], [[TMP0]]
 ; NEON-NEXT:    br label %[[LOOP:.*]]
 ; NEON:       [[LOOP]]:
-; NEON-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP]] ], [ 0, %[[LOOP_PREHEADER]] ]
+; NEON-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[LOOP]] ]
 ; NEON-NEXT:    [[PA:%.*]] = getelementptr inbounds float, ptr [[A]], i32 [[I]]
-; NEON-NEXT:    [[AV:%.*]] = load float, ptr [[PA]], align 4
+; NEON-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x float>, ptr [[PA]], align 4
+; NEON-NEXT:    [[TMP2:%.*]] = call <4 x float> @llvm.fabs.v4f32(<4 x float> [[WIDE_LOAD]])
+; NEON-NEXT:    [[TMP3:%.*]] = getelementptr inbounds float, ptr [[D]], i32 [[I]]
+; NEON-NEXT:    store <4 x float> [[TMP2]], ptr [[TMP3]], align 4
+; NEON-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[I]], 4
+; NEON-NEXT:    [[TMP4:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; NEON-NEXT:    br i1 [[TMP4]], label %[[MIDDLE_BLOCK:.*]], label %[[LOOP]], !llvm.loop [[LOOP0:![0-9]+]]
+; NEON:       [[MIDDLE_BLOCK]]:
+; NEON-NEXT:    [[CMP_N:%.*]] = icmp eq i32 [[N]], [[N_VEC]]
+; NEON-NEXT:    br i1 [[CMP_N]], label %[[EXIT_LOOPEXIT:.*]], label %[[SCALAR_PH]]
+; NEON:       [[SCALAR_PH]]:
+; NEON-NEXT:    [[BC_RESUME_VAL:%.*]] = phi i32 [ [[N_VEC]], %[[MIDDLE_BLOCK]] ], [ 0, %[[LOOP_PREHEADER]] ]
+; NEON-NEXT:    br label %[[LOOP1:.*]]
+; NEON:       [[LOOP1]]:
+; NEON-NEXT:    [[I1:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP1]] ], [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ]
+; NEON-NEXT:    [[PA1:%.*]] = getelementptr inbounds float, ptr [[A]], i32 [[I1]]
+; NEON-NEXT:    [[AV:%.*]] = load float, ptr [[PA1]], align 4
 ; NEON-NEXT:    [[R:%.*]] = call float @llvm.fabs.f32(float [[AV]])
-; NEON-NEXT:    [[PD:%.*]] = getelementptr inbounds float, ptr [[D]], i32 [[I]]
+; NEON-NEXT:    [[PD:%.*]] = getelementptr inbounds float, ptr [[D]], i32 [[I1]]
 ; NEON-NEXT:    store float [[R]], ptr [[PD]], align 4
-; NEON-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
+; NEON-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I1]], 1
 ; NEON-NEXT:    [[DONE:%.*]] = icmp eq i32 [[I_NEXT]], [[N]]
-; NEON-NEXT:    br i1 [[DONE]], label %[[EXIT_LOOPEXIT:.*]], label %[[LOOP]]
+; NEON-NEXT:    br i1 [[DONE]], label %[[EXIT_LOOPEXIT]], label %[[LOOP1]], !llvm.loop [[LOOP3:![0-9]+]]
 ; NEON:       [[EXIT_LOOPEXIT]]:
 ; NEON-NEXT:    br label %[[EXIT]]
 ; NEON:       [[EXIT]]:
@@ -84,19 +105,42 @@ define void @copysign(ptr noalias %d, ptr noalias %a, ptr noalias %b, i32 %n) {
 ; NEON-NEXT:    [[C:%.*]] = icmp sgt i32 [[N]], 0
 ; NEON-NEXT:    br i1 [[C]], label %[[LOOP_PREHEADER:.*]], label %[[EXIT:.*]]
 ; NEON:       [[LOOP_PREHEADER]]:
+; NEON-NEXT:    [[MIN_ITERS_CHECK:%.*]] = icmp ult i32 [[N]], 4
+; NEON-NEXT:    br i1 [[MIN_ITERS_CHECK]], label %[[SCALAR_PH:.*]], label %[[VECTOR_PH:.*]]
+; NEON:       [[VECTOR_PH]]:
+; NEON-NEXT:    [[TMP0:%.*]] = and i32 [[N]], 3
+; NEON-NEXT:    [[N_VEC:%.*]] = sub i32 [[N]], [[TMP0]]
 ; NEON-NEXT:    br label %[[LOOP:.*]]
 ; NEON:       [[LOOP]]:
-; NEON-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP]] ], [ 0, %[[LOOP_PREHEADER]] ]
+; NEON-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[LOOP]] ]
 ; NEON-NEXT:    [[PA:%.*]] = getelementptr inbounds float, ptr [[A]], i32 [[I]]
-; NEON-NEXT:    [[AV:%.*]] = load float, ptr [[PA]], align 4
-; NEON-NEXT:    [[PB:%.*]] = getelementptr inbounds float, ptr [[B]], i32 [[I]]
+; NEON-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x float>, ptr [[PA]], align 4
+; NEON-NEXT:    [[TMP2:%.*]] = getelementptr inbounds float, ptr [[B]], i32 [[I]]
+; NEON-NEXT:    [[WIDE_LOAD1:%.*]] = load <4 x float>, ptr [[TMP2]], align 4
+; NEON-NEXT:    [[TMP3:%.*]] = call <4 x float> @llvm.copysign.v4f32(<4 x float> [[WIDE_LOAD]], <4 x float> [[WIDE_LOAD1]])
+; NEON-NEXT:    [[TMP4:%.*]] = getelementptr inbounds float, ptr [[D]], i32 [[I]]
+; NEON-NEXT:    store <4 x float> [[TMP3]], ptr [[TMP4]], align 4
+; NEON-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[I]], 4
+; NEON-NEXT:    [[TMP5:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; NEON-NEXT:    br i1 [[TMP5]], label %[[MIDDLE_BLOCK:.*]], label %[[LOOP]], !llvm.loop [[LOOP4:![0-9]+]]
+; NEON:       [[MIDDLE_BLOCK]]:
+; NEON-NEXT:    [[CMP_N:%.*]] = icmp eq i32 [[N]], [[N_VEC]]
+; NEON-NEXT:    br i1 [[CMP_N]], label %[[EXIT_LOOPEXIT:.*]], label %[[SCALAR_PH]]
+; NEON:       [[SCALAR_PH]]:
+; NEON-NEXT:    [[BC_RESUME_VAL:%.*]] = phi i32 [ [[N_VEC]], %[[MIDDLE_BLOCK]] ], [ 0, %[[LOOP_PREHEADER]] ]
+; NEON-NEXT:    br label %[[LOOP1:.*]]
+; NEON:       [[LOOP1]]:
+; NEON-NEXT:    [[I1:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP1]] ], [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ]
+; NEON-NEXT:    [[PA1:%.*]] = getelementptr inbounds float, ptr [[A]], i32 [[I1]]
+; NEON-NEXT:    [[AV:%.*]] = load float, ptr [[PA1]], align 4
+; NEON-NEXT:    [[PB:%.*]] = getelementptr inbounds float, ptr [[B]], i32 [[I1]]
 ; NEON-NEXT:    [[BV:%.*]] = load float, ptr [[PB]], align 4
 ; NEON-NEXT:    [[R:%.*]] = call float @llvm.copysign.f32(float [[AV]], float [[BV]])
-; NEON-NEXT:    [[PD:%.*]] = getelementptr inbounds float, ptr [[D]], i32 [[I]]
+; NEON-NEXT:    [[PD:%.*]] = getelementptr inbounds float, ptr [[D]], i32 [[I1]]
 ; NEON-NEXT:    store float [[R]], ptr [[PD]], align 4
-; NEON-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
+; NEON-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I1]], 1
 ; NEON-NEXT:    [[DONE:%.*]] = icmp eq i32 [[I_NEXT]], [[N]]
-; NEON-NEXT:    br i1 [[DONE]], label %[[EXIT_LOOPEXIT:.*]], label %[[LOOP]]
+; NEON-NEXT:    br i1 [[DONE]], label %[[EXIT_LOOPEXIT]], label %[[LOOP1]], !llvm.loop [[LOOP5:![0-9]+]]
 ; NEON:       [[EXIT_LOOPEXIT]]:
 ; NEON-NEXT:    br label %[[EXIT]]
 ; NEON:       [[EXIT]]:
@@ -168,7 +212,7 @@ define void @fneg(ptr noalias %d, ptr noalias %a, ptr noalias %b, i32 %n) {
 ; NEON-NEXT:    store <4 x float> [[TMP2]], ptr [[TMP3]], align 4
 ; NEON-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
 ; NEON-NEXT:    [[TMP4:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
-; NEON-NEXT:    br i1 [[TMP4]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP0:![0-9]+]]
+; NEON-NEXT:    br i1 [[TMP4]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP6:![0-9]+]]
 ; NEON:       [[MIDDLE_BLOCK]]:
 ; NEON-NEXT:    [[CMP_N:%.*]] = icmp eq i32 [[N]], [[N_VEC]]
 ; NEON-NEXT:    br i1 [[CMP_N]], label %[[EXIT_LOOPEXIT:.*]], label %[[SCALAR_PH]]
@@ -184,7 +228,7 @@ define void @fneg(ptr noalias %d, ptr noalias %a, ptr noalias %b, i32 %n) {
 ; NEON-NEXT:    store float [[R]], ptr [[PD]], align 4
 ; NEON-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
 ; NEON-NEXT:    [[DONE:%.*]] = icmp eq i32 [[I_NEXT]], [[N]]
-; NEON-NEXT:    br i1 [[DONE]], label %[[EXIT_LOOPEXIT]], label %[[LOOP]], !llvm.loop [[LOOP3:![0-9]+]]
+; NEON-NEXT:    br i1 [[DONE]], label %[[EXIT_LOOPEXIT]], label %[[LOOP]], !llvm.loop [[LOOP7:![0-9]+]]
 ; NEON:       [[EXIT_LOOPEXIT]]:
 ; NEON-NEXT:    br label %[[EXIT]]
 ; NEON:       [[EXIT]]:
@@ -483,20 +527,44 @@ define void @fabs_fast_fadd(ptr noalias %d, ptr noalias %a, ptr noalias %b, i32 
 ; NEON-NEXT:    [[C:%.*]] = icmp sgt i32 [[N]], 0
 ; NEON-NEXT:    br i1 [[C]], label %[[LOOP_PREHEADER:.*]], label %[[EXIT:.*]]
 ; NEON:       [[LOOP_PREHEADER]]:
+; NEON-NEXT:    [[MIN_ITERS_CHECK:%.*]] = icmp ult i32 [[N]], 4
+; NEON-NEXT:    br i1 [[MIN_ITERS_CHECK]], label %[[SCALAR_PH:.*]], label %[[VECTOR_PH:.*]]
+; NEON:       [[VECTOR_PH]]:
+; NEON-NEXT:    [[TMP0:%.*]] = and i32 [[N]], 3
+; NEON-NEXT:    [[N_VEC:%.*]] = sub i32 [[N]], [[TMP0]]
 ; NEON-NEXT:    br label %[[LOOP:.*]]
 ; NEON:       [[LOOP]]:
-; NEON-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP]] ], [ 0, %[[LOOP_PREHEADER]] ]
+; NEON-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[LOOP]] ]
 ; NEON-NEXT:    [[PA:%.*]] = getelementptr inbounds float, ptr [[A]], i32 [[I]]
-; NEON-NEXT:    [[AV:%.*]] = load float, ptr [[PA]], align 4
-; NEON-NEXT:    [[PB:%.*]] = getelementptr inbounds float, ptr [[B]], i32 [[I]]
+; NEON-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x float>, ptr [[PA]], align 4
+; NEON-NEXT:    [[TMP2:%.*]] = getelementptr inbounds float, ptr [[B]], i32 [[I]]
+; NEON-NEXT:    [[WIDE_LOAD1:%.*]] = load <4 x float>, ptr [[TMP2]], align 4
+; NEON-NEXT:    [[TMP3:%.*]] = call <4 x float> @llvm.fabs.v4f32(<4 x float> [[WIDE_LOAD]])
+; NEON-NEXT:    [[TMP4:%.*]] = fadd fast <4 x float> [[TMP3]], [[WIDE_LOAD1]]
+; NEON-NEXT:    [[TMP5:%.*]] = getelementptr inbounds float, ptr [[D]], i32 [[I]]
+; NEON-NEXT:    store <4 x float> [[TMP4]], ptr [[TMP5]], align 4
+; NEON-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[I]], 4
+; NEON-NEXT:    [[TMP6:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; NEON-NEXT:    br i1 [[TMP6]], label %[[MIDDLE_BLOCK:.*]], label %[[LOOP]], !llvm.loop [[LOOP8:![0-9]+]]
+; NEON:       [[MIDDLE_BLOCK]]:
+; NEON-NEXT:    [[CMP_N:%.*]] = icmp eq i32 [[N]], [[N_VEC]]
+; NEON-NEXT:    br i1 [[CMP_N]], label %[[EXIT_LOOPEXIT:.*]], label %[[SCALAR_PH]]
+; NEON:       [[SCALAR_PH]]:
+; NEON-NEXT:    [[BC_RESUME_VAL:%.*]] = phi i32 [ [[N_VEC]], %[[MIDDLE_BLOCK]] ], [ 0, %[[LOOP_PREHEADER]] ]
+; NEON-NEXT:    br label %[[LOOP1:.*]]
+; NEON:       [[LOOP1]]:
+; NEON-NEXT:    [[I1:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP1]] ], [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ]
+; NEON-NEXT:    [[PA1:%.*]] = getelementptr inbounds float, ptr [[A]], i32 [[I1]]
+; NEON-NEXT:    [[AV:%.*]] = load float, ptr [[PA1]], align 4
+; NEON-NEXT:    [[PB:%.*]] = getelementptr inbounds float, ptr [[B]], i32 [[I1]]
 ; NEON-NEXT:    [[BV:%.*]] = load float, ptr [[PB]], align 4
 ; NEON-NEXT:    [[F:%.*]] = call float @llvm.fabs.f32(float [[AV]])
 ; NEON-NEXT:    [[R:%.*]] = fadd fast float [[F]], [[BV]]
-; NEON-NEXT:    [[PD:%.*]] = getelementptr inbounds float, ptr [[D]], i32 [[I]]
+; NEON-NEXT:    [[PD:%.*]] = getelementptr inbounds float, ptr [[D]], i32 [[I1]]
 ; NEON-NEXT:    store float [[R]], ptr [[PD]], align 4
-; NEON-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
+; NEON-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I1]], 1
 ; NEON-NEXT:    [[DONE:%.*]] = icmp eq i32 [[I_NEXT]], [[N]]
-; NEON-NEXT:    br i1 [[DONE]], label %[[EXIT_LOOPEXIT:.*]], label %[[LOOP]]
+; NEON-NEXT:    br i1 [[DONE]], label %[[EXIT_LOOPEXIT]], label %[[LOOP1]], !llvm.loop [[LOOP9:![0-9]+]]
 ; NEON:       [[EXIT_LOOPEXIT]]:
 ; NEON-NEXT:    br label %[[EXIT]]
 ; NEON:       [[EXIT]]:
@@ -561,6 +629,12 @@ exit:
 ; NEON: [[META1]] = !{!"llvm.loop.isvectorized", i32 1}
 ; NEON: [[META2]] = !{!"llvm.loop.unroll.runtime.disable"}
 ; NEON: [[LOOP3]] = distinct !{[[LOOP3]], [[META2]], [[META1]]}
+; NEON: [[LOOP4]] = distinct !{[[LOOP4]], [[META1]], [[META2]]}
+; NEON: [[LOOP5]] = distinct !{[[LOOP5]], [[META2]], [[META1]]}
+; NEON: [[LOOP6]] = distinct !{[[LOOP6]], [[META1]], [[META2]]}
+; NEON: [[LOOP7]] = distinct !{[[LOOP7]], [[META2]], [[META1]]}
+; NEON: [[LOOP8]] = distinct !{[[LOOP8]], [[META1]], [[META2]]}
+; NEON: [[LOOP9]] = distinct !{[[LOOP9]], [[META2]], [[META1]]}
 ;.
 ; MVE: [[LOOP0]] = distinct !{[[LOOP0]], [[META1:![0-9]+]], [[META2:![0-9]+]]}
 ; MVE: [[META1]] = !{!"llvm.loop.isvectorized", i32 1}

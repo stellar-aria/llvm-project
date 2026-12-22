@@ -10200,8 +10200,12 @@ BoUpSLP::TreeEntry::EntryState BoUpSLP::getScalarsVectorizationState(
     return TreeEntry::NeedToGather;
   }
   case Instruction::Call: {
+    // fabs and copysign only change the sign bit, so they are exact on every
+    // SIMD unit.
     if (S.getMainOp()->getType()->isFloatingPointTy() &&
         TTI->isFPVectorizationPotentiallyUnsafe() &&
+        !match(S.getMainOp(), m_FAbs(m_Value())) &&
+        !match(S.getMainOp(), m_CopySign(m_Value(), m_Value())) &&
         any_of(make_isa_range<FPMathOperator>(VL),
                [](FPMathOperator *FPOp) { return !FPOp->isFast(); }))
       return TreeEntry::NeedToGather;

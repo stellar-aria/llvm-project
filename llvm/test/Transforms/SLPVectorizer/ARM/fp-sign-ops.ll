@@ -8,25 +8,10 @@ define void @fabs(ptr %d, ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @fabs(
 ; CHECK-SAME: ptr [[D:%.*]], ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0:[0-9]+]] {
 ; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds float, ptr [[A]], i32 0
-; CHECK-NEXT:    [[A0:%.*]] = load float, ptr [[PA0]], align 4
-; CHECK-NEXT:    [[PA1:%.*]] = getelementptr inbounds float, ptr [[A]], i32 1
-; CHECK-NEXT:    [[A1:%.*]] = load float, ptr [[PA1]], align 4
-; CHECK-NEXT:    [[PA2:%.*]] = getelementptr inbounds float, ptr [[A]], i32 2
-; CHECK-NEXT:    [[A2:%.*]] = load float, ptr [[PA2]], align 4
-; CHECK-NEXT:    [[PA3:%.*]] = getelementptr inbounds float, ptr [[A]], i32 3
-; CHECK-NEXT:    [[A3:%.*]] = load float, ptr [[PA3]], align 4
-; CHECK-NEXT:    [[R0:%.*]] = call float @llvm.fabs.f32(float [[A0]])
-; CHECK-NEXT:    [[R1:%.*]] = call float @llvm.fabs.f32(float [[A1]])
-; CHECK-NEXT:    [[R2:%.*]] = call float @llvm.fabs.f32(float [[A2]])
-; CHECK-NEXT:    [[R3:%.*]] = call float @llvm.fabs.f32(float [[A3]])
 ; CHECK-NEXT:    [[PD0:%.*]] = getelementptr inbounds float, ptr [[D]], i32 0
-; CHECK-NEXT:    store float [[R0]], ptr [[PD0]], align 4
-; CHECK-NEXT:    [[PD1:%.*]] = getelementptr inbounds float, ptr [[D]], i32 1
-; CHECK-NEXT:    store float [[R1]], ptr [[PD1]], align 4
-; CHECK-NEXT:    [[PD2:%.*]] = getelementptr inbounds float, ptr [[D]], i32 2
-; CHECK-NEXT:    store float [[R2]], ptr [[PD2]], align 4
-; CHECK-NEXT:    [[PD3:%.*]] = getelementptr inbounds float, ptr [[D]], i32 3
-; CHECK-NEXT:    store float [[R3]], ptr [[PD3]], align 4
+; CHECK-NEXT:    [[TMP1:%.*]] = load <4 x float>, ptr [[PA0]], align 4
+; CHECK-NEXT:    [[TMP2:%.*]] = call <4 x float> @llvm.fabs.v4f32(<4 x float> [[TMP1]])
+; CHECK-NEXT:    store <4 x float> [[TMP2]], ptr [[PD0]], align 4
 ; CHECK-NEXT:    ret void
 ;
   %pa0 = getelementptr inbounds float, ptr %a, i32 0
@@ -51,6 +36,7 @@ define void @fabs(ptr %d, ptr %a, ptr %b) {
   store float %r3, ptr %pd3, align 4
   ret void
 }
+; Allowed, but a <4 x float> copysign is still costed as scalarized (32).
 define void @copysign(ptr %d, ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @copysign(
 ; CHECK-SAME: ptr [[D:%.*]], ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {

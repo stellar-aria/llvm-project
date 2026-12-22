@@ -1069,8 +1069,11 @@ bool LoopVectorizationLegality::canVectorizeInstr(Instruction &I) {
     // non-IEEE-754 compliant SIMD units.
     // This applies to floating-point math operations, calls and compares
     // other than NaN checks, not memory operations, shuffles, or casts, as they
-    // don't change precision or semantics.
-  } else if (((I.getType()->isFloatingPointTy() && (CI || I.isBinaryOp())) ||
+    // don't change precision or semantics. Neither do fabs and copysign, which
+    // only change the sign bit.
+  } else if (((I.getType()->isFloatingPointTy() && (CI || I.isBinaryOp()) &&
+               !match(&I, m_FAbs(m_Value())) &&
+               !match(&I, m_CopySign(m_Value(), m_Value()))) ||
               (isa<FCmpInst>(I) &&
                !is_contained({FCmpInst::FCMP_ORD, FCmpInst::FCMP_UNO},
                              cast<FCmpInst>(I).getPredicate()))) &&
