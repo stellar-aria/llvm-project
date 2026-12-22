@@ -1362,8 +1362,9 @@ InstructionCost ARMTTIImpl::getShuffleCost(
     // MVE has no VEXT, so a splice of two vectors is built from lane moves:
     // VMOV of 32-bit lanes, VMOVX/VINS pairs of 16-bit lanes with MVE float
     // (two core-register moves without), and two core-register moves per
-    // 8-bit lane. Vectors with a number of elements that isn't a power of
-    // two are widened instead.
+    // 8-bit lane. A splice by whole 32-bit lanes needs only the 32-bit moves.
+    // Vectors with a number of elements that isn't a power of two are widened
+    // instead.
     auto *FixedSrcTy = dyn_cast<FixedVectorType>(SrcTy);
     if (Kind == TTI::SK_Splice && FixedSrcTy &&
         isPowerOf2_32(FixedSrcTy->getNumElements())) {
@@ -1381,6 +1382,9 @@ InstructionCost ARMTTIImpl::getShuffleCost(
           Moves = 32;
           break;
         }
+        // An offset of whole 32-bit lanes moves 32-bit lanes.
+        if (Moves && (Index * (int)LT.second.getScalarSizeInBits()) % 32 == 0)
+          Moves = 4;
         if (Moves)
           return LT.first * Moves * ST->getMVEVectorCostFactor(CostKind);
       }
