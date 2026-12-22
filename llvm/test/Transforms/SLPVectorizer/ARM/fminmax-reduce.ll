@@ -5,16 +5,8 @@
 
 define float @maximum4(ptr %a) {
 ; CHECK-LABEL: @maximum4(
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds float, ptr [[A:%.*]], i32 1
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds float, ptr [[A]], i32 2
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds float, ptr [[A]], i32 3
-; CHECK-NEXT:    [[X0:%.*]] = load float, ptr [[A]], align 4
-; CHECK-NEXT:    [[X1:%.*]] = load float, ptr [[P1]], align 4
-; CHECK-NEXT:    [[X2:%.*]] = load float, ptr [[P2]], align 4
-; CHECK-NEXT:    [[X3:%.*]] = load float, ptr [[P3]], align 4
-; CHECK-NEXT:    [[M0:%.*]] = call float @llvm.maximum.f32(float [[X0]], float [[X1]])
-; CHECK-NEXT:    [[M1:%.*]] = call float @llvm.maximum.f32(float [[M0]], float [[X2]])
-; CHECK-NEXT:    [[M2:%.*]] = call float @llvm.maximum.f32(float [[M1]], float [[X3]])
+; CHECK-NEXT:    [[TMP1:%.*]] = load <4 x float>, ptr [[A:%.*]], align 4
+; CHECK-NEXT:    [[M2:%.*]] = call float @llvm.vector.reduce.fmaximum.v4f32(<4 x float> [[TMP1]])
 ; CHECK-NEXT:    ret float [[M2]]
 ;
   %p1 = getelementptr inbounds float, ptr %a, i32 1
@@ -32,16 +24,8 @@ define float @maximum4(ptr %a) {
 
 define float @minimum4(ptr %a) {
 ; CHECK-LABEL: @minimum4(
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds float, ptr [[A:%.*]], i32 1
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds float, ptr [[A]], i32 2
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds float, ptr [[A]], i32 3
-; CHECK-NEXT:    [[X0:%.*]] = load float, ptr [[A]], align 4
-; CHECK-NEXT:    [[X1:%.*]] = load float, ptr [[P1]], align 4
-; CHECK-NEXT:    [[X2:%.*]] = load float, ptr [[P2]], align 4
-; CHECK-NEXT:    [[X3:%.*]] = load float, ptr [[P3]], align 4
-; CHECK-NEXT:    [[M0:%.*]] = call float @llvm.minimum.f32(float [[X0]], float [[X1]])
-; CHECK-NEXT:    [[M1:%.*]] = call float @llvm.minimum.f32(float [[M0]], float [[X2]])
-; CHECK-NEXT:    [[M2:%.*]] = call float @llvm.minimum.f32(float [[M1]], float [[X3]])
+; CHECK-NEXT:    [[TMP1:%.*]] = load <4 x float>, ptr [[A:%.*]], align 4
+; CHECK-NEXT:    [[M2:%.*]] = call float @llvm.vector.reduce.fminimum.v4f32(<4 x float> [[TMP1]])
 ; CHECK-NEXT:    ret float [[M2]]
 ;
   %p1 = getelementptr inbounds float, ptr %a, i32 1
@@ -59,16 +43,8 @@ define float @minimum4(ptr %a) {
 
 define float @nnan_maxnum4(ptr %a) {
 ; CHECK-LABEL: @nnan_maxnum4(
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds float, ptr [[A:%.*]], i32 1
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds float, ptr [[A]], i32 2
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds float, ptr [[A]], i32 3
-; CHECK-NEXT:    [[X0:%.*]] = load float, ptr [[A]], align 4
-; CHECK-NEXT:    [[X1:%.*]] = load float, ptr [[P1]], align 4
-; CHECK-NEXT:    [[X2:%.*]] = load float, ptr [[P2]], align 4
-; CHECK-NEXT:    [[X3:%.*]] = load float, ptr [[P3]], align 4
-; CHECK-NEXT:    [[M0:%.*]] = call nnan float @llvm.maxnum.f32(float [[X0]], float [[X1]])
-; CHECK-NEXT:    [[M1:%.*]] = call nnan float @llvm.maxnum.f32(float [[M0]], float [[X2]])
-; CHECK-NEXT:    [[M2:%.*]] = call nnan float @llvm.maxnum.f32(float [[M1]], float [[X3]])
+; CHECK-NEXT:    [[TMP1:%.*]] = load <4 x float>, ptr [[A:%.*]], align 4
+; CHECK-NEXT:    [[M2:%.*]] = call nnan float @llvm.vector.reduce.fmax.v4f32(<4 x float> [[TMP1]])
 ; CHECK-NEXT:    ret float [[M2]]
 ;
   %p1 = getelementptr inbounds float, ptr %a, i32 1
@@ -86,16 +62,8 @@ define float @nnan_maxnum4(ptr %a) {
 
 define float @nnan_minnum4(ptr %a) {
 ; CHECK-LABEL: @nnan_minnum4(
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds float, ptr [[A:%.*]], i32 1
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds float, ptr [[A]], i32 2
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds float, ptr [[A]], i32 3
-; CHECK-NEXT:    [[X0:%.*]] = load float, ptr [[A]], align 4
-; CHECK-NEXT:    [[X1:%.*]] = load float, ptr [[P1]], align 4
-; CHECK-NEXT:    [[X2:%.*]] = load float, ptr [[P2]], align 4
-; CHECK-NEXT:    [[X3:%.*]] = load float, ptr [[P3]], align 4
-; CHECK-NEXT:    [[M0:%.*]] = call nnan float @llvm.minnum.f32(float [[X0]], float [[X1]])
-; CHECK-NEXT:    [[M1:%.*]] = call nnan float @llvm.minnum.f32(float [[M0]], float [[X2]])
-; CHECK-NEXT:    [[M2:%.*]] = call nnan float @llvm.minnum.f32(float [[M1]], float [[X3]])
+; CHECK-NEXT:    [[TMP1:%.*]] = load <4 x float>, ptr [[A:%.*]], align 4
+; CHECK-NEXT:    [[M2:%.*]] = call nnan float @llvm.vector.reduce.fmin.v4f32(<4 x float> [[TMP1]])
 ; CHECK-NEXT:    ret float [[M2]]
 ;
   %p1 = getelementptr inbounds float, ptr %a, i32 1

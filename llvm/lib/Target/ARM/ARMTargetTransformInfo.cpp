@@ -2004,6 +2004,28 @@ ARMTTIImpl::getMinMaxReductionCost(Intrinsic::ID IID, VectorType *Ty,
                                    TTI::TargetCostKind CostKind) const {
   EVT ValVT = TLI->getValueType(DL, Ty);
 
+  // NEON reduces fmaximum/fminimum, and fmax/fmin without NaNs where there's
+  // no vmaxnm/vminnm, with pairwise vpmax/vpmin: one full-width vmax/vmin per
+  // extra legal vector, one vpmax/vpmin to halve a Q register, then one per
+  // halving of a D register. Lane 0 is read for free.
+  if (ST->hasNEON() && !ST->hasMVEIntegerOps()) {
+    unsigned NumElts = cast<FixedVectorType>(Ty)->getNumElements();
+    EVT EltVT = ValVT.getVectorElementType();
+    bool IsMaximum = IID == Intrinsic::maximum || IID == Intrinsic::minimum;
+    bool IsMaxNum = IID == Intrinsic::maxnum || IID == Intrinsic::minnum;
+    bool Pairwise =
+        (IsMaximum &&
+         (EltVT == MVT::f32 || (EltVT == MVT::f16 && ST->hasFullFP16()))) ||
+        (IsMaxNum && EltVT == MVT::f32 && FMF.noNaNs() && !ST->hasV8Ops());
+    if (Pairwise && isPowerOf2_32(NumElts) && NumElts >= 2 &&
+        ValVT != MVT::v2f16) {
+      std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(Ty);
+      unsigned DLanes = 64 / EltVT.getFixedSizeInBits();
+      return (LT.first - 1) + (LT.second.is128BitVector() ? 1 : 0) +
+             Log2_32(DLanes);
+    }
+  }
+
   // In general floating point reductions are a series of elementwise
   // operations, with free extracts on each step. These are either in-order or
   // treewise depending on whether that is allowed by the fast math flags.
