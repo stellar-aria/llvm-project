@@ -6,9 +6,8 @@
 
 define i1 @eq_15_31(i32 %x) {
 ; CHECK-LABEL: @eq_15_31(
-; CHECK-NEXT:    [[A:%.*]] = ashr i32 [[X:%.*]], 15
-; CHECK-NEXT:    [[B:%.*]] = ashr i32 [[X]], 31
-; CHECK-NEXT:    [[R:%.*]] = icmp eq i32 [[A]], [[B]]
+; CHECK-NEXT:    [[TMP1:%.*]] = add i32 [[X:%.*]], 32768
+; CHECK-NEXT:    [[R:%.*]] = icmp ult i32 [[TMP1]], 65536
 ; CHECK-NEXT:    ret i1 [[R]]
 ;
   %a = ashr i32 %x, 15
@@ -19,9 +18,8 @@ define i1 @eq_15_31(i32 %x) {
 
 define i1 @ne_15_31(i32 %x) {
 ; CHECK-LABEL: @ne_15_31(
-; CHECK-NEXT:    [[A:%.*]] = ashr i32 [[X:%.*]], 15
-; CHECK-NEXT:    [[B:%.*]] = ashr i32 [[X]], 31
-; CHECK-NEXT:    [[R:%.*]] = icmp ne i32 [[A]], [[B]]
+; CHECK-NEXT:    [[TMP1:%.*]] = add i32 [[X:%.*]], -32768
+; CHECK-NEXT:    [[R:%.*]] = icmp ult i32 [[TMP1]], -65536
 ; CHECK-NEXT:    ret i1 [[R]]
 ;
   %a = ashr i32 %x, 15
@@ -33,9 +31,8 @@ define i1 @ne_15_31(i32 %x) {
 ; The larger shift first, as CMSIS clip_q31_to_q15 has it.
 define i1 @eq_16_15(i32 %x) {
 ; CHECK-LABEL: @eq_16_15(
-; CHECK-NEXT:    [[A:%.*]] = ashr i32 [[X:%.*]], 16
-; CHECK-NEXT:    [[B:%.*]] = ashr i32 [[X]], 15
-; CHECK-NEXT:    [[R:%.*]] = icmp eq i32 [[A]], [[B]]
+; CHECK-NEXT:    [[TMP1:%.*]] = add i32 [[X:%.*]], 32768
+; CHECK-NEXT:    [[R:%.*]] = icmp ult i32 [[TMP1]], 65536
 ; CHECK-NEXT:    ret i1 [[R]]
 ;
   %a = ashr i32 %x, 16
@@ -46,9 +43,8 @@ define i1 @eq_16_15(i32 %x) {
 
 define i1 @eq_2_5_i8(i8 %x) {
 ; CHECK-LABEL: @eq_2_5_i8(
-; CHECK-NEXT:    [[A:%.*]] = ashr i8 [[X:%.*]], 2
-; CHECK-NEXT:    [[B:%.*]] = ashr i8 [[X]], 5
-; CHECK-NEXT:    [[R:%.*]] = icmp eq i8 [[A]], [[B]]
+; CHECK-NEXT:    [[TMP1:%.*]] = add i8 [[X:%.*]], 4
+; CHECK-NEXT:    [[R:%.*]] = icmp ult i8 [[TMP1]], 8
 ; CHECK-NEXT:    ret i1 [[R]]
 ;
   %a = ashr i8 %x, 2
@@ -71,9 +67,8 @@ define i1 @eq_0_7_i8(i8 %x) {
 
 define i1 @eq_6_7_i8(i8 %x) {
 ; CHECK-LABEL: @eq_6_7_i8(
-; CHECK-NEXT:    [[A:%.*]] = ashr i8 [[X:%.*]], 6
-; CHECK-NEXT:    [[B:%.*]] = ashr i8 [[X]], 7
-; CHECK-NEXT:    [[R:%.*]] = icmp eq i8 [[A]], [[B]]
+; CHECK-NEXT:    [[TMP1:%.*]] = add i8 [[X:%.*]], 64
+; CHECK-NEXT:    [[R:%.*]] = icmp sgt i8 [[TMP1]], -1
 ; CHECK-NEXT:    ret i1 [[R]]
 ;
   %a = ashr i8 %x, 6
@@ -84,9 +79,8 @@ define i1 @eq_6_7_i8(i8 %x) {
 
 define i1 @eq_exact(i32 %x) {
 ; CHECK-LABEL: @eq_exact(
-; CHECK-NEXT:    [[A:%.*]] = ashr exact i32 [[X:%.*]], 7
-; CHECK-NEXT:    [[B:%.*]] = ashr i32 [[X]], 31
-; CHECK-NEXT:    [[R:%.*]] = icmp eq i32 [[A]], [[B]]
+; CHECK-NEXT:    [[TMP1:%.*]] = add i32 [[X:%.*]], 128
+; CHECK-NEXT:    [[R:%.*]] = icmp ult i32 [[TMP1]], 256
 ; CHECK-NEXT:    ret i1 [[R]]
 ;
   %a = ashr exact i32 %x, 7
@@ -97,9 +91,8 @@ define i1 @eq_exact(i32 %x) {
 
 define <2 x i1> @eq_vec(<2 x i32> %x) {
 ; CHECK-LABEL: @eq_vec(
-; CHECK-NEXT:    [[A:%.*]] = ashr <2 x i32> [[X:%.*]], splat (i32 15)
-; CHECK-NEXT:    [[B:%.*]] = ashr <2 x i32> [[X]], splat (i32 31)
-; CHECK-NEXT:    [[R:%.*]] = icmp eq <2 x i32> [[A]], [[B]]
+; CHECK-NEXT:    [[TMP1:%.*]] = add <2 x i32> [[X:%.*]], splat (i32 32768)
+; CHECK-NEXT:    [[R:%.*]] = icmp ult <2 x i32> [[TMP1]], splat (i32 65536)
 ; CHECK-NEXT:    ret <2 x i1> [[R]]
 ;
   %a = ashr <2 x i32> %x, splat (i32 15)
@@ -126,10 +119,10 @@ declare void @use(i32)
 ; The sign is used elsewhere: the fold adds no instructions.
 define i1 @eq_sign_multiuse(i32 %x) {
 ; CHECK-LABEL: @eq_sign_multiuse(
-; CHECK-NEXT:    [[A:%.*]] = ashr i32 [[X:%.*]], 15
-; CHECK-NEXT:    [[B:%.*]] = ashr i32 [[X]], 31
+; CHECK-NEXT:    [[B:%.*]] = ashr i32 [[X:%.*]], 31
 ; CHECK-NEXT:    call void @use(i32 [[B]])
-; CHECK-NEXT:    [[R:%.*]] = icmp eq i32 [[A]], [[B]]
+; CHECK-NEXT:    [[TMP1:%.*]] = add i32 [[X]], 32768
+; CHECK-NEXT:    [[R:%.*]] = icmp ult i32 [[TMP1]], 65536
 ; CHECK-NEXT:    ret i1 [[R]]
 ;
   %a = ashr i32 %x, 15
@@ -202,12 +195,9 @@ define i1 @eq_ashr_lshr(i32 %x) {
 ; The clip to i16 written with the range test, which then becomes a clamp.
 define signext i16 @clip16_trick(i32 %x) {
 ; CHECK-LABEL: @clip16_trick(
-; CHECK-NEXT:    [[A:%.*]] = ashr i32 [[X:%.*]], 15
-; CHECK-NEXT:    [[S:%.*]] = ashr i32 [[X]], 31
-; CHECK-NEXT:    [[IN:%.*]] = icmp eq i32 [[A]], [[S]]
-; CHECK-NEXT:    [[M:%.*]] = xor i32 [[S]], 32767
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[IN]], i32 [[X]], i32 [[M]]
-; CHECK-NEXT:    [[T:%.*]] = trunc i32 [[R]] to i16
+; CHECK-NEXT:    [[TMP1:%.*]] = call i32 @llvm.smax.i32(i32 [[X:%.*]], i32 -32768)
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.smin.i32(i32 [[TMP1]], i32 32767)
+; CHECK-NEXT:    [[T:%.*]] = trunc nsw i32 [[R]] to i16
 ; CHECK-NEXT:    ret i16 [[T]]
 ;
   %a = ashr i32 %x, 15
@@ -221,13 +211,9 @@ define signext i16 @clip16_trick(i32 %x) {
 
 define signext i16 @cmsis_q15_clip(i32 %x) {
 ; CHECK-LABEL: @cmsis_q15_clip(
-; CHECK-NEXT:    [[A:%.*]] = ashr i32 [[X:%.*]], 16
-; CHECK-NEXT:    [[B:%.*]] = ashr i32 [[X]], 15
-; CHECK-NEXT:    [[IN:%.*]] = icmp eq i32 [[A]], [[B]]
-; CHECK-NEXT:    [[POS:%.*]] = icmp sgt i32 [[X]], -1
-; CHECK-NEXT:    [[SAT:%.*]] = select i1 [[POS]], i32 32767, i32 32768
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[IN]], i32 [[X]], i32 [[SAT]]
-; CHECK-NEXT:    [[T:%.*]] = trunc i32 [[R]] to i16
+; CHECK-NEXT:    [[TMP1:%.*]] = call i32 @llvm.smax.i32(i32 [[X:%.*]], i32 -32768)
+; CHECK-NEXT:    [[T1:%.*]] = call i32 @llvm.smin.i32(i32 [[TMP1]], i32 32767)
+; CHECK-NEXT:    [[T:%.*]] = trunc nsw i32 [[T1]] to i16
 ; CHECK-NEXT:    ret i16 [[T]]
 ;
   %a = ashr i32 %x, 16

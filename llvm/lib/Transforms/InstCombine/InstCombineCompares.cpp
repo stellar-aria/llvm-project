@@ -6491,9 +6491,28 @@ Instruction *InstCombinerImpl::foldICmpEquality(ICmpInst &I) {
       return new ICmpInst(Pred, A, Builder.CreateTrunc(B, A->getType()));
   }
 
+  // (A >>s C1) == (A >>s C2) --> (A + (1 << C1)) u< (2 << C1), with C1 < C2.
+  // The shifts are equal exactly when A >>s C1 is 0 or -1, that is when A is
+  // in [-2^C1, 2^C1 - 1]: the fixed-point "fits in C1 + 1 bits" test.
+  const APInt *AP1, *AP2;
+  if (match(Op0, m_AShr(m_Value(A), m_APInt(AP1))) &&
+      match(Op1, m_AShr(m_Specific(A), m_APInt(AP2))) && *AP1 != *AP2 &&
+      (Op0->hasOneUse() || Op1->hasOneUse())) {
+    unsigned TypeBits = AP1->getBitWidth();
+    unsigned ShAmt = std::min(AP1->getLimitedValue(TypeBits),
+                              AP2->getLimitedValue(TypeBits));
+    if (std::max(AP1->getLimitedValue(TypeBits),
+                 AP2->getLimitedValue(TypeBits)) < TypeBits) {
+      APInt C = APInt::getOneBitSet(TypeBits, ShAmt);
+      Value *Add = Builder.CreateAdd(A, ConstantInt::get(A->getType(), C));
+      return new ICmpInst(Pred == ICmpInst::ICMP_EQ ? ICmpInst::ICMP_ULT
+                                                    : ICmpInst::ICMP_UGE,
+                          Add, ConstantInt::get(A->getType(), C.shl(1)));
+    }
+  }
+
   // (A >> C) == (B >> C) --> (A^B) u< (1 << C)
   // For lshr and ashr pairs.
-  const APInt *AP1, *AP2;
   if ((match(Op0, m_OneUse(m_LShr(m_Value(A), m_APIntAllowPoison(AP1)))) &&
        match(Op1, m_OneUse(m_LShr(m_Value(B), m_APIntAllowPoison(AP2))))) ||
       (match(Op0, m_OneUse(m_AShr(m_Value(A), m_APIntAllowPoison(AP1)))) &&
