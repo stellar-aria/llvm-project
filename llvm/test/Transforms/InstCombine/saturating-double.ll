@@ -10,9 +10,7 @@ define i32 @l_mult(i16 signext noundef %a, i16 signext noundef %b) {
 ; CHECK-NEXT:    [[SA:%.*]] = sext i16 [[A:%.*]] to i32
 ; CHECK-NEXT:    [[SB:%.*]] = sext i16 [[B:%.*]] to i32
 ; CHECK-NEXT:    [[P:%.*]] = mul nsw i32 [[SB]], [[SA]]
-; CHECK-NEXT:    [[OVF:%.*]] = icmp eq i32 [[P]], 1073741824
-; CHECK-NEXT:    [[D:%.*]] = shl nsw i32 [[P]], 1
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OVF]], i32 2147483647, i32 [[D]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[P]], i32 [[P]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %sa = sext i16 %a to i32
@@ -29,9 +27,7 @@ define i32 @l_mult_ne(i16 noundef %a, i16 noundef %b) {
 ; CHECK-NEXT:    [[SA:%.*]] = sext i16 [[A:%.*]] to i32
 ; CHECK-NEXT:    [[SB:%.*]] = sext i16 [[B:%.*]] to i32
 ; CHECK-NEXT:    [[P:%.*]] = mul nsw i32 [[SB]], [[SA]]
-; CHECK-NEXT:    [[OK_NOT:%.*]] = icmp eq i32 [[P]], 1073741824
-; CHECK-NEXT:    [[D:%.*]] = shl i32 [[P]], 1
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OK_NOT]], i32 2147483647, i32 [[D]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[P]], i32 [[P]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %sa = sext i16 %a to i32
@@ -48,9 +44,7 @@ define i32 @l_mult_add(i16 noundef %a, i16 noundef %b) {
 ; CHECK-NEXT:    [[SA:%.*]] = sext i16 [[A:%.*]] to i32
 ; CHECK-NEXT:    [[SB:%.*]] = sext i16 [[B:%.*]] to i32
 ; CHECK-NEXT:    [[P:%.*]] = mul nsw i32 [[SB]], [[SA]]
-; CHECK-NEXT:    [[OVF:%.*]] = icmp eq i32 [[P]], 1073741824
-; CHECK-NEXT:    [[D:%.*]] = shl i32 [[P]], 1
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OVF]], i32 2147483647, i32 [[D]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[P]], i32 [[P]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %sa = sext i16 %a to i32
@@ -67,9 +61,7 @@ define i16 @l_mult_i8(i8 noundef %a, i8 noundef %b) {
 ; CHECK-NEXT:    [[SA:%.*]] = sext i8 [[A:%.*]] to i16
 ; CHECK-NEXT:    [[SB:%.*]] = sext i8 [[B:%.*]] to i16
 ; CHECK-NEXT:    [[P:%.*]] = mul nsw i16 [[SB]], [[SA]]
-; CHECK-NEXT:    [[OVF:%.*]] = icmp eq i16 [[P]], 16384
-; CHECK-NEXT:    [[D:%.*]] = shl nsw i16 [[P]], 1
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OVF]], i16 32767, i16 [[D]]
+; CHECK-NEXT:    [[R:%.*]] = call i16 @llvm.sadd.sat.i16(i16 [[P]], i16 [[P]])
 ; CHECK-NEXT:    ret i16 [[R]]
 ;
   %sa = sext i8 %a to i16
@@ -86,9 +78,7 @@ define <4 x i32> @l_mult_vec(<4 x i16> noundef %a, <4 x i16> noundef %b) {
 ; CHECK-NEXT:    [[SA:%.*]] = sext <4 x i16> [[A:%.*]] to <4 x i32>
 ; CHECK-NEXT:    [[SB:%.*]] = sext <4 x i16> [[B:%.*]] to <4 x i32>
 ; CHECK-NEXT:    [[P:%.*]] = mul nsw <4 x i32> [[SB]], [[SA]]
-; CHECK-NEXT:    [[OVF:%.*]] = icmp eq <4 x i32> [[P]], splat (i32 1073741824)
-; CHECK-NEXT:    [[D:%.*]] = shl nsw <4 x i32> [[P]], splat (i32 1)
-; CHECK-NEXT:    [[R:%.*]] = select <4 x i1> [[OVF]], <4 x i32> splat (i32 2147483647), <4 x i32> [[D]]
+; CHECK-NEXT:    [[R:%.*]] = call <4 x i32> @llvm.sadd.sat.v4i32(<4 x i32> [[P]], <4 x i32> [[P]])
 ; CHECK-NEXT:    ret <4 x i32> [[R]]
 ;
   %sa = sext <4 x i16> %a to <4 x i32>
@@ -106,9 +96,8 @@ define i32 @l_mult_maybe_undef(i16 %a, i16 %b) {
 ; CHECK-NEXT:    [[SA:%.*]] = sext i16 [[A:%.*]] to i32
 ; CHECK-NEXT:    [[SB:%.*]] = sext i16 [[B:%.*]] to i32
 ; CHECK-NEXT:    [[P:%.*]] = mul nsw i32 [[SB]], [[SA]]
-; CHECK-NEXT:    [[OVF:%.*]] = icmp eq i32 [[P]], 1073741824
-; CHECK-NEXT:    [[D:%.*]] = shl nsw i32 [[P]], 1
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[OVF]], i32 2147483647, i32 [[D]]
+; CHECK-NEXT:    [[P_FR:%.*]] = freeze i32 [[P]]
+; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[P_FR]], i32 [[P_FR]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
   %sa = sext i16 %a to i32
@@ -126,9 +115,7 @@ define i32 @l_mac(i32 noundef %acc, i16 noundef %a, i16 noundef %b) {
 ; CHECK-NEXT:    [[SA:%.*]] = sext i16 [[A:%.*]] to i32
 ; CHECK-NEXT:    [[SB:%.*]] = sext i16 [[B:%.*]] to i32
 ; CHECK-NEXT:    [[P:%.*]] = mul nsw i32 [[SB]], [[SA]]
-; CHECK-NEXT:    [[OVF:%.*]] = icmp eq i32 [[P]], 1073741824
-; CHECK-NEXT:    [[D:%.*]] = shl nsw i32 [[P]], 1
-; CHECK-NEXT:    [[M:%.*]] = select i1 [[OVF]], i32 2147483647, i32 [[D]]
+; CHECK-NEXT:    [[M:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[P]], i32 [[P]])
 ; CHECK-NEXT:    [[R:%.*]] = call i32 @llvm.sadd.sat.i32(i32 [[ACC:%.*]], i32 [[M]])
 ; CHECK-NEXT:    ret i32 [[R]]
 ;

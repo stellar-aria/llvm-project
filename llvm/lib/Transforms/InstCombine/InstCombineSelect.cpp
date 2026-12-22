@@ -2788,6 +2788,58 @@ foldOverflowingAddSubSelect(SelectInst &SI, InstCombiner::BuilderTy &Builder) {
   return CallInst::Create(F, {X, Y});
 }
 
+/// Fold a doubling that saturates the only value of X whose double overflows:
+///   X == 2^(BW-2) ? INTMAX : X << 1 --> sadd_sat X, X
+/// when X is in [-2^(BW-2), 2^(BW-2)], as is the product of two values of half
+/// the width (the ETSI/ITU basic operator L_mult). X is frozen unless it cannot
+/// be undef, as the add uses it twice.
+static Instruction *foldSaturatingDoubleSelect(SelectInst &SI,
+                                               InstCombinerImpl &IC) {
+  CmpPredicate Pred;
+  Value *X;
+  const APInt *C;
+  if (!match(SI.getCondition(), m_ICmp(Pred, m_Value(X), m_APInt(C))))
+    return nullptr;
+  Value *Limit = SI.getTrueValue(), *Double = SI.getFalseValue();
+  if (Pred == ICmpInst::ICMP_NE) {
+    std::swap(Limit, Double);
+    Pred = ICmpInst::ICMP_EQ;
+  }
+  if (!match(Double, m_Shl(m_Specific(X), m_One())) ||
+      !match(Limit, m_MaxSignedValue()))
+    return nullptr;
+
+  unsigned BW = C->getBitWidth();
+  APInt Quarter = APInt::getOneBitSet(BW, BW - 2);
+  if (Pred != ICmpInst::ICMP_EQ || *C != Quarter)
+    return nullptr;
+
+  // The signed range of X, from its sign bits and, for a product, from those
+  // of its operands.
+  auto SignBitsRange = [&](Value *V) {
+    unsigned SignBits = IC.computeNumSignBits(V, &SI);
+    return ConstantRange::getNonEmpty(
+        APInt::getSignedMinValue(BW).ashr(SignBits - 1),
+        APInt::getSignedMaxValue(BW).ashr(SignBits - 1) + 1);
+  };
+  ConstantRange Range = computeConstantRange(
+      X, /*ForSigned=*/true, IC.getSimplifyQuery().getWithInstruction(&SI));
+  Range = Range.intersectWith(SignBitsRange(X), ConstantRange::Signed);
+  Value *L, *R;
+  if (match(X, m_Mul(m_Value(L), m_Value(R))))
+    Range = Range.intersectWith(SignBitsRange(L).multiply(SignBitsRange(R)),
+                                ConstantRange::Signed);
+  if (Range.getSignedMin().slt(-Quarter) || Range.getSignedMax().sgt(Quarter))
+    return nullptr;
+
+  if (!isGuaranteedNotToBeUndef(X, &IC.getAssumptionCache(), &SI,
+                                &IC.getDominatorTree()))
+    X = IC.Builder.CreateFreeze(X, X->getName() + ".fr");
+  Function *F = Intrinsic::getOrInsertDeclaration(
+      SI.getModule(), Intrinsic::sadd_sat, SI.getType());
+  return CallInst::Create(F, {X, X});
+}
+
 Instruction *InstCombinerImpl::foldSelectExtConst(SelectInst &Sel) {
   Constant *C;
   if (!match(Sel.getTrueValue(), m_Constant(C)) &&
@@ -5072,6 +5124,8 @@ Instruction *InstCombinerImpl::visitSelectInst(SelectInst &SI) {
   if (Instruction *Add = foldAddSubSelect(SI, Builder))
     return Add;
   if (Instruction *Add = foldOverflowingAddSubSelect(SI, Builder))
+    return Add;
+  if (Instruction *Add = foldSaturatingDoubleSelect(SI, *this))
     return Add;
   if (Instruction *Or = foldSetClearBits(SI, Builder))
     return Or;
