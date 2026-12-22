@@ -6,7 +6,7 @@
 
 define <4 x i16> @fix_v4i16(<4 x i16> %a, <4 x i16> %b) {
 ; NEON-LABEL: 'fix_v4i16'
-; NEON-NEXT:  Cost Model: Found costs of 40 for: %r = call <4 x i16> @llvm.smul.fix.sat.v4i16(<4 x i16> %a, <4 x i16> %b, i32 15)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <4 x i16> @llvm.smul.fix.sat.v4i16(<4 x i16> %a, <4 x i16> %b, i32 15)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <4 x i16> %r
 ;
 ; MVE-LABEL: 'fix_v4i16'
@@ -19,7 +19,7 @@ define <4 x i16> @fix_v4i16(<4 x i16> %a, <4 x i16> %b) {
 
 define <8 x i16> @fix_v8i16(<8 x i16> %a, <8 x i16> %b) {
 ; NEON-LABEL: 'fix_v8i16'
-; NEON-NEXT:  Cost Model: Found costs of 80 for: %r = call <8 x i16> @llvm.smul.fix.sat.v8i16(<8 x i16> %a, <8 x i16> %b, i32 15)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <8 x i16> @llvm.smul.fix.sat.v8i16(<8 x i16> %a, <8 x i16> %b, i32 15)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <8 x i16> %r
 ;
 ; MVE-LABEL: 'fix_v8i16'
@@ -32,7 +32,7 @@ define <8 x i16> @fix_v8i16(<8 x i16> %a, <8 x i16> %b) {
 
 define <2 x i32> @fix_v2i32(<2 x i32> %a, <2 x i32> %b) {
 ; NEON-LABEL: 'fix_v2i32'
-; NEON-NEXT:  Cost Model: Found costs of 20 for: %r = call <2 x i32> @llvm.smul.fix.sat.v2i32(<2 x i32> %a, <2 x i32> %b, i32 31)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <2 x i32> @llvm.smul.fix.sat.v2i32(<2 x i32> %a, <2 x i32> %b, i32 31)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <2 x i32> %r
 ;
 ; MVE-LABEL: 'fix_v2i32'
@@ -45,7 +45,7 @@ define <2 x i32> @fix_v2i32(<2 x i32> %a, <2 x i32> %b) {
 
 define <4 x i32> @fix_v4i32(<4 x i32> %a, <4 x i32> %b) {
 ; NEON-LABEL: 'fix_v4i32'
-; NEON-NEXT:  Cost Model: Found costs of 40 for: %r = call <4 x i32> @llvm.smul.fix.sat.v4i32(<4 x i32> %a, <4 x i32> %b, i32 31)
+; NEON-NEXT:  Cost Model: Found costs of 1 for: %r = call <4 x i32> @llvm.smul.fix.sat.v4i32(<4 x i32> %a, <4 x i32> %b, i32 31)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <4 x i32> %r
 ;
 ; MVE-LABEL: 'fix_v4i32'
@@ -59,7 +59,7 @@ define <4 x i32> @fix_v4i32(<4 x i32> %a, <4 x i32> %b) {
 ; Split into two.
 define <16 x i16> @fix_v16i16(<16 x i16> %a, <16 x i16> %b) {
 ; NEON-LABEL: 'fix_v16i16'
-; NEON-NEXT:  Cost Model: Found costs of 160 for: %r = call <16 x i16> @llvm.smul.fix.sat.v16i16(<16 x i16> %a, <16 x i16> %b, i32 15)
+; NEON-NEXT:  Cost Model: Found costs of 2 for: %r = call <16 x i16> @llvm.smul.fix.sat.v16i16(<16 x i16> %a, <16 x i16> %b, i32 15)
 ; NEON-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret <16 x i16> %r
 ;
 ; MVE-LABEL: 'fix_v16i16'

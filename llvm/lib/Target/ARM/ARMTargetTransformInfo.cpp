@@ -2129,6 +2129,21 @@ ARMTTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
       return LT.first * ST->getMVEVectorCostFactor(CostKind);
     break;
   }
+  case Intrinsic::smul_fix_sat: {
+    // NEON lowers a Q15/Q31 multiply, with scale N-1, to a single VQDMULH.
+    if (!ST->hasNEON() || ST->hasMVEIntegerOps() || ICA.getArgs().size() != 3)
+      break;
+    const auto *Scale = dyn_cast<ConstantInt>(ICA.getArgs()[2]);
+    Type *RetTy = ICA.getReturnType();
+    std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(RetTy);
+    if (Scale &&
+        (LT.second == MVT::v4i16 || LT.second == MVT::v8i16 ||
+         LT.second == MVT::v2i32 || LT.second == MVT::v4i32) &&
+        LT.second.getScalarSizeInBits() == RetTy->getScalarSizeInBits() &&
+        Scale->getZExtValue() == RetTy->getScalarSizeInBits() - 1)
+      return LT.first;
+    break;
+  }
   case Intrinsic::minnum:
   case Intrinsic::maxnum: {
     if (!ST->hasMVEFloatOps())
