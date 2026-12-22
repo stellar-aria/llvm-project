@@ -1259,6 +1259,15 @@ InstructionCost ARMTTIImpl::getShuffleCost(
   if (IsExtractSubvector)
     Kind = TTI::SK_PermuteSingleSrc;
   if (ST->hasNEON()) {
+    // A splice of two vectors is one VEXT per legal register. Vectors with a
+    // number of elements that isn't a power of two are widened instead.
+    auto *FixedSrcTy = dyn_cast<FixedVectorType>(SrcTy);
+    if (Kind == TTI::SK_Splice && FixedSrcTy &&
+        isPowerOf2_32(FixedSrcTy->getNumElements())) {
+      std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(SrcTy);
+      if (LT.second.isVector())
+        return LT.first;
+    }
     if (Kind == TTI::SK_Broadcast) {
       static const CostTblEntry NEONDupTbl[] = {
           // VDUP handles these cases.

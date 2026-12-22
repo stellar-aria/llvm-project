@@ -85,7 +85,7 @@ define void @diff16(ptr %0, ptr %1, i32 %2) {
 ; CHECK-NEXT:    [[TMP6:%.*]] = icmp sgt i32 [[TMP2]], 0
 ; CHECK-NEXT:    br i1 [[TMP6]], label %[[DOTPREHEADER:.*]], label %[[BB15:.*]]
 ; CHECK:       [[DOTPREHEADER]]:
-; CHECK-NEXT:    [[MIN_ITERS_CHECK:%.*]] = icmp ult i32 [[TMP2]], 24
+; CHECK-NEXT:    [[MIN_ITERS_CHECK:%.*]] = icmp ult i32 [[TMP2]], 8
 ; CHECK-NEXT:    br i1 [[MIN_ITERS_CHECK]], label %[[SCALAR_PH:.*]], label %[[VECTOR_MEMCHECK:.*]]
 ; CHECK:       [[VECTOR_MEMCHECK]]:
 ; CHECK-NEXT:    [[TMP7:%.*]] = sub i32 [[TMP5]], [[TMP4]]
@@ -153,17 +153,49 @@ define void @diff16(ptr %0, ptr %1, i32 %2) {
 define void @diff32(ptr %0, ptr %1, i32 %2) {
 ; CHECK-LABEL: define void @diff32(
 ; CHECK-SAME: ptr [[TMP0:%.*]], ptr [[TMP1:%.*]], i32 [[TMP2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[TMP6:%.*]] = ptrtoaddr ptr [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP5:%.*]] = ptrtoaddr ptr [[TMP0]] to i32
 ; CHECK-NEXT:    [[TMP4:%.*]] = icmp sgt i32 [[TMP2]], 0
 ; CHECK-NEXT:    br i1 [[TMP4]], label %[[DOTPREHEADER:.*]], label %[[BB5:.*]]
 ; CHECK:       [[DOTPREHEADER]]:
+; CHECK-NEXT:    [[MIN_ITERS_CHECK:%.*]] = icmp ult i32 [[TMP2]], 8
+; CHECK-NEXT:    br i1 [[MIN_ITERS_CHECK]], label %[[SCALAR_PH:.*]], label %[[VECTOR_MEMCHECK:.*]]
+; CHECK:       [[VECTOR_MEMCHECK]]:
+; CHECK-NEXT:    [[TMP15:%.*]] = sub i32 [[TMP5]], [[TMP6]]
+; CHECK-NEXT:    [[TMP16:%.*]] = sub i32 [[TMP15]], 1
+; CHECK-NEXT:    [[DIFF_CHECK:%.*]] = icmp ult i32 [[TMP16]], 15
+; CHECK-NEXT:    br i1 [[DIFF_CHECK]], label %[[SCALAR_PH]], label %[[VECTOR_PH:.*]]
+; CHECK:       [[VECTOR_PH]]:
+; CHECK-NEXT:    [[TMP17:%.*]] = and i32 [[TMP2]], 3
+; CHECK-NEXT:    [[N_VEC:%.*]] = sub i32 [[TMP2]], [[TMP17]]
 ; CHECK-NEXT:    br label %[[BB6:.*]]
-; CHECK:       [[DOTLOOPEXIT:.*]]:
+; CHECK:       [[BB6]]:
+; CHECK-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[BB6]] ]
+; CHECK-NEXT:    [[VECTOR_RECUR:%.*]] = phi <4 x i32> [ <i32 poison, i32 poison, i32 poison, i32 0>, %[[VECTOR_PH]] ], [ [[WIDE_LOAD:%.*]], %[[BB6]] ]
+; CHECK-NEXT:    [[TMP18:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP1]], i32 [[INDEX]]
+; CHECK-NEXT:    [[WIDE_LOAD]] = load <4 x i32>, ptr [[TMP18]], align 4
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <4 x i32> [[VECTOR_RECUR]], <4 x i32> [[WIDE_LOAD]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
+; CHECK-NEXT:    [[TMP20:%.*]] = sub nsw <4 x i32> [[WIDE_LOAD]], [[TMP19]]
+; CHECK-NEXT:    [[TMP21:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP0]], i32 [[INDEX]]
+; CHECK-NEXT:    store <4 x i32> [[TMP20]], ptr [[TMP21]], align 4
+; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
+; CHECK-NEXT:    [[TMP22:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; CHECK-NEXT:    br i1 [[TMP22]], label %[[DOTLOOPEXIT:.*]], label %[[BB6]], !llvm.loop [[LOOP6:![0-9]+]]
+; CHECK:       [[DOTLOOPEXIT]]:
+; CHECK-NEXT:    [[VECTOR_RECUR_EXTRACT:%.*]] = extractelement <4 x i32> [[WIDE_LOAD]], i64 3
+; CHECK-NEXT:    [[CMP_N:%.*]] = icmp eq i32 [[TMP2]], [[N_VEC]]
+; CHECK-NEXT:    br i1 [[CMP_N]], label %[[DOTLOOPEXIT1:.*]], label %[[SCALAR_PH]]
+; CHECK:       [[SCALAR_PH]]:
+; CHECK-NEXT:    [[SCALAR_RECUR_INIT:%.*]] = phi i32 [ [[VECTOR_RECUR_EXTRACT]], %[[DOTLOOPEXIT]] ], [ 0, %[[DOTPREHEADER]] ], [ 0, %[[VECTOR_MEMCHECK]] ]
+; CHECK-NEXT:    [[BC_RESUME_VAL:%.*]] = phi i32 [ [[N_VEC]], %[[DOTLOOPEXIT]] ], [ 0, %[[DOTPREHEADER]] ], [ 0, %[[VECTOR_MEMCHECK]] ]
+; CHECK-NEXT:    br label %[[BB16:.*]]
+; CHECK:       [[DOTLOOPEXIT1]]:
 ; CHECK-NEXT:    br label %[[BB5]]
 ; CHECK:       [[BB5]]:
 ; CHECK-NEXT:    ret void
-; CHECK:       [[BB6]]:
-; CHECK-NEXT:    [[TMP7:%.*]] = phi i32 [ [[TMP10:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
-; CHECK-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
+; CHECK:       [[BB16]]:
+; CHECK-NEXT:    [[TMP7:%.*]] = phi i32 [ [[TMP10:%.*]], %[[BB16]] ], [ [[SCALAR_RECUR_INIT]], %[[SCALAR_PH]] ]
+; CHECK-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB16]] ], [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ]
 ; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP1]], i32 [[TMP8]]
 ; CHECK-NEXT:    [[TMP10]] = load i32, ptr [[TMP9]], align 4
 ; CHECK-NEXT:    [[TMP11:%.*]] = sub nsw i32 [[TMP10]], [[TMP7]]
@@ -171,7 +203,7 @@ define void @diff32(ptr %0, ptr %1, i32 %2) {
 ; CHECK-NEXT:    store i32 [[TMP11]], ptr [[TMP12]], align 4
 ; CHECK-NEXT:    [[TMP13]] = add nuw nsw i32 [[TMP8]], 1
 ; CHECK-NEXT:    [[TMP14:%.*]] = icmp eq i32 [[TMP13]], [[TMP2]]
-; CHECK-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT]], label %[[BB6]]
+; CHECK-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT1]], label %[[BB16]], !llvm.loop [[LOOP7:![0-9]+]]
 ;
   %4 = icmp sgt i32 %2, 0
   br i1 %4, label %6, label %5
@@ -226,7 +258,7 @@ define void @avg2_u8(ptr %0, ptr %1, i32 %2) {
 ; CHECK-NEXT:    store <16 x i8> [[TMP17]], ptr [[TMP18]], align 1
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 16
 ; CHECK-NEXT:    [[TMP19:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
-; CHECK-NEXT:    br i1 [[TMP19]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP6:![0-9]+]]
+; CHECK-NEXT:    br i1 [[TMP19]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP8:![0-9]+]]
 ; CHECK:       [[MIDDLE_BLOCK]]:
 ; CHECK-NEXT:    [[VECTOR_RECUR_EXTRACT:%.*]] = extractelement <16 x i8> [[WIDE_LOAD]], i64 15
 ; CHECK-NEXT:    [[CMP_N:%.*]] = icmp eq i32 [[TMP2]], [[N_VEC]]
@@ -254,7 +286,7 @@ define void @avg2_u8(ptr %0, ptr %1, i32 %2) {
 ; CHECK-NEXT:    store i8 [[TMP31]], ptr [[TMP32]], align 1
 ; CHECK-NEXT:    [[TMP33]] = add nuw nsw i32 [[TMP23]], 1
 ; CHECK-NEXT:    [[TMP34:%.*]] = icmp eq i32 [[TMP33]], [[TMP2]]
-; CHECK-NEXT:    br i1 [[TMP34]], label %[[DOTLOOPEXIT]], label %[[BB21]], !llvm.loop [[LOOP7:![0-9]+]]
+; CHECK-NEXT:    br i1 [[TMP34]], label %[[DOTLOOPEXIT]], label %[[BB21]], !llvm.loop [[LOOP9:![0-9]+]]
 ;
   %4 = icmp sgt i32 %2, 0
   br i1 %4, label %6, label %5
@@ -288,4 +320,6 @@ define void @avg2_u8(ptr %0, ptr %1, i32 %2) {
 ; CHECK: [[LOOP5]] = distinct !{[[LOOP5]], [[META1]]}
 ; CHECK: [[LOOP6]] = distinct !{[[LOOP6]], [[META1]], [[META2]]}
 ; CHECK: [[LOOP7]] = distinct !{[[LOOP7]], [[META1]]}
+; CHECK: [[LOOP8]] = distinct !{[[LOOP8]], [[META1]], [[META2]]}
+; CHECK: [[LOOP9]] = distinct !{[[LOOP9]], [[META1]]}
 ;.

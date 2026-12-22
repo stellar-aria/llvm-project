@@ -7,17 +7,17 @@
 
 define void @splice_right_1() {
 ; NEON-LABEL: 'splice_right_1'
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %v8i8 = call <8 x i8> @llvm.vector.splice.right.v8i8(<8 x i8> poison, <8 x i8> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %v4i16 = call <4 x i16> @llvm.vector.splice.right.v4i16(<4 x i16> poison, <4 x i16> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %v8i16 = call <8 x i16> @llvm.vector.splice.right.v8i16(<8 x i16> poison, <8 x i16> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %v2i32 = call <2 x i32> @llvm.vector.splice.right.v2i32(<2 x i32> poison, <2 x i32> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %v4i32 = call <4 x i32> @llvm.vector.splice.right.v4i32(<4 x i32> poison, <4 x i32> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 8 for instruction: %v2f32 = call <2 x float> @llvm.vector.splice.right.v2f32(<2 x float> poison, <2 x float> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %v4f32 = call <4 x float> @llvm.vector.splice.right.v4f32(<4 x float> poison, <4 x float> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %v2i64 = call <2 x i64> @llvm.vector.splice.right.v2i64(<2 x i64> poison, <2 x i64> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %v8i32 = call <8 x i32> @llvm.vector.splice.right.v8i32(<8 x i32> poison, <8 x i32> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %v16i16 = call <16 x i16> @llvm.vector.splice.right.v16i16(<16 x i16> poison, <16 x i16> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v8i8 = call <8 x i8> @llvm.vector.splice.right.v8i8(<8 x i8> poison, <8 x i8> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v4i16 = call <4 x i16> @llvm.vector.splice.right.v4i16(<4 x i16> poison, <4 x i16> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v8i16 = call <8 x i16> @llvm.vector.splice.right.v8i16(<8 x i16> poison, <8 x i16> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v2i32 = call <2 x i32> @llvm.vector.splice.right.v2i32(<2 x i32> poison, <2 x i32> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v4i32 = call <4 x i32> @llvm.vector.splice.right.v4i32(<4 x i32> poison, <4 x i32> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v2f32 = call <2 x float> @llvm.vector.splice.right.v2f32(<2 x float> poison, <2 x float> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v4f32 = call <4 x float> @llvm.vector.splice.right.v4f32(<4 x float> poison, <4 x float> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v2i64 = call <2 x i64> @llvm.vector.splice.right.v2i64(<2 x i64> poison, <2 x i64> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %v8i32 = call <8 x i32> @llvm.vector.splice.right.v8i32(<8 x i32> poison, <8 x i32> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %v16i16 = call <16 x i16> @llvm.vector.splice.right.v16i16(<16 x i16> poison, <16 x i16> poison, i32 1)
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; MVE-LABEL: 'splice_right_1'
@@ -50,17 +50,17 @@ define void @splice_right_1() {
 
 define void @splice_right_2() {
 ; NEON-LABEL: 'splice_right_2'
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %v8i8 = call <8 x i8> @llvm.vector.splice.right.v8i8(<8 x i8> poison, <8 x i8> poison, i32 2)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 2)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %v4i16 = call <4 x i16> @llvm.vector.splice.right.v4i16(<4 x i16> poison, <4 x i16> poison, i32 2)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %v8i16 = call <8 x i16> @llvm.vector.splice.right.v8i16(<8 x i16> poison, <8 x i16> poison, i32 2)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %v2i32 = call <2 x i32> @llvm.vector.splice.right.v2i32(<2 x i32> poison, <2 x i32> poison, i32 2)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %v4i32 = call <4 x i32> @llvm.vector.splice.right.v4i32(<4 x i32> poison, <4 x i32> poison, i32 2)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 8 for instruction: %v2f32 = call <2 x float> @llvm.vector.splice.right.v2f32(<2 x float> poison, <2 x float> poison, i32 2)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %v4f32 = call <4 x float> @llvm.vector.splice.right.v4f32(<4 x float> poison, <4 x float> poison, i32 2)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %v2i64 = call <2 x i64> @llvm.vector.splice.right.v2i64(<2 x i64> poison, <2 x i64> poison, i32 2)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %v8i32 = call <8 x i32> @llvm.vector.splice.right.v8i32(<8 x i32> poison, <8 x i32> poison, i32 2)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %v16i16 = call <16 x i16> @llvm.vector.splice.right.v16i16(<16 x i16> poison, <16 x i16> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v8i8 = call <8 x i8> @llvm.vector.splice.right.v8i8(<8 x i8> poison, <8 x i8> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v4i16 = call <4 x i16> @llvm.vector.splice.right.v4i16(<4 x i16> poison, <4 x i16> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v8i16 = call <8 x i16> @llvm.vector.splice.right.v8i16(<8 x i16> poison, <8 x i16> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v2i32 = call <2 x i32> @llvm.vector.splice.right.v2i32(<2 x i32> poison, <2 x i32> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v4i32 = call <4 x i32> @llvm.vector.splice.right.v4i32(<4 x i32> poison, <4 x i32> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v2f32 = call <2 x float> @llvm.vector.splice.right.v2f32(<2 x float> poison, <2 x float> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v4f32 = call <4 x float> @llvm.vector.splice.right.v4f32(<4 x float> poison, <4 x float> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v2i64 = call <2 x i64> @llvm.vector.splice.right.v2i64(<2 x i64> poison, <2 x i64> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %v8i32 = call <8 x i32> @llvm.vector.splice.right.v8i32(<8 x i32> poison, <8 x i32> poison, i32 2)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %v16i16 = call <16 x i16> @llvm.vector.splice.right.v16i16(<16 x i16> poison, <16 x i16> poison, i32 2)
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; MVE-LABEL: 'splice_right_2'
@@ -93,17 +93,17 @@ define void @splice_right_2() {
 
 define void @splice_left_1() {
 ; NEON-LABEL: 'splice_left_1'
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %v8i8 = call <8 x i8> @llvm.vector.splice.left.v8i8(<8 x i8> poison, <8 x i8> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %v16i8 = call <16 x i8> @llvm.vector.splice.left.v16i8(<16 x i8> poison, <16 x i8> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %v4i16 = call <4 x i16> @llvm.vector.splice.left.v4i16(<4 x i16> poison, <4 x i16> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %v8i16 = call <8 x i16> @llvm.vector.splice.left.v8i16(<8 x i16> poison, <8 x i16> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %v2i32 = call <2 x i32> @llvm.vector.splice.left.v2i32(<2 x i32> poison, <2 x i32> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %v4i32 = call <4 x i32> @llvm.vector.splice.left.v4i32(<4 x i32> poison, <4 x i32> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 8 for instruction: %v2f32 = call <2 x float> @llvm.vector.splice.left.v2f32(<2 x float> poison, <2 x float> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %v4f32 = call <4 x float> @llvm.vector.splice.left.v4f32(<4 x float> poison, <4 x float> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %v2i64 = call <2 x i64> @llvm.vector.splice.left.v2i64(<2 x i64> poison, <2 x i64> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %v8i32 = call <8 x i32> @llvm.vector.splice.left.v8i32(<8 x i32> poison, <8 x i32> poison, i32 1)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 96 for instruction: %v16i16 = call <16 x i16> @llvm.vector.splice.left.v16i16(<16 x i16> poison, <16 x i16> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v8i8 = call <8 x i8> @llvm.vector.splice.left.v8i8(<8 x i8> poison, <8 x i8> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v16i8 = call <16 x i8> @llvm.vector.splice.left.v16i8(<16 x i8> poison, <16 x i8> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v4i16 = call <4 x i16> @llvm.vector.splice.left.v4i16(<4 x i16> poison, <4 x i16> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v8i16 = call <8 x i16> @llvm.vector.splice.left.v8i16(<8 x i16> poison, <8 x i16> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v2i32 = call <2 x i32> @llvm.vector.splice.left.v2i32(<2 x i32> poison, <2 x i32> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v4i32 = call <4 x i32> @llvm.vector.splice.left.v4i32(<4 x i32> poison, <4 x i32> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v2f32 = call <2 x float> @llvm.vector.splice.left.v2f32(<2 x float> poison, <2 x float> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v4f32 = call <4 x float> @llvm.vector.splice.left.v4f32(<4 x float> poison, <4 x float> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v2i64 = call <2 x i64> @llvm.vector.splice.left.v2i64(<2 x i64> poison, <2 x i64> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %v8i32 = call <8 x i32> @llvm.vector.splice.left.v8i32(<8 x i32> poison, <8 x i32> poison, i32 1)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %v16i16 = call <16 x i16> @llvm.vector.splice.left.v16i16(<16 x i16> poison, <16 x i16> poison, i32 1)
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; MVE-LABEL: 'splice_left_1'
@@ -141,7 +141,7 @@ define void @splice_odd() {
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 36 for instruction: %v6i16 = call <6 x i16> @llvm.vector.splice.right.v6i16(<6 x i16> poison, <6 x i16> poison, i32 1)
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 18 for instruction: %v3i32_mask = shufflevector <3 x i32> poison, <3 x i32> poison, <3 x i32> <i32 2, i32 3, i32 4>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 36 for instruction: %v6i16_mask = shufflevector <6 x i16> poison, <6 x i16> poison, <6 x i32> <i32 5, i32 6, i32 7, i32 8, i32 9, i32 10>
-; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %v8i16_mask = shufflevector <8 x i16> poison, <8 x i16> poison, <8 x i32> <i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %v8i16_mask = shufflevector <8 x i16> poison, <8 x i16> poison, <8 x i32> <i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8>
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; MVE-LABEL: 'splice_odd'
