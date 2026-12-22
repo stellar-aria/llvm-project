@@ -1242,6 +1242,28 @@ InstructionCost ARMTTIImpl::getMemcpyCost(const Instruction *I) const {
   return NumOps;
 }
 
+/// Return true if each RegElts-sized part of Mask selects a whole aligned
+/// RegElts-sized part of a source, or nothing.
+static bool isWholeRegisterMask(ArrayRef<int> Mask, unsigned RegElts) {
+  for (unsigned Reg = 0; Reg < Mask.size(); Reg += RegElts) {
+    int Base = -1;
+    for (unsigned I = 0; I < RegElts; ++I) {
+      int M = Mask[Reg + I];
+      if (M < 0)
+        continue;
+      if (Base < 0) {
+        Base = M - I;
+        // Base must start a register of one source.
+        if (Base < 0 || Base % RegElts != 0)
+          return false;
+      } else if (M != Base + (int)I) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 /// Return true if each register of the result of a shuffle is a whole register
 /// of one of its sources, so that the shuffle only renames registers: for
 /// example the high half of a vector split across two Q registers, the low D
@@ -1280,23 +1302,34 @@ bool ARMTTIImpl::isNEONWholeRegisterShuffle(TTI::ShuffleKind Kind,
   if (Mask.size() != NumDstElts)
     return false;
 
-  for (unsigned Reg = 0; Reg < NumDstElts; Reg += RegElts) {
-    int Base = -1;
-    for (unsigned I = 0; I < RegElts; ++I) {
-      int M = Mask[Reg + I];
-      if (M < 0)
-        continue;
-      if (Base < 0) {
-        Base = M - I;
-        // Base must start a register of one source.
-        if (Base < 0 || Base % RegElts != 0)
-          return false;
-      } else if (M != Base + (int)I) {
-        return false;
-      }
-    }
+  return isWholeRegisterMask(Mask, RegElts);
+}
+
+/// Return true if each D register of the result of a shuffle into Q registers
+/// is a whole D register of one of its sources, such as a concatenation of two
+/// D registers, so that the shuffle is one move per Q register at most.
+bool ARMTTIImpl::isNEONWholeDRegisterShuffle(VectorType *DstTy,
+                                             VectorType *SrcTy,
+                                             ArrayRef<int> Mask) const {
+  auto *FixedSrcTy = dyn_cast<FixedVectorType>(SrcTy);
+  auto *FixedDstTy = dyn_cast<FixedVectorType>(DstTy);
+  if (!FixedSrcTy || !FixedDstTy || Mask.empty() ||
+      Mask.size() != FixedDstTy->getNumElements())
+    return false;
+  // Both types must be held in D or Q registers without promotion.
+  unsigned EltBits = DstTy->getScalarSizeInBits();
+  for (VectorType *Ty : {SrcTy, DstTy}) {
+    MVT RegVT = getTypeLegalizationCost(Ty).second;
+    if (!RegVT.isVector() || RegVT.getScalarSizeInBits() != EltBits)
+      return false;
   }
-  return true;
+  if (64 % EltBits != 0)
+    return false;
+  unsigned DElts = 64 / EltBits;
+  if (FixedSrcTy->getNumElements() % DElts != 0 ||
+      FixedDstTy->getNumElements() % DElts != 0)
+    return false;
+  return isWholeRegisterMask(Mask, DElts);
 }
 
 InstructionCost ARMTTIImpl::getShuffleCost(
@@ -1315,6 +1348,9 @@ InstructionCost ARMTTIImpl::getShuffleCost(
   if (ST->hasNEON() &&
       isNEONWholeRegisterShuffle(Kind, DstTy, SrcTy, Mask, Index, SubTp))
     return 0;
+  // Moving whole D registers into Q registers is at most a VMOV each.
+  if (ST->hasNEON() && isNEONWholeDRegisterShuffle(DstTy, SrcTy, Mask))
+    return getTypeLegalizationCost(DstTy).first;
   // Treat extractsubvector as single op permutation.
   bool IsExtractSubvector = Kind == TTI::SK_ExtractSubvector;
   if (IsExtractSubvector)

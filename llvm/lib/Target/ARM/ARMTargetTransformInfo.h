@@ -179,6 +179,8 @@ public:
   bool isNEONWholeRegisterShuffle(TTI::ShuffleKind Kind, VectorType *DstTy,
                                   VectorType *SrcTy, ArrayRef<int> Mask,
                                   int Index, VectorType *SubTp) const;
+  bool isNEONWholeDRegisterShuffle(VectorType *DstTy, VectorType *SrcTy,
+                                   ArrayRef<int> Mask) const;
 
   InstructionCost
   getShuffleCost(TTI::ShuffleKind Kind, VectorType *DstTy, VectorType *SrcTy,
