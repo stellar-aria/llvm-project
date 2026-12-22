@@ -3292,6 +3292,39 @@ def t2SMLADX  : T2DualHalfMulAdd<0b010, 0b0001, "smladx", int_arm_smladx>;
 def t2SMLSD   : T2DualHalfMulAdd<0b100, 0b0000, "smlsd", int_arm_smlsd>;
 def t2SMLSDX  : T2DualHalfMulAdd<0b100, 0b0001, "smlsdx", int_arm_smlsdx>;
 
+// Dual 16-bit multiplies of int16 pairs packed in registers: the sum or
+// difference of the bottom and top products (or the crossed products), with
+// an optional accumulator. The sums wrap like the dual multiply; it only
+// also sets the Q flag.
+def : Thumb2DSPPat<(add (bb_mul rGPR:$a, rGPR:$b), (tt_mul rGPR:$a, rGPR:$b)),
+                    (t2SMUAD rGPR:$a, rGPR:$b)>;
+def : Thumb2DSPPat<(add (bt_mul rGPR:$a, rGPR:$b), (tb_mul rGPR:$a, rGPR:$b)),
+                    (t2SMUADX rGPR:$a, rGPR:$b)>;
+def : Thumb2DSPPat<(sub (bb_mul rGPR:$a, rGPR:$b), (tt_mul rGPR:$a, rGPR:$b)),
+                    (t2SMUSD rGPR:$a, rGPR:$b)>;
+def : Thumb2DSPPat<(sub (bt_mul rGPR:$a, rGPR:$b), (tb_mul rGPR:$a, rGPR:$b)),
+                    (t2SMUSDX rGPR:$a, rGPR:$b)>;
+def : Thumb2DSPPat<(add rGPR:$acc, (add (bb_mul rGPR:$a, rGPR:$b), (tt_mul rGPR:$a, rGPR:$b))),
+                    (t2SMLAD rGPR:$a, rGPR:$b, rGPR:$acc)>;
+def : Thumb2DSPPat<(add (add rGPR:$acc, (bb_mul rGPR:$a, rGPR:$b)), (tt_mul rGPR:$a, rGPR:$b)),
+                    (t2SMLAD rGPR:$a, rGPR:$b, rGPR:$acc)>;
+def : Thumb2DSPPat<(add (add rGPR:$acc, (tt_mul rGPR:$a, rGPR:$b)), (bb_mul rGPR:$a, rGPR:$b)),
+                    (t2SMLAD rGPR:$a, rGPR:$b, rGPR:$acc)>;
+def : Thumb2DSPPat<(add rGPR:$acc, (add (bt_mul rGPR:$a, rGPR:$b), (tb_mul rGPR:$a, rGPR:$b))),
+                    (t2SMLADX rGPR:$a, rGPR:$b, rGPR:$acc)>;
+def : Thumb2DSPPat<(add (add rGPR:$acc, (bt_mul rGPR:$a, rGPR:$b)), (tb_mul rGPR:$a, rGPR:$b)),
+                    (t2SMLADX rGPR:$a, rGPR:$b, rGPR:$acc)>;
+def : Thumb2DSPPat<(add (add rGPR:$acc, (tb_mul rGPR:$a, rGPR:$b)), (bt_mul rGPR:$a, rGPR:$b)),
+                    (t2SMLADX rGPR:$a, rGPR:$b, rGPR:$acc)>;
+def : Thumb2DSPPat<(add rGPR:$acc, (sub (bb_mul rGPR:$a, rGPR:$b), (tt_mul rGPR:$a, rGPR:$b))),
+                    (t2SMLSD rGPR:$a, rGPR:$b, rGPR:$acc)>;
+def : Thumb2DSPPat<(sub (add rGPR:$acc, (bb_mul rGPR:$a, rGPR:$b)), (tt_mul rGPR:$a, rGPR:$b)),
+                    (t2SMLSD rGPR:$a, rGPR:$b, rGPR:$acc)>;
+def : Thumb2DSPPat<(add rGPR:$acc, (sub (bt_mul rGPR:$a, rGPR:$b), (tb_mul rGPR:$a, rGPR:$b))),
+                    (t2SMLSDX rGPR:$a, rGPR:$b, rGPR:$acc)>;
+def : Thumb2DSPPat<(sub (add rGPR:$acc, (bt_mul rGPR:$a, rGPR:$b)), (tb_mul rGPR:$a, rGPR:$b)),
+                    (t2SMLSDX rGPR:$a, rGPR:$b, rGPR:$acc)>;
+
 class T2DualHalfMulAddLong<bits<3> op22_20, bits<4> op7_4, string opc>
   : T2FourReg_mac<1, op22_20, op7_4,
                   (outs rGPR:$Ra, rGPR:$Rd),

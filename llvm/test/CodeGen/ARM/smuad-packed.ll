@@ -10,14 +10,12 @@
 define i32 @smuad_w(i32 %a, i32 %b) {
 ; ARM-LABEL: smuad_w:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbb r2, r0, r1
-; ARM-NEXT:    smlatt r0, r0, r1, r2
+; ARM-NEXT:    smuad r0, r0, r1
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smuad_w:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    smulbb r2, r0, r1
-; THUMB2-NEXT:    smlatt r0, r0, r1, r2
+; THUMB2-NEXT:    smuad r0, r0, r1
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smuad_w:
@@ -55,18 +53,12 @@ define i32 @smuad_w(i32 %a, i32 %b) {
 define i32 @smusd_w(i32 %a, i32 %b) {
 ; ARM-LABEL: smusd_w:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbb r2, r0, r1
-; ARM-NEXT:    asr r1, r1, #16
-; ARM-NEXT:    asr r0, r0, #16
-; ARM-NEXT:    mls r0, r0, r1, r2
+; ARM-NEXT:    smusd r0, r0, r1
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smusd_w:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    asrs r2, r0, #16
-; THUMB2-NEXT:    asrs r3, r1, #16
-; THUMB2-NEXT:    smulbb r0, r0, r1
-; THUMB2-NEXT:    mls r0, r2, r3, r0
+; THUMB2-NEXT:    smusd r0, r0, r1
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smusd_w:
@@ -104,14 +96,12 @@ define i32 @smusd_w(i32 %a, i32 %b) {
 define i32 @smuadx_w(i32 %a, i32 %b) {
 ; ARM-LABEL: smuadx_w:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbt r2, r0, r1
-; ARM-NEXT:    smlatb r0, r0, r1, r2
+; ARM-NEXT:    smuadx r0, r0, r1
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smuadx_w:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    smulbt r2, r0, r1
-; THUMB2-NEXT:    smlatb r0, r0, r1, r2
+; THUMB2-NEXT:    smuadx r0, r0, r1
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smuadx_w:
@@ -149,18 +139,12 @@ define i32 @smuadx_w(i32 %a, i32 %b) {
 define i32 @smusdx_w(i32 %a, i32 %b) {
 ; ARM-LABEL: smusdx_w:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbt r2, r0, r1
-; ARM-NEXT:    sxth r1, r1
-; ARM-NEXT:    asr r0, r0, #16
-; ARM-NEXT:    mls r0, r0, r1, r2
+; ARM-NEXT:    smusdx r0, r0, r1
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smusdx_w:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    asrs r2, r0, #16
-; THUMB2-NEXT:    sxth r3, r1
-; THUMB2-NEXT:    smulbt r0, r0, r1
-; THUMB2-NEXT:    mls r0, r2, r3, r0
+; THUMB2-NEXT:    smusdx r0, r0, r1
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smusdx_w:
@@ -198,16 +182,12 @@ define i32 @smusdx_w(i32 %a, i32 %b) {
 define i32 @smlad_w(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smlad_w:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbb r3, r0, r1
-; ARM-NEXT:    smlatt r0, r0, r1, r3
-; ARM-NEXT:    add r0, r0, r2
+; ARM-NEXT:    smlad r0, r0, r1, r2
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smlad_w:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    smulbb r3, r0, r1
-; THUMB2-NEXT:    smlatt r0, r0, r1, r3
-; THUMB2-NEXT:    add r0, r2
+; THUMB2-NEXT:    smlad r0, r0, r1, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smlad_w:
@@ -250,16 +230,12 @@ define i32 @smlad_w(i32 %a, i32 %b, i32 %c) {
 define i32 @smlad_w_accfirst(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smlad_w_accfirst:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbb r3, r0, r1
-; ARM-NEXT:    smlatt r0, r0, r1, r3
-; ARM-NEXT:    add r0, r2, r0
+; ARM-NEXT:    smlad r0, r0, r1, r2
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smlad_w_accfirst:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    smulbb r3, r0, r1
-; THUMB2-NEXT:    smlatt r0, r0, r1, r3
-; THUMB2-NEXT:    add r0, r2
+; THUMB2-NEXT:    smlad r0, r0, r1, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smlad_w_accfirst:
@@ -302,20 +278,12 @@ define i32 @smlad_w_accfirst(i32 %a, i32 %b, i32 %c) {
 define i32 @smlsd_w(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smlsd_w:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbb r3, r0, r1
-; ARM-NEXT:    asr r1, r1, #16
-; ARM-NEXT:    asr r0, r0, #16
-; ARM-NEXT:    mls r0, r0, r1, r3
-; ARM-NEXT:    add r0, r0, r2
+; ARM-NEXT:    smlsd r0, r0, r1, r2
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smlsd_w:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    asr.w r12, r0, #16
-; THUMB2-NEXT:    asrs r3, r1, #16
-; THUMB2-NEXT:    smulbb r0, r0, r1
-; THUMB2-NEXT:    mls r0, r12, r3, r0
-; THUMB2-NEXT:    add r0, r2
+; THUMB2-NEXT:    smlsd r0, r0, r1, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smlsd_w:
@@ -358,16 +326,12 @@ define i32 @smlsd_w(i32 %a, i32 %b, i32 %c) {
 define i32 @smladx_w(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smladx_w:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbt r3, r0, r1
-; ARM-NEXT:    smlatb r0, r0, r1, r3
-; ARM-NEXT:    add r0, r0, r2
+; ARM-NEXT:    smladx r0, r0, r1, r2
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smladx_w:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    smulbt r3, r0, r1
-; THUMB2-NEXT:    smlatb r0, r0, r1, r3
-; THUMB2-NEXT:    add r0, r2
+; THUMB2-NEXT:    smladx r0, r0, r1, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smladx_w:
@@ -411,14 +375,12 @@ define i32 @smladx_w(i32 %a, i32 %b, i32 %c) {
 define i32 @smlad_w_chain(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smlad_w_chain:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smlabb r2, r0, r1, r2
-; ARM-NEXT:    smlatt r0, r0, r1, r2
+; ARM-NEXT:    smlad r0, r0, r1, r2
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smlad_w_chain:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    smlabb r2, r0, r1, r2
-; THUMB2-NEXT:    smlatt r0, r0, r1, r2
+; THUMB2-NEXT:    smlad r0, r0, r1, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smlad_w_chain:
@@ -461,20 +423,12 @@ define i32 @smlad_w_chain(i32 %a, i32 %b, i32 %c) {
 define i32 @smlsdx_w(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smlsdx_w:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbt r3, r0, r1
-; ARM-NEXT:    sxth r1, r1
-; ARM-NEXT:    asr r0, r0, #16
-; ARM-NEXT:    mls r0, r0, r1, r3
-; ARM-NEXT:    add r0, r0, r2
+; ARM-NEXT:    smlsdx r0, r0, r1, r2
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smlsdx_w:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    asr.w r12, r0, #16
-; THUMB2-NEXT:    sxth r3, r1
-; THUMB2-NEXT:    smulbt r0, r0, r1
-; THUMB2-NEXT:    mls r0, r12, r3, r0
-; THUMB2-NEXT:    add r0, r2
+; THUMB2-NEXT:    smlsdx r0, r0, r1, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smlsdx_w:
@@ -518,18 +472,12 @@ define i32 @smlsdx_w(i32 %a, i32 %b, i32 %c) {
 define i32 @smlsdx_w_chain(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smlsdx_w_chain:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smlabt r2, r0, r1, r2
-; ARM-NEXT:    sxth r1, r1
-; ARM-NEXT:    asr r0, r0, #16
-; ARM-NEXT:    mls r0, r0, r1, r2
+; ARM-NEXT:    smlsdx r0, r0, r1, r2
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smlsdx_w_chain:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    asr.w r12, r0, #16
-; THUMB2-NEXT:    sxth r3, r1
-; THUMB2-NEXT:    smlabt r0, r0, r1, r2
-; THUMB2-NEXT:    mls r0, r12, r3, r0
+; THUMB2-NEXT:    smlsdx r0, r0, r1, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smlsdx_w_chain:
@@ -572,18 +520,12 @@ define i32 @smlsdx_w_chain(i32 %a, i32 %b, i32 %c) {
 define i32 @smlsd_w_chain(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smlsd_w_chain:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smlabb r2, r0, r1, r2
-; ARM-NEXT:    asr r1, r1, #16
-; ARM-NEXT:    asr r0, r0, #16
-; ARM-NEXT:    mls r0, r0, r1, r2
+; ARM-NEXT:    smlsd r0, r0, r1, r2
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smlsd_w_chain:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    asr.w r12, r0, #16
-; THUMB2-NEXT:    asrs r3, r1, #16
-; THUMB2-NEXT:    smlabb r0, r0, r1, r2
-; THUMB2-NEXT:    mls r0, r12, r3, r0
+; THUMB2-NEXT:    smlsd r0, r0, r1, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smlsd_w_chain:
@@ -626,14 +568,12 @@ define i32 @smlsd_w_chain(i32 %a, i32 %b, i32 %c) {
 define i32 @smladx_w_tb_first(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smladx_w_tb_first:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smlatb r2, r0, r1, r2
-; ARM-NEXT:    smlabt r0, r0, r1, r2
+; ARM-NEXT:    smladx r0, r0, r1, r2
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smladx_w_tb_first:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    smlatb r2, r0, r1, r2
-; THUMB2-NEXT:    smlabt r0, r0, r1, r2
+; THUMB2-NEXT:    smladx r0, r0, r1, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smladx_w_tb_first:
@@ -676,18 +616,12 @@ define i32 @smladx_w_tb_first(i32 %a, i32 %b, i32 %c) {
 define i32 @smusdx_w_swapped(i32 %a, i32 %b) {
 ; ARM-LABEL: smusdx_w_swapped:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smultb r2, r0, r1
-; ARM-NEXT:    asr r1, r1, #16
-; ARM-NEXT:    sxth r0, r0
-; ARM-NEXT:    mls r0, r0, r1, r2
+; ARM-NEXT:    smusdx r0, r1, r0
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smusdx_w_swapped:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    sxth r2, r0
-; THUMB2-NEXT:    asrs r3, r1, #16
-; THUMB2-NEXT:    smultb r0, r0, r1
-; THUMB2-NEXT:    mls r0, r2, r3, r0
+; THUMB2-NEXT:    smusdx r0, r1, r0
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smusdx_w_swapped:

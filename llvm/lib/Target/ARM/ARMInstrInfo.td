@@ -4891,6 +4891,39 @@ def : ARMV6Pat<(int_arm_smusd GPRnopc:$Rn, GPRnopc:$Rm),
 def : ARMV6Pat<(int_arm_smusdx GPRnopc:$Rn, GPRnopc:$Rm),
                (SMUSDX GPRnopc:$Rn, GPRnopc:$Rm)>;
 
+// Dual 16-bit multiplies of int16 pairs packed in registers: the sum or
+// difference of the bottom and top products (or the crossed products), with
+// an optional accumulator. The sums wrap like the dual multiply; it only
+// also sets the Q flag.
+def : ARMV6Pat<(add (bb_mul GPRnopc:$a, GPRnopc:$b), (tt_mul GPRnopc:$a, GPRnopc:$b)),
+                (SMUAD GPRnopc:$a, GPRnopc:$b)>;
+def : ARMV6Pat<(add (bt_mul GPRnopc:$a, GPRnopc:$b), (tb_mul GPRnopc:$a, GPRnopc:$b)),
+                (SMUADX GPRnopc:$a, GPRnopc:$b)>;
+def : ARMV6Pat<(sub (bb_mul GPRnopc:$a, GPRnopc:$b), (tt_mul GPRnopc:$a, GPRnopc:$b)),
+                (SMUSD GPRnopc:$a, GPRnopc:$b)>;
+def : ARMV6Pat<(sub (bt_mul GPRnopc:$a, GPRnopc:$b), (tb_mul GPRnopc:$a, GPRnopc:$b)),
+                (SMUSDX GPRnopc:$a, GPRnopc:$b)>;
+def : ARMV6Pat<(add GPRnopc:$acc, (add (bb_mul GPRnopc:$a, GPRnopc:$b), (tt_mul GPRnopc:$a, GPRnopc:$b))),
+                (SMLAD GPRnopc:$a, GPRnopc:$b, GPRnopc:$acc)>;
+def : ARMV6Pat<(add (add GPRnopc:$acc, (bb_mul GPRnopc:$a, GPRnopc:$b)), (tt_mul GPRnopc:$a, GPRnopc:$b)),
+                (SMLAD GPRnopc:$a, GPRnopc:$b, GPRnopc:$acc)>;
+def : ARMV6Pat<(add (add GPRnopc:$acc, (tt_mul GPRnopc:$a, GPRnopc:$b)), (bb_mul GPRnopc:$a, GPRnopc:$b)),
+                (SMLAD GPRnopc:$a, GPRnopc:$b, GPRnopc:$acc)>;
+def : ARMV6Pat<(add GPRnopc:$acc, (add (bt_mul GPRnopc:$a, GPRnopc:$b), (tb_mul GPRnopc:$a, GPRnopc:$b))),
+                (SMLADX GPRnopc:$a, GPRnopc:$b, GPRnopc:$acc)>;
+def : ARMV6Pat<(add (add GPRnopc:$acc, (bt_mul GPRnopc:$a, GPRnopc:$b)), (tb_mul GPRnopc:$a, GPRnopc:$b)),
+                (SMLADX GPRnopc:$a, GPRnopc:$b, GPRnopc:$acc)>;
+def : ARMV6Pat<(add (add GPRnopc:$acc, (tb_mul GPRnopc:$a, GPRnopc:$b)), (bt_mul GPRnopc:$a, GPRnopc:$b)),
+                (SMLADX GPRnopc:$a, GPRnopc:$b, GPRnopc:$acc)>;
+def : ARMV6Pat<(add GPRnopc:$acc, (sub (bb_mul GPRnopc:$a, GPRnopc:$b), (tt_mul GPRnopc:$a, GPRnopc:$b))),
+                (SMLSD GPRnopc:$a, GPRnopc:$b, GPRnopc:$acc)>;
+def : ARMV6Pat<(sub (add GPRnopc:$acc, (bb_mul GPRnopc:$a, GPRnopc:$b)), (tt_mul GPRnopc:$a, GPRnopc:$b)),
+                (SMLSD GPRnopc:$a, GPRnopc:$b, GPRnopc:$acc)>;
+def : ARMV6Pat<(add GPRnopc:$acc, (sub (bt_mul GPRnopc:$a, GPRnopc:$b), (tb_mul GPRnopc:$a, GPRnopc:$b))),
+                (SMLSDX GPRnopc:$a, GPRnopc:$b, GPRnopc:$acc)>;
+def : ARMV6Pat<(sub (add GPRnopc:$acc, (bt_mul GPRnopc:$a, GPRnopc:$b)), (tb_mul GPRnopc:$a, GPRnopc:$b)),
+                (SMLSDX GPRnopc:$a, GPRnopc:$b, GPRnopc:$acc)>;
+
 //===----------------------------------------------------------------------===//
 //  Division Instructions (ARMv7-A with virtualization extension)
 //
