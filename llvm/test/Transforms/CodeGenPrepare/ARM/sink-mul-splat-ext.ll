@@ -396,3 +396,355 @@ then:
 else:
   ret <4 x i32> zeroinitializer
 }
+
+; The other operand can also be an add or sub of two extends of the same kind,
+; which selection distributes into VMULL and VMLAL/VMLSL.
+
+define <4 x i32> @sink_splat_sub_sext(<4 x i16> %a, <4 x i16> %b, i16 %g, i1 %c) {
+; CHECK-LABEL: define <4 x i32> @sink_splat_sub_sext(
+; CHECK-SAME: <4 x i16> [[A:%.*]], <4 x i16> [[B:%.*]], i16 [[G:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[E:%.*]] = sext i16 [[G]] to i32
+; CHECK-NEXT:    [[I:%.*]] = insertelement <4 x i32> poison, i32 [[E]], i64 0
+; CHECK-NEXT:    [[SP:%.*]] = shufflevector <4 x i32> [[I]], <4 x i32> poison, <4 x i32> zeroinitializer
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[EA:%.*]] = sext <4 x i16> [[A]] to <4 x i32>
+; CHECK-NEXT:    [[EB:%.*]] = sext <4 x i16> [[B]] to <4 x i32>
+; CHECK-NEXT:    [[D:%.*]] = sub <4 x i32> [[EB]], [[EA]]
+; CHECK-NEXT:    [[M:%.*]] = mul <4 x i32> [[D]], [[SP]]
+; CHECK-NEXT:    ret <4 x i32> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <4 x i32> zeroinitializer
+;
+entry:
+  %e = sext i16 %g to i32
+  %i = insertelement <4 x i32> poison, i32 %e, i64 0
+  %sp = shufflevector <4 x i32> %i, <4 x i32> poison, <4 x i32> zeroinitializer
+  br i1 %c, label %then, label %else
+then:
+  %ea = sext <4 x i16> %a to <4 x i32>
+  %eb = sext <4 x i16> %b to <4 x i32>
+  %d = sub <4 x i32> %eb, %ea
+  %m = mul <4 x i32> %d, %sp
+  ret <4 x i32> %m
+else:
+  ret <4 x i32> zeroinitializer
+}
+
+define <4 x i32> @sink_splat_sub_sext_lhs(<4 x i16> %a, <4 x i16> %b, i16 %g, i1 %c) {
+; CHECK-LABEL: define <4 x i32> @sink_splat_sub_sext_lhs(
+; CHECK-SAME: <4 x i16> [[A:%.*]], <4 x i16> [[B:%.*]], i16 [[G:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[E:%.*]] = sext i16 [[G]] to i32
+; CHECK-NEXT:    [[I:%.*]] = insertelement <4 x i32> poison, i32 [[E]], i64 0
+; CHECK-NEXT:    [[SP:%.*]] = shufflevector <4 x i32> [[I]], <4 x i32> poison, <4 x i32> zeroinitializer
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[EA:%.*]] = sext <4 x i16> [[A]] to <4 x i32>
+; CHECK-NEXT:    [[EB:%.*]] = sext <4 x i16> [[B]] to <4 x i32>
+; CHECK-NEXT:    [[D:%.*]] = sub <4 x i32> [[EB]], [[EA]]
+; CHECK-NEXT:    [[M:%.*]] = mul <4 x i32> [[SP]], [[D]]
+; CHECK-NEXT:    ret <4 x i32> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <4 x i32> zeroinitializer
+;
+entry:
+  %e = sext i16 %g to i32
+  %i = insertelement <4 x i32> poison, i32 %e, i64 0
+  %sp = shufflevector <4 x i32> %i, <4 x i32> poison, <4 x i32> zeroinitializer
+  br i1 %c, label %then, label %else
+then:
+  %ea = sext <4 x i16> %a to <4 x i32>
+  %eb = sext <4 x i16> %b to <4 x i32>
+  %d = sub <4 x i32> %eb, %ea
+  %m = mul <4 x i32> %sp, %d
+  ret <4 x i32> %m
+else:
+  ret <4 x i32> zeroinitializer
+}
+
+define <4 x i32> @sink_splat_add_zext(<4 x i16> %a, <4 x i16> %b, i16 %g, i1 %c) {
+; CHECK-LABEL: define <4 x i32> @sink_splat_add_zext(
+; CHECK-SAME: <4 x i16> [[A:%.*]], <4 x i16> [[B:%.*]], i16 [[G:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[E:%.*]] = zext i16 [[G]] to i32
+; CHECK-NEXT:    [[I:%.*]] = insertelement <4 x i32> poison, i32 [[E]], i64 0
+; CHECK-NEXT:    [[SP:%.*]] = shufflevector <4 x i32> [[I]], <4 x i32> poison, <4 x i32> zeroinitializer
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[EA:%.*]] = zext <4 x i16> [[A]] to <4 x i32>
+; CHECK-NEXT:    [[EB:%.*]] = zext <4 x i16> [[B]] to <4 x i32>
+; CHECK-NEXT:    [[D:%.*]] = add <4 x i32> [[EB]], [[EA]]
+; CHECK-NEXT:    [[M:%.*]] = mul <4 x i32> [[D]], [[SP]]
+; CHECK-NEXT:    ret <4 x i32> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <4 x i32> zeroinitializer
+;
+entry:
+  %e = zext i16 %g to i32
+  %i = insertelement <4 x i32> poison, i32 %e, i64 0
+  %sp = shufflevector <4 x i32> %i, <4 x i32> poison, <4 x i32> zeroinitializer
+  br i1 %c, label %then, label %else
+then:
+  %ea = zext <4 x i16> %a to <4 x i32>
+  %eb = zext <4 x i16> %b to <4 x i32>
+  %d = add <4 x i32> %eb, %ea
+  %m = mul <4 x i32> %d, %sp
+  ret <4 x i32> %m
+else:
+  ret <4 x i32> zeroinitializer
+}
+
+define <2 x i64> @sink_splat_add_zext_i64(<2 x i32> %a, <2 x i32> %b, i32 %g, i1 %c) {
+; CHECK-LABEL: define <2 x i64> @sink_splat_add_zext_i64(
+; CHECK-SAME: <2 x i32> [[A:%.*]], <2 x i32> [[B:%.*]], i32 [[G:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[E:%.*]] = zext i32 [[G]] to i64
+; CHECK-NEXT:    [[I:%.*]] = insertelement <2 x i64> poison, i64 [[E]], i64 0
+; CHECK-NEXT:    [[SP:%.*]] = shufflevector <2 x i64> [[I]], <2 x i64> poison, <2 x i32> zeroinitializer
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[EA:%.*]] = zext <2 x i32> [[A]] to <2 x i64>
+; CHECK-NEXT:    [[EB:%.*]] = zext <2 x i32> [[B]] to <2 x i64>
+; CHECK-NEXT:    [[D:%.*]] = add <2 x i64> [[EB]], [[EA]]
+; CHECK-NEXT:    [[M:%.*]] = mul <2 x i64> [[D]], [[SP]]
+; CHECK-NEXT:    ret <2 x i64> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <2 x i64> zeroinitializer
+;
+entry:
+  %e = zext i32 %g to i64
+  %i = insertelement <2 x i64> poison, i64 %e, i64 0
+  %sp = shufflevector <2 x i64> %i, <2 x i64> poison, <2 x i32> zeroinitializer
+  br i1 %c, label %then, label %else
+then:
+  %ea = zext <2 x i32> %a to <2 x i64>
+  %eb = zext <2 x i32> %b to <2 x i64>
+  %d = add <2 x i64> %eb, %ea
+  %m = mul <2 x i64> %d, %sp
+  ret <2 x i64> %m
+else:
+  ret <2 x i64> zeroinitializer
+}
+
+define <4 x i32> @no_sink_sub_mixed_ext(<4 x i16> %a, <4 x i16> %b, i16 %g, i1 %c) {
+; CHECK-LABEL: define <4 x i32> @no_sink_sub_mixed_ext(
+; CHECK-SAME: <4 x i16> [[A:%.*]], <4 x i16> [[B:%.*]], i16 [[G:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[E:%.*]] = sext i16 [[G]] to i32
+; CHECK-NEXT:    [[I:%.*]] = insertelement <4 x i32> poison, i32 [[E]], i64 0
+; CHECK-NEXT:    [[SP:%.*]] = shufflevector <4 x i32> [[I]], <4 x i32> poison, <4 x i32> zeroinitializer
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[EA:%.*]] = sext <4 x i16> [[A]] to <4 x i32>
+; CHECK-NEXT:    [[EB:%.*]] = zext <4 x i16> [[B]] to <4 x i32>
+; CHECK-NEXT:    [[D:%.*]] = sub <4 x i32> [[EB]], [[EA]]
+; CHECK-NEXT:    [[M:%.*]] = mul <4 x i32> [[D]], [[SP]]
+; CHECK-NEXT:    ret <4 x i32> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <4 x i32> zeroinitializer
+;
+entry:
+  %e = sext i16 %g to i32
+  %i = insertelement <4 x i32> poison, i32 %e, i64 0
+  %sp = shufflevector <4 x i32> %i, <4 x i32> poison, <4 x i32> zeroinitializer
+  br i1 %c, label %then, label %else
+then:
+  %ea = sext <4 x i16> %a to <4 x i32>
+  %eb = zext <4 x i16> %b to <4 x i32>
+  %d = sub <4 x i32> %eb, %ea
+  %m = mul <4 x i32> %d, %sp
+  ret <4 x i32> %m
+else:
+  ret <4 x i32> zeroinitializer
+}
+
+define <4 x i32> @no_sink_sub_splat_other_kind(<4 x i16> %a, <4 x i16> %b, i16 %g, i1 %c) {
+; CHECK-LABEL: define <4 x i32> @no_sink_sub_splat_other_kind(
+; CHECK-SAME: <4 x i16> [[A:%.*]], <4 x i16> [[B:%.*]], i16 [[G:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[E:%.*]] = zext i16 [[G]] to i32
+; CHECK-NEXT:    [[I:%.*]] = insertelement <4 x i32> poison, i32 [[E]], i64 0
+; CHECK-NEXT:    [[SP:%.*]] = shufflevector <4 x i32> [[I]], <4 x i32> poison, <4 x i32> zeroinitializer
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[EA:%.*]] = sext <4 x i16> [[A]] to <4 x i32>
+; CHECK-NEXT:    [[EB:%.*]] = sext <4 x i16> [[B]] to <4 x i32>
+; CHECK-NEXT:    [[D:%.*]] = sub <4 x i32> [[EB]], [[EA]]
+; CHECK-NEXT:    [[M:%.*]] = mul <4 x i32> [[D]], [[SP]]
+; CHECK-NEXT:    ret <4 x i32> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <4 x i32> zeroinitializer
+;
+entry:
+  %e = zext i16 %g to i32
+  %i = insertelement <4 x i32> poison, i32 %e, i64 0
+  %sp = shufflevector <4 x i32> %i, <4 x i32> poison, <4 x i32> zeroinitializer
+  br i1 %c, label %then, label %else
+then:
+  %ea = sext <4 x i16> %a to <4 x i32>
+  %eb = sext <4 x i16> %b to <4 x i32>
+  %d = sub <4 x i32> %eb, %ea
+  %m = mul <4 x i32> %d, %sp
+  ret <4 x i32> %m
+else:
+  ret <4 x i32> zeroinitializer
+}
+
+define <4 x i32> @no_sink_sub_not_doubling(<4 x i8> %a, <4 x i8> %b, i16 %g, i1 %c) {
+; CHECK-LABEL: define <4 x i32> @no_sink_sub_not_doubling(
+; CHECK-SAME: <4 x i8> [[A:%.*]], <4 x i8> [[B:%.*]], i16 [[G:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[E:%.*]] = sext i16 [[G]] to i32
+; CHECK-NEXT:    [[I:%.*]] = insertelement <4 x i32> poison, i32 [[E]], i64 0
+; CHECK-NEXT:    [[SP:%.*]] = shufflevector <4 x i32> [[I]], <4 x i32> poison, <4 x i32> zeroinitializer
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[EA:%.*]] = sext <4 x i8> [[A]] to <4 x i32>
+; CHECK-NEXT:    [[EB:%.*]] = sext <4 x i8> [[B]] to <4 x i32>
+; CHECK-NEXT:    [[D:%.*]] = sub <4 x i32> [[EB]], [[EA]]
+; CHECK-NEXT:    [[M:%.*]] = mul <4 x i32> [[D]], [[SP]]
+; CHECK-NEXT:    ret <4 x i32> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <4 x i32> zeroinitializer
+;
+entry:
+  %e = sext i16 %g to i32
+  %i = insertelement <4 x i32> poison, i32 %e, i64 0
+  %sp = shufflevector <4 x i32> %i, <4 x i32> poison, <4 x i32> zeroinitializer
+  br i1 %c, label %then, label %else
+then:
+  %ea = sext <4 x i8> %a to <4 x i32>
+  %eb = sext <4 x i8> %b to <4 x i32>
+  %d = sub <4 x i32> %eb, %ea
+  %m = mul <4 x i32> %d, %sp
+  ret <4 x i32> %m
+else:
+  ret <4 x i32> zeroinitializer
+}
+
+define <4 x i32> @no_sink_sub_not_ext(<4 x i32> %a, <4 x i16> %b, i16 %g, i1 %c) {
+; CHECK-LABEL: define <4 x i32> @no_sink_sub_not_ext(
+; CHECK-SAME: <4 x i32> [[A:%.*]], <4 x i16> [[B:%.*]], i16 [[G:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[E:%.*]] = sext i16 [[G]] to i32
+; CHECK-NEXT:    [[I:%.*]] = insertelement <4 x i32> poison, i32 [[E]], i64 0
+; CHECK-NEXT:    [[SP:%.*]] = shufflevector <4 x i32> [[I]], <4 x i32> poison, <4 x i32> zeroinitializer
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[EB:%.*]] = sext <4 x i16> [[B]] to <4 x i32>
+; CHECK-NEXT:    [[D:%.*]] = sub <4 x i32> [[EB]], [[A]]
+; CHECK-NEXT:    [[M:%.*]] = mul <4 x i32> [[D]], [[SP]]
+; CHECK-NEXT:    ret <4 x i32> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <4 x i32> zeroinitializer
+;
+entry:
+  %e = sext i16 %g to i32
+  %i = insertelement <4 x i32> poison, i32 %e, i64 0
+  %sp = shufflevector <4 x i32> %i, <4 x i32> poison, <4 x i32> zeroinitializer
+  br i1 %c, label %then, label %else
+then:
+  %eb = sext <4 x i16> %b to <4 x i32>
+  %d = sub <4 x i32> %eb, %a
+  %m = mul <4 x i32> %d, %sp
+  ret <4 x i32> %m
+else:
+  ret <4 x i32> zeroinitializer
+}
+
+define <4 x i32> @no_sink_mul_not_addsub(<4 x i16> %a, <4 x i16> %b, i16 %g, i1 %c) {
+; CHECK-LABEL: define <4 x i32> @no_sink_mul_not_addsub(
+; CHECK-SAME: <4 x i16> [[A:%.*]], <4 x i16> [[B:%.*]], i16 [[G:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[E:%.*]] = sext i16 [[G]] to i32
+; CHECK-NEXT:    [[I:%.*]] = insertelement <4 x i32> poison, i32 [[E]], i64 0
+; CHECK-NEXT:    [[SP:%.*]] = shufflevector <4 x i32> [[I]], <4 x i32> poison, <4 x i32> zeroinitializer
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[EA:%.*]] = sext <4 x i16> [[A]] to <4 x i32>
+; CHECK-NEXT:    [[EB:%.*]] = sext <4 x i16> [[B]] to <4 x i32>
+; CHECK-NEXT:    [[D:%.*]] = xor <4 x i32> [[EB]], [[EA]]
+; CHECK-NEXT:    [[M:%.*]] = mul <4 x i32> [[D]], [[SP]]
+; CHECK-NEXT:    ret <4 x i32> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <4 x i32> zeroinitializer
+;
+entry:
+  %e = sext i16 %g to i32
+  %i = insertelement <4 x i32> poison, i32 %e, i64 0
+  %sp = shufflevector <4 x i32> %i, <4 x i32> poison, <4 x i32> zeroinitializer
+  br i1 %c, label %then, label %else
+then:
+  %ea = sext <4 x i16> %a to <4 x i32>
+  %eb = sext <4 x i16> %b to <4 x i32>
+  %d = xor <4 x i32> %eb, %ea
+  %m = mul <4 x i32> %d, %sp
+  ret <4 x i32> %m
+else:
+  ret <4 x i32> zeroinitializer
+}
+
+; Negative: the sub is in another block, so selection can't distribute the
+; multiply over it.
+define <4 x i32> @no_sink_sub_other_block(<4 x i16> %a, <4 x i16> %b, i16 %g, i1 %c) {
+; CHECK-LABEL: define <4 x i32> @no_sink_sub_other_block(
+; CHECK-SAME: <4 x i16> [[A:%.*]], <4 x i16> [[B:%.*]], i16 [[G:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[E:%.*]] = sext i16 [[G]] to i32
+; CHECK-NEXT:    [[I:%.*]] = insertelement <4 x i32> poison, i32 [[E]], i64 0
+; CHECK-NEXT:    [[SP:%.*]] = shufflevector <4 x i32> [[I]], <4 x i32> poison, <4 x i32> zeroinitializer
+; CHECK-NEXT:    [[EA:%.*]] = sext <4 x i16> [[A]] to <4 x i32>
+; CHECK-NEXT:    [[EB:%.*]] = sext <4 x i16> [[B]] to <4 x i32>
+; CHECK-NEXT:    [[D:%.*]] = sub <4 x i32> [[EB]], [[EA]]
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[M:%.*]] = mul <4 x i32> [[D]], [[SP]]
+; CHECK-NEXT:    ret <4 x i32> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <4 x i32> zeroinitializer
+;
+entry:
+  %e = sext i16 %g to i32
+  %i = insertelement <4 x i32> poison, i32 %e, i64 0
+  %sp = shufflevector <4 x i32> %i, <4 x i32> poison, <4 x i32> zeroinitializer
+  %ea = sext <4 x i16> %a to <4 x i32>
+  %eb = sext <4 x i16> %b to <4 x i32>
+  %d = sub <4 x i32> %eb, %ea
+  br i1 %c, label %then, label %else
+then:
+  %m = mul <4 x i32> %d, %sp
+  ret <4 x i32> %m
+else:
+  ret <4 x i32> zeroinitializer
+}
+
+; Negative: both operands are subs of extends and neither is a splat.
+define <4 x i32> @no_sink_sub_both(<4 x i16> %a, <4 x i16> %b, i1 %c) {
+; CHECK-LABEL: define <4 x i32> @no_sink_sub_both(
+; CHECK-SAME: <4 x i16> [[A:%.*]], <4 x i16> [[B:%.*]], i1 [[C:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[ELSE:.*]]
+; CHECK:       [[THEN]]:
+; CHECK-NEXT:    [[EA:%.*]] = sext <4 x i16> [[A]] to <4 x i32>
+; CHECK-NEXT:    [[EB:%.*]] = sext <4 x i16> [[B]] to <4 x i32>
+; CHECK-NEXT:    [[D0:%.*]] = sub <4 x i32> [[EB]], [[EA]]
+; CHECK-NEXT:    [[D1:%.*]] = sub <4 x i32> [[EA]], [[EB]]
+; CHECK-NEXT:    [[M:%.*]] = mul <4 x i32> [[D0]], [[D1]]
+; CHECK-NEXT:    ret <4 x i32> [[M]]
+; CHECK:       [[ELSE]]:
+; CHECK-NEXT:    ret <4 x i32> zeroinitializer
+;
+entry:
+  br i1 %c, label %then, label %else
+then:
+  %ea = sext <4 x i16> %a to <4 x i32>
+  %eb = sext <4 x i16> %b to <4 x i32>
+  %d0 = sub <4 x i32> %eb, %ea
+  %d1 = sub <4 x i32> %ea, %eb
+  %m = mul <4 x i32> %d0, %d1
+  ret <4 x i32> %m
+else:
+  ret <4 x i32> zeroinitializer
+}

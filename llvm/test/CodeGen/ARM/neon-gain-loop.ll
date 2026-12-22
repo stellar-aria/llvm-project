@@ -626,3 +626,95 @@ loop:
 exit:
   ret void
 }
+
+; lerp: a + (((b - a) * t) >> 15), the gain multiplying a difference of extends.
+define void @lerp_q15(ptr %pa, ptr %pb, ptr %pd, i16 %t, i32 %n) {
+; CHECK-LABEL: lerp_q15:
+; CHECK:       @ %bb.0: @ %entry
+; CHECK-NEXT:    sxth r3, r3
+; CHECK-NEXT:    ldr r12, [sp]
+; CHECK-NEXT:    vdup.32 q8, r3
+; CHECK-NEXT:  .LBB13_1: @ %loop
+; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
+; CHECK-NEXT:    vld1.16 {d18, d19}, [r0]!
+; CHECK-NEXT:    subs r12, r12, #1
+; CHECK-NEXT:    vld1.16 {d20, d21}, [r1]!
+; CHECK-NEXT:    vsubl.s16 q11, d20, d18
+; CHECK-NEXT:    vsubl.s16 q10, d21, d19
+; CHECK-NEXT:    vmul.i32 q11, q11, q8
+; CHECK-NEXT:    vmul.i32 q10, q10, q8
+; CHECK-NEXT:    vshrn.i32 d22, q11, #15
+; CHECK-NEXT:    vshrn.i32 d23, q10, #15
+; CHECK-NEXT:    vadd.i16 q9, q11, q9
+; CHECK-NEXT:    vst1.16 {d18, d19}, [r2]!
+; CHECK-NEXT:    bne .LBB13_1
+; CHECK-NEXT:  @ %bb.2: @ %exit
+; CHECK-NEXT:    bx lr
+entry:
+  %et = sext i16 %t to i32
+  %ti = insertelement <8 x i32> poison, i32 %et, i64 0
+  %ts = shufflevector <8 x i32> %ti, <8 x i32> poison, <8 x i32> zeroinitializer
+  br label %loop
+loop:
+  %iv = phi i32 [ 0, %entry ], [ %next, %loop ]
+  %qa = getelementptr <8 x i16>, ptr %pa, i32 %iv
+  %qb = getelementptr <8 x i16>, ptr %pb, i32 %iv
+  %a = load <8 x i16>, ptr %qa, align 2
+  %b = load <8 x i16>, ptr %qb, align 2
+  %ea = sext <8 x i16> %a to <8 x i32>
+  %eb = sext <8 x i16> %b to <8 x i32>
+  %d = sub nsw <8 x i32> %eb, %ea
+  %m = mul nsw <8 x i32> %d, %ts
+  %sh = ashr <8 x i32> %m, splat (i32 15)
+  %tr = trunc <8 x i32> %sh to <8 x i16>
+  %r = add <8 x i16> %tr, %a
+  %qd = getelementptr <8 x i16>, ptr %pd, i32 %iv
+  store <8 x i16> %r, ptr %qd, align 2
+  %next = add nuw i32 %iv, 1
+  %done = icmp eq i32 %next, %n
+  br i1 %done, label %exit, label %loop
+exit:
+  ret void
+}
+
+; A sum of two unsigned bytes times an unsigned byte gain.
+define void @sum_gain_u8(ptr %pa, ptr %pb, ptr %pd, i8 %g, i32 %n) {
+; CHECK-LABEL: sum_gain_u8:
+; CHECK:       @ %bb.0: @ %entry
+; CHECK-NEXT:    uxtb r3, r3
+; CHECK-NEXT:    ldr r12, [sp]
+; CHECK-NEXT:    vdup.16 q8, r3
+; CHECK-NEXT:  .LBB14_1: @ %loop
+; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
+; CHECK-NEXT:    vld1.8 {d18}, [r1]!
+; CHECK-NEXT:    subs r12, r12, #1
+; CHECK-NEXT:    vld1.8 {d19}, [r0]!
+; CHECK-NEXT:    vaddl.u8 q9, d19, d18
+; CHECK-NEXT:    vmul.i16 q9, q9, q8
+; CHECK-NEXT:    vst1.16 {d18, d19}, [r2]!
+; CHECK-NEXT:    bne .LBB14_1
+; CHECK-NEXT:  @ %bb.2: @ %exit
+; CHECK-NEXT:    bx lr
+entry:
+  %eg = zext i8 %g to i16
+  %gi = insertelement <8 x i16> poison, i16 %eg, i64 0
+  %gs = shufflevector <8 x i16> %gi, <8 x i16> poison, <8 x i32> zeroinitializer
+  br label %loop
+loop:
+  %iv = phi i32 [ 0, %entry ], [ %next, %loop ]
+  %qa = getelementptr <8 x i8>, ptr %pa, i32 %iv
+  %qb = getelementptr <8 x i8>, ptr %pb, i32 %iv
+  %a = load <8 x i8>, ptr %qa, align 1
+  %b = load <8 x i8>, ptr %qb, align 1
+  %ea = zext <8 x i8> %a to <8 x i16>
+  %eb = zext <8 x i8> %b to <8 x i16>
+  %s = add nuw <8 x i16> %ea, %eb
+  %m = mul <8 x i16> %s, %gs
+  %qd = getelementptr <8 x i16>, ptr %pd, i32 %iv
+  store <8 x i16> %m, ptr %qd, align 2
+  %next = add nuw i32 %iv, 1
+  %done = icmp eq i32 %next, %n
+  br i1 %done, label %exit, label %loop
+exit:
+  ret void
+}
