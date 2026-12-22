@@ -8,17 +8,13 @@
 define <8 x i8> @lshr_v8i16_s1(<8 x i16> %x) {
 ; CHECK-LE-LABEL: lshr_v8i16_s1:
 ; CHECK-LE:       @ %bb.0:
-; CHECK-LE-NEXT:    vmov.i16 q8, #0x1
-; CHECK-LE-NEXT:    vadd.i16 q8, q0, q8
-; CHECK-LE-NEXT:    vshrn.i16 d0, q8, #1
+; CHECK-LE-NEXT:    vrshrn.i16 d0, q0, #1
 ; CHECK-LE-NEXT:    bx lr
 ;
 ; CHECK-BE-LABEL: lshr_v8i16_s1:
 ; CHECK-BE:       @ %bb.0:
-; CHECK-BE-NEXT:    vmov.i16 q8, #0x1
-; CHECK-BE-NEXT:    vrev64.16 q9, q0
-; CHECK-BE-NEXT:    vadd.i16 q8, q9, q8
-; CHECK-BE-NEXT:    vshrn.i16 d16, q8, #1
+; CHECK-BE-NEXT:    vrev64.16 q8, q0
+; CHECK-BE-NEXT:    vrshrn.i16 d16, q8, #1
 ; CHECK-BE-NEXT:    vrev64.8 d0, d16
 ; CHECK-BE-NEXT:    bx lr
   %a = add <8 x i16> %x, splat (i16 1)
@@ -30,15 +26,13 @@ define <8 x i8> @lshr_v8i16_s1(<8 x i16> %x) {
 define <8 x i8> @lshr_v8i16_s8(<8 x i16> %x) {
 ; CHECK-LE-LABEL: lshr_v8i16_s8:
 ; CHECK-LE:       @ %bb.0:
-; CHECK-LE-NEXT:    vmov.i16 q8, #0x80
-; CHECK-LE-NEXT:    vaddhn.i16 d0, q0, q8
+; CHECK-LE-NEXT:    vrshrn.i16 d0, q0, #8
 ; CHECK-LE-NEXT:    bx lr
 ;
 ; CHECK-BE-LABEL: lshr_v8i16_s8:
 ; CHECK-BE:       @ %bb.0:
-; CHECK-BE-NEXT:    vmov.i16 q8, #0x80
-; CHECK-BE-NEXT:    vrev64.16 q9, q0
-; CHECK-BE-NEXT:    vaddhn.i16 d16, q9, q8
+; CHECK-BE-NEXT:    vrev64.16 q8, q0
+; CHECK-BE-NEXT:    vrshrn.i16 d16, q8, #8
 ; CHECK-BE-NEXT:    vrev64.8 d0, d16
 ; CHECK-BE-NEXT:    bx lr
   %a = add <8 x i16> %x, splat (i16 128)
@@ -50,17 +44,13 @@ define <8 x i8> @lshr_v8i16_s8(<8 x i16> %x) {
 define <4 x i16> @lshr_v4i32_s1(<4 x i32> %x) {
 ; CHECK-LE-LABEL: lshr_v4i32_s1:
 ; CHECK-LE:       @ %bb.0:
-; CHECK-LE-NEXT:    vmov.i32 q8, #0x1
-; CHECK-LE-NEXT:    vadd.i32 q8, q0, q8
-; CHECK-LE-NEXT:    vshrn.i32 d0, q8, #1
+; CHECK-LE-NEXT:    vrshrn.i32 d0, q0, #1
 ; CHECK-LE-NEXT:    bx lr
 ;
 ; CHECK-BE-LABEL: lshr_v4i32_s1:
 ; CHECK-BE:       @ %bb.0:
-; CHECK-BE-NEXT:    vmov.i32 q8, #0x1
-; CHECK-BE-NEXT:    vrev64.32 q9, q0
-; CHECK-BE-NEXT:    vadd.i32 q8, q9, q8
-; CHECK-BE-NEXT:    vshrn.i32 d16, q8, #1
+; CHECK-BE-NEXT:    vrev64.32 q8, q0
+; CHECK-BE-NEXT:    vrshrn.i32 d16, q8, #1
 ; CHECK-BE-NEXT:    vrev64.16 d0, d16
 ; CHECK-BE-NEXT:    bx lr
   %a = add <4 x i32> %x, splat (i32 1)
@@ -72,15 +62,13 @@ define <4 x i16> @lshr_v4i32_s1(<4 x i32> %x) {
 define <4 x i16> @lshr_v4i32_s16(<4 x i32> %x) {
 ; CHECK-LE-LABEL: lshr_v4i32_s16:
 ; CHECK-LE:       @ %bb.0:
-; CHECK-LE-NEXT:    vmov.i32 q8, #0x8000
-; CHECK-LE-NEXT:    vaddhn.i32 d0, q0, q8
+; CHECK-LE-NEXT:    vrshrn.i32 d0, q0, #16
 ; CHECK-LE-NEXT:    bx lr
 ;
 ; CHECK-BE-LABEL: lshr_v4i32_s16:
 ; CHECK-BE:       @ %bb.0:
-; CHECK-BE-NEXT:    vmov.i32 q8, #0x8000
-; CHECK-BE-NEXT:    vrev64.32 q9, q0
-; CHECK-BE-NEXT:    vaddhn.i32 d16, q9, q8
+; CHECK-BE-NEXT:    vrev64.32 q8, q0
+; CHECK-BE-NEXT:    vrshrn.i32 d16, q8, #16
 ; CHECK-BE-NEXT:    vrev64.16 d0, d16
 ; CHECK-BE-NEXT:    bx lr
   %a = add <4 x i32> %x, splat (i32 32768)
@@ -92,34 +80,14 @@ define <4 x i16> @lshr_v4i32_s16(<4 x i32> %x) {
 define <2 x i32> @lshr_v2i64_s1(<2 x i64> %x) {
 ; CHECK-LE-LABEL: lshr_v2i64_s1:
 ; CHECK-LE:       @ %bb.0:
-; CHECK-LE-NEXT:    adr r0, .LCPI4_0
-; CHECK-LE-NEXT:    vld1.64 {d16, d17}, [r0:128]
-; CHECK-LE-NEXT:    vadd.i64 q8, q0, q8
-; CHECK-LE-NEXT:    vshrn.i64 d0, q8, #1
+; CHECK-LE-NEXT:    vrshrn.i64 d0, q0, #1
 ; CHECK-LE-NEXT:    bx lr
-; CHECK-LE-NEXT:    .p2align 4
-; CHECK-LE-NEXT:  @ %bb.1:
-; CHECK-LE-NEXT:  .LCPI4_0:
-; CHECK-LE-NEXT:    .long 1 @ 0x1
-; CHECK-LE-NEXT:    .long 0 @ 0x0
-; CHECK-LE-NEXT:    .long 1 @ 0x1
-; CHECK-LE-NEXT:    .long 0 @ 0x0
 ;
 ; CHECK-BE-LABEL: lshr_v2i64_s1:
 ; CHECK-BE:       @ %bb.0:
-; CHECK-BE-NEXT:    adr r0, .LCPI4_0
-; CHECK-BE-NEXT:    vld1.64 {d16, d17}, [r0:128]
-; CHECK-BE-NEXT:    vadd.i64 q8, q0, q8
-; CHECK-BE-NEXT:    vshrn.i64 d16, q8, #1
+; CHECK-BE-NEXT:    vrshrn.i64 d16, q0, #1
 ; CHECK-BE-NEXT:    vrev64.32 d0, d16
 ; CHECK-BE-NEXT:    bx lr
-; CHECK-BE-NEXT:    .p2align 4
-; CHECK-BE-NEXT:  @ %bb.1:
-; CHECK-BE-NEXT:  .LCPI4_0:
-; CHECK-BE-NEXT:    .long 0 @ 0x0
-; CHECK-BE-NEXT:    .long 1 @ 0x1
-; CHECK-BE-NEXT:    .long 0 @ 0x0
-; CHECK-BE-NEXT:    .long 1 @ 0x1
   %a = add <2 x i64> %x, splat (i64 1)
   %s = lshr <2 x i64> %a, splat (i64 1)
   %t = trunc <2 x i64> %s to <2 x i32>
@@ -129,32 +97,14 @@ define <2 x i32> @lshr_v2i64_s1(<2 x i64> %x) {
 define <2 x i32> @lshr_v2i64_s32(<2 x i64> %x) {
 ; CHECK-LE-LABEL: lshr_v2i64_s32:
 ; CHECK-LE:       @ %bb.0:
-; CHECK-LE-NEXT:    adr r0, .LCPI5_0
-; CHECK-LE-NEXT:    vld1.64 {d16, d17}, [r0:128]
-; CHECK-LE-NEXT:    vaddhn.i64 d0, q0, q8
+; CHECK-LE-NEXT:    vrshrn.i64 d0, q0, #32
 ; CHECK-LE-NEXT:    bx lr
-; CHECK-LE-NEXT:    .p2align 4
-; CHECK-LE-NEXT:  @ %bb.1:
-; CHECK-LE-NEXT:  .LCPI5_0:
-; CHECK-LE-NEXT:    .long 2147483648 @ 0x80000000
-; CHECK-LE-NEXT:    .long 0 @ 0x0
-; CHECK-LE-NEXT:    .long 2147483648 @ 0x80000000
-; CHECK-LE-NEXT:    .long 0 @ 0x0
 ;
 ; CHECK-BE-LABEL: lshr_v2i64_s32:
 ; CHECK-BE:       @ %bb.0:
-; CHECK-BE-NEXT:    adr r0, .LCPI5_0
-; CHECK-BE-NEXT:    vld1.64 {d16, d17}, [r0:128]
-; CHECK-BE-NEXT:    vaddhn.i64 d16, q0, q8
+; CHECK-BE-NEXT:    vrshrn.i64 d16, q0, #32
 ; CHECK-BE-NEXT:    vrev64.32 d0, d16
 ; CHECK-BE-NEXT:    bx lr
-; CHECK-BE-NEXT:    .p2align 4
-; CHECK-BE-NEXT:  @ %bb.1:
-; CHECK-BE-NEXT:  .LCPI5_0:
-; CHECK-BE-NEXT:    .long 0 @ 0x0
-; CHECK-BE-NEXT:    .long 2147483648 @ 0x80000000
-; CHECK-BE-NEXT:    .long 0 @ 0x0
-; CHECK-BE-NEXT:    .long 2147483648 @ 0x80000000
   %a = add <2 x i64> %x, splat (i64 2147483648)
   %s = lshr <2 x i64> %a, splat (i64 32)
   %t = trunc <2 x i64> %s to <2 x i32>
@@ -164,15 +114,13 @@ define <2 x i32> @lshr_v2i64_s32(<2 x i64> %x) {
 define <4 x i16> @ashr_v4i32_s16(<4 x i32> %x) {
 ; CHECK-LE-LABEL: ashr_v4i32_s16:
 ; CHECK-LE:       @ %bb.0:
-; CHECK-LE-NEXT:    vmov.i32 q8, #0x8000
-; CHECK-LE-NEXT:    vaddhn.i32 d0, q0, q8
+; CHECK-LE-NEXT:    vrshrn.i32 d0, q0, #16
 ; CHECK-LE-NEXT:    bx lr
 ;
 ; CHECK-BE-LABEL: ashr_v4i32_s16:
 ; CHECK-BE:       @ %bb.0:
-; CHECK-BE-NEXT:    vmov.i32 q8, #0x8000
-; CHECK-BE-NEXT:    vrev64.32 q9, q0
-; CHECK-BE-NEXT:    vaddhn.i32 d16, q9, q8
+; CHECK-BE-NEXT:    vrev64.32 q8, q0
+; CHECK-BE-NEXT:    vrshrn.i32 d16, q8, #16
 ; CHECK-BE-NEXT:    vrev64.16 d0, d16
 ; CHECK-BE-NEXT:    bx lr
   %a = add <4 x i32> %x, splat (i32 32768)
@@ -184,17 +132,13 @@ define <4 x i16> @ashr_v4i32_s16(<4 x i32> %x) {
 define <8 x i8> @ashr_v8i16_s4(<8 x i16> %x) {
 ; CHECK-LE-LABEL: ashr_v8i16_s4:
 ; CHECK-LE:       @ %bb.0:
-; CHECK-LE-NEXT:    vmov.i16 q8, #0x8
-; CHECK-LE-NEXT:    vadd.i16 q8, q0, q8
-; CHECK-LE-NEXT:    vshrn.i16 d0, q8, #4
+; CHECK-LE-NEXT:    vrshrn.i16 d0, q0, #4
 ; CHECK-LE-NEXT:    bx lr
 ;
 ; CHECK-BE-LABEL: ashr_v8i16_s4:
 ; CHECK-BE:       @ %bb.0:
-; CHECK-BE-NEXT:    vmov.i16 q8, #0x8
-; CHECK-BE-NEXT:    vrev64.16 q9, q0
-; CHECK-BE-NEXT:    vadd.i16 q8, q9, q8
-; CHECK-BE-NEXT:    vshrn.i16 d16, q8, #4
+; CHECK-BE-NEXT:    vrev64.16 q8, q0
+; CHECK-BE-NEXT:    vrshrn.i16 d16, q8, #4
 ; CHECK-BE-NEXT:    vrev64.8 d0, d16
 ; CHECK-BE-NEXT:    bx lr
   %a = add <8 x i16> %x, splat (i16 8)
@@ -254,16 +198,16 @@ define <4 x i16> @add_second_use(<4 x i32> %x, ptr %p) {
 ; CHECK-LE:       @ %bb.0:
 ; CHECK-LE-NEXT:    vmov.i32 q8, #0x80
 ; CHECK-LE-NEXT:    vadd.i32 q8, q0, q8
-; CHECK-LE-NEXT:    vshrn.i32 d0, q8, #8
+; CHECK-LE-NEXT:    vrshrn.i32 d0, q0, #8
 ; CHECK-LE-NEXT:    vst1.64 {d16, d17}, [r0]
 ; CHECK-LE-NEXT:    bx lr
 ;
 ; CHECK-BE-LABEL: add_second_use:
 ; CHECK-BE:       @ %bb.0:
-; CHECK-BE-NEXT:    vmov.i32 q8, #0x80
 ; CHECK-BE-NEXT:    vrev64.32 q9, q0
+; CHECK-BE-NEXT:    vmov.i32 q8, #0x80
 ; CHECK-BE-NEXT:    vadd.i32 q8, q9, q8
-; CHECK-BE-NEXT:    vshrn.i32 d18, q8, #8
+; CHECK-BE-NEXT:    vrshrn.i32 d18, q9, #8
 ; CHECK-BE-NEXT:    vrev64.32 q8, q8
 ; CHECK-BE-NEXT:    vrev64.16 d0, d18
 ; CHECK-BE-NEXT:    vst1.64 {d16, d17}, [r0]
@@ -278,23 +222,17 @@ define <4 x i16> @add_second_use(<4 x i32> %x, ptr %p) {
 define <8 x i16> @lshr_v8i32_s8(<8 x i32> %x) {
 ; CHECK-LE-LABEL: lshr_v8i32_s8:
 ; CHECK-LE:       @ %bb.0:
-; CHECK-LE-NEXT:    vmov.i32 q8, #0x80
-; CHECK-LE-NEXT:    vadd.i32 q9, q0, q8
-; CHECK-LE-NEXT:    vadd.i32 q8, q1, q8
-; CHECK-LE-NEXT:    vshrn.i32 d0, q9, #8
-; CHECK-LE-NEXT:    vshrn.i32 d1, q8, #8
+; CHECK-LE-NEXT:    vrshrn.i32 d0, q0, #8
+; CHECK-LE-NEXT:    vrshrn.i32 d1, q1, #8
 ; CHECK-LE-NEXT:    bx lr
 ;
 ; CHECK-BE-LABEL: lshr_v8i32_s8:
 ; CHECK-BE:       @ %bb.0:
-; CHECK-BE-NEXT:    vmov.i32 q8, #0x80
-; CHECK-BE-NEXT:    vrev64.32 q9, q0
-; CHECK-BE-NEXT:    vrev64.32 q10, q1
-; CHECK-BE-NEXT:    vadd.i32 q9, q9, q8
-; CHECK-BE-NEXT:    vadd.i32 q8, q10, q8
-; CHECK-BE-NEXT:    vshrn.i32 d18, q9, #8
-; CHECK-BE-NEXT:    vshrn.i32 d19, q8, #8
-; CHECK-BE-NEXT:    vrev64.16 q0, q9
+; CHECK-BE-NEXT:    vrev64.32 q8, q0
+; CHECK-BE-NEXT:    vrev64.32 q9, q1
+; CHECK-BE-NEXT:    vrshrn.i32 d16, q8, #8
+; CHECK-BE-NEXT:    vrshrn.i32 d17, q9, #8
+; CHECK-BE-NEXT:    vrev64.16 q0, q8
 ; CHECK-BE-NEXT:    bx lr
   %a = add <8 x i32> %x, splat (i32 128)
   %s = lshr <8 x i32> %a, splat (i32 8)

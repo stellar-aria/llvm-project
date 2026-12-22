@@ -826,7 +826,7 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
     }
 
     setTargetDAGCombine({ISD::SHL, ISD::SRL, ISD::SRA, ISD::FP_TO_SINT,
-                         ISD::FP_TO_UINT, ISD::FMUL, ISD::LOAD});
+                         ISD::FP_TO_UINT, ISD::FMUL, ISD::LOAD, ISD::TRUNCATE});
 
     // It is legal to extload from v4i8 to v4i16 or v4i32.
     for (MVT Ty : {MVT::v8i8, MVT::v4i8, MVT::v2i8, MVT::v4i16, MVT::v2i16,
@@ -18309,6 +18309,72 @@ bool ARMTargetLowering::hasAndNot(SDValue Y) const {
   return false;
 }
 
+// Read a constant splat of a NEON vector with EltBits-wide elements, looking
+// through bitcasts such as the v4i32 build_vector behind a v2i64 constant.
+static bool getNEONConstantSplat(SDValue Op, unsigned EltBits, bool IsBigEndian,
+                                 uint64_t &Val) {
+  auto *BVN = dyn_cast<BuildVectorSDNode>(peekThroughBitcasts(Op));
+  APInt SplatBits, SplatUndef;
+  unsigned SplatBitSize;
+  bool HasAnyUndefs;
+  if (!BVN ||
+      !BVN->isConstantSplat(SplatBits, SplatUndef, SplatBitSize, HasAnyUndefs,
+                            EltBits, IsBigEndian) ||
+      SplatBitSize != EltBits || HasAnyUndefs)
+    return false;
+  Val = SplatBits.getZExtValue();
+  return true;
+}
+
+// Fold trunc(srl/sra(add(x, splat(1 << (s-1))), splat(s))) into a rounding
+// narrowing shift, VRSHRN. The result keeps bits s .. s+N/2-1 of the sum, so
+// for s <= N/2 neither the sum wrapping (which only changes bit N) nor the kind
+// of shift can change it.
+static SDValue PerformTruncateCombine(SDNode *N, SelectionDAG &DAG,
+                                      const ARMSubtarget *ST) {
+  EVT VT = N->getValueType(0);
+  if (!ST->hasNEON() ||
+      (VT != MVT::v8i8 && VT != MVT::v4i16 && VT != MVT::v2i32))
+    return SDValue();
+
+  SDValue Shift = N->getOperand(0);
+  EVT SrcVT = Shift.getValueType();
+  unsigned EltBits = SrcVT.getScalarSizeInBits();
+  if (EltBits != 2 * VT.getScalarSizeInBits())
+    return SDValue();
+  bool IsBigEndian = DAG.getDataLayout().isBigEndian();
+  uint64_t Cnt;
+  switch (Shift.getOpcode()) {
+  case ISD::SRL:
+  case ISD::SRA:
+    if (!getNEONConstantSplat(Shift.getOperand(1), EltBits, IsBigEndian, Cnt))
+      return SDValue();
+    break;
+  case ARMISD::VSHRuIMM:
+  case ARMISD::VSHRsIMM:
+    Cnt = Shift.getConstantOperandVal(1);
+    break;
+  default:
+    return SDValue();
+  }
+  if (Cnt < 1 || Cnt > EltBits / 2)
+    return SDValue();
+
+  SDValue Add = Shift.getOperand(0);
+  if (Add.getOpcode() != ISD::ADD)
+    return SDValue();
+  uint64_t Round;
+  for (unsigned I = 0; I < 2; ++I) {
+    if (getNEONConstantSplat(Add.getOperand(I), EltBits, IsBigEndian, Round) &&
+        Round == (uint64_t(1) << (Cnt - 1))) {
+      SDLoc DL(N);
+      return DAG.getNode(ARMISD::VRSHRNIMM, DL, VT, Add.getOperand(1 - I),
+                         DAG.getConstant(Cnt, DL, MVT::i32));
+    }
+  }
+  return SDValue();
+}
+
 /// PerformShiftCombine - Checks for immediate versions of vector shifts and
 /// lowers them.  As with the vector shift intrinsics, this is done during DAG
 /// combining instead of DAG legalizing because the build_vectors for 64-bit
@@ -19591,6 +19657,8 @@ SDValue ARMTargetLowering::PerformDAGCombine(SDNode *N,
   case ISD::SRA:
   case ISD::SRL:
     return PerformShiftCombine(N, DCI, Subtarget);
+  case ISD::TRUNCATE:
+    return PerformTruncateCombine(N, DCI.DAG, Subtarget);
   case ISD::SIGN_EXTEND:
   case ISD::ZERO_EXTEND:
   case ISD::ANY_EXTEND:
