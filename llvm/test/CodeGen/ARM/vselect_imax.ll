@@ -127,7 +127,7 @@ define void @func_blend18(ptr %loadaddr, ptr %loadaddr2, ptr %blend, ptr %storea
 ; CHECK-NEXT:    mov pc, lr
 ; COST: func_blend18
 ; COST: cost of 0 {{.*}} icmp
-; COST: cost of 21 {{.*}} select
+; COST: cost of 6 {{.*}} select
   %v0 = load %T0_18, ptr %loadaddr
   %v1 = load %T0_18, ptr %loadaddr2
   %c = icmp slt %T0_18 %v0, %v1
@@ -169,7 +169,7 @@ define void @func_blend19(ptr %loadaddr, ptr %loadaddr2, ptr %blend, ptr %storea
 ; CHECK-NEXT:    mov pc, lr
 ; COST: func_blend19
 ; COST: cost of 0 {{.*}} icmp
-; COST: cost of 54 {{.*}} select
+; COST: cost of 12 {{.*}} select
   %v0 = load %T0_19, ptr %loadaddr
   %v1 = load %T0_19, ptr %loadaddr2
   %c = icmp slt %T0_19 %v0, %v1
@@ -242,7 +242,7 @@ define void @func_blend20(ptr %loadaddr, ptr %loadaddr2, ptr %blend, ptr %storea
 ; CHECK-NEXT:    mov pc, lr
 ; COST: func_blend20
 ; COST: cost of 0 {{.*}} icmp
-; COST: cost of 108 {{.*}} select
+; COST: cost of 24 {{.*}} select
   %v0 = load %T0_20, ptr %loadaddr
   %v1 = load %T0_20, ptr %loadaddr2
   %c = icmp slt %T0_20 %v0, %v1

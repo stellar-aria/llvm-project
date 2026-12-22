@@ -2119,6 +2119,14 @@ ARMTTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
   case Intrinsic::smax:
   case Intrinsic::umin:
   case Intrinsic::umax: {
+    if (ST->hasNEON() && !ST->hasMVEIntegerOps() &&
+        (Opc == Intrinsic::smin || Opc == Intrinsic::smax)) {
+      // v2i64 has no VMIN/VMAX: VQSUB.S64, VSHR.S64 and VBSL.
+      std::pair<InstructionCost, MVT> LT =
+          getTypeLegalizationCost(ICA.getReturnType());
+      if (LT.second == MVT::v2i64)
+        return LT.first * 3;
+    }
     if (!ST->hasMVEIntegerOps())
       break;
     Type *VT = ICA.getReturnType();

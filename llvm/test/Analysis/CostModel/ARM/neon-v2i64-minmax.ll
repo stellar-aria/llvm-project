@@ -4,10 +4,10 @@
 
 define void @minmax(<2 x i64> %a, <2 x i64> %b, <4 x i64> %c, <4 x i64> %d) {
 ; NEON-LABEL: 'minmax'
-; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %smin.v2i64 = call <2 x i64> @llvm.smin.v2i64(<2 x i64> %a, <2 x i64> %b)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 21 for instruction: %smin.v4i64 = call <4 x i64> @llvm.smin.v4i64(<4 x i64> %c, <4 x i64> %d)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %smax.v2i64 = call <2 x i64> @llvm.smax.v2i64(<2 x i64> %a, <2 x i64> %b)
-; NEON-NEXT:  Cost Model: Found an estimated cost of 21 for instruction: %smax.v4i64 = call <4 x i64> @llvm.smax.v4i64(<4 x i64> %c, <4 x i64> %d)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %smin.v2i64 = call <2 x i64> @llvm.smin.v2i64(<2 x i64> %a, <2 x i64> %b)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 6 for instruction: %smin.v4i64 = call <4 x i64> @llvm.smin.v4i64(<4 x i64> %c, <4 x i64> %d)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %smax.v2i64 = call <2 x i64> @llvm.smax.v2i64(<2 x i64> %a, <2 x i64> %b)
+; NEON-NEXT:  Cost Model: Found an estimated cost of 6 for instruction: %smax.v4i64 = call <4 x i64> @llvm.smax.v4i64(<4 x i64> %c, <4 x i64> %d)
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %umin.v2i64 = call <2 x i64> @llvm.umin.v2i64(<2 x i64> %a, <2 x i64> %b)
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 21 for instruction: %umin.v4i64 = call <4 x i64> @llvm.umin.v4i64(<4 x i64> %c, <4 x i64> %d)
 ; NEON-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %umax.v2i64 = call <2 x i64> @llvm.umax.v2i64(<2 x i64> %a, <2 x i64> %b)
