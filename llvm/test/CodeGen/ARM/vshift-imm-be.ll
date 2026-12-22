@@ -15,21 +15,10 @@ define <2 x i64> @abs64(<2 x i64> %a) {
 ;
 ; BE-LABEL: abs64:
 ; BE:       @ %bb.0:
-; BE-NEXT:    adr r0, .LCPI0_0
-; BE-NEXT:    vmov.i32 q8, #0x0
-; BE-NEXT:    vld1.64 {d18, d19}, [r0:128]
-; BE-NEXT:    vsub.i64 q8, q8, q9
-; BE-NEXT:    vshl.s64 q8, q0, q8
+; BE-NEXT:    vshr.s64 q8, q0, #63
 ; BE-NEXT:    veor q9, q0, q8
 ; BE-NEXT:    vsub.i64 q0, q9, q8
 ; BE-NEXT:    bx lr
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI0_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 63 @ 0x3f
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 63 @ 0x3f
   %r = call <2 x i64> @llvm.abs.v2i64(<2 x i64> %a, i1 false)
   ret <2 x i64> %r
 }
@@ -43,20 +32,9 @@ define <2 x i64> @sext_inreg64(<2 x i64> %a) {
 ;
 ; BE-LABEL: sext_inreg64:
 ; BE:       @ %bb.0:
-; BE-NEXT:    adr r0, .LCPI1_0
-; BE-NEXT:    vmov.i32 q9, #0x0
-; BE-NEXT:    vld1.64 {d16, d17}, [r0:128]
-; BE-NEXT:    vshl.u64 q10, q0, q8
-; BE-NEXT:    vsub.i64 q8, q9, q8
-; BE-NEXT:    vshl.s64 q0, q10, q8
+; BE-NEXT:    vshl.i64 q8, q0, #40
+; BE-NEXT:    vshr.s64 q0, q8, #40
 ; BE-NEXT:    bx lr
-; BE-NEXT:    .p2align 4
-; BE-NEXT:  @ %bb.1:
-; BE-NEXT:  .LCPI1_0:
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 40 @ 0x28
-; BE-NEXT:    .long 0 @ 0x0
-; BE-NEXT:    .long 40 @ 0x28
   %s = shl <2 x i64> %a, <i64 40, i64 40>
   %r = ashr <2 x i64> %s, <i64 40, i64 40>
   ret <2 x i64> %r

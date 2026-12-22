@@ -6616,7 +6616,8 @@ static SDValue LowerCTPOP(SDNode *N, SelectionDAG &DAG,
 /// Getvshiftimm - Check if this is a valid build_vector for the immediate
 /// operand of a vector shift operation, where all the elements of the
 /// build_vector must have the same constant integer value.
-static bool getVShiftImm(SDValue Op, unsigned ElementBits, int64_t &Cnt) {
+static bool getVShiftImm(const SelectionDAG &DAG, SDValue Op,
+                         unsigned ElementBits, int64_t &Cnt) {
   // Ignore bit_converts.
   while (Op.getOpcode() == ISD::BITCAST)
     Op = Op.getOperand(0);
@@ -6626,7 +6627,7 @@ static bool getVShiftImm(SDValue Op, unsigned ElementBits, int64_t &Cnt) {
   bool HasAnyUndefs;
   if (!BVN ||
       !BVN->isConstantSplat(SplatBits, SplatUndef, SplatBitSize, HasAnyUndefs,
-                            ElementBits) ||
+                            ElementBits, DAG.getDataLayout().isBigEndian()) ||
       SplatBitSize > ElementBits)
     return false;
   Cnt = SplatBits.getSExtValue();
@@ -6637,10 +6638,11 @@ static bool getVShiftImm(SDValue Op, unsigned ElementBits, int64_t &Cnt) {
 /// operand of a vector shift left operation.  That value must be in the range:
 ///   0 <= Value < ElementBits for a left shift; or
 ///   0 <= Value <= ElementBits for a long left shift.
-static bool isVShiftLImm(SDValue Op, EVT VT, bool isLong, int64_t &Cnt) {
+static bool isVShiftLImm(const SelectionDAG &DAG, SDValue Op, EVT VT,
+                         bool isLong, int64_t &Cnt) {
   assert(VT.isVector() && "vector shift count is not a vector type");
   int64_t ElementBits = VT.getScalarSizeInBits();
-  if (!getVShiftImm(Op, ElementBits, Cnt))
+  if (!getVShiftImm(DAG, Op, ElementBits, Cnt))
     return false;
   return (Cnt >= 0 && (isLong ? Cnt - 1 : Cnt) < ElementBits);
 }
@@ -6651,11 +6653,11 @@ static bool isVShiftLImm(SDValue Op, EVT VT, bool isLong, int64_t &Cnt) {
 /// absolute value must be in the range:
 ///   1 <= |Value| <= ElementBits for a right shift; or
 ///   1 <= |Value| <= ElementBits/2 for a narrow right shift.
-static bool isVShiftRImm(SDValue Op, EVT VT, bool isNarrow, bool isIntrinsic,
-                         int64_t &Cnt) {
+static bool isVShiftRImm(const SelectionDAG &DAG, SDValue Op, EVT VT,
+                         bool isNarrow, bool isIntrinsic, int64_t &Cnt) {
   assert(VT.isVector() && "vector shift count is not a vector type");
   int64_t ElementBits = VT.getScalarSizeInBits();
-  if (!getVShiftImm(Op, ElementBits, Cnt))
+  if (!getVShiftImm(DAG, Op, ElementBits, Cnt))
     return false;
   if (!isIntrinsic)
     return (Cnt >= 1 && Cnt <= (isNarrow ? ElementBits / 2 : ElementBits));
@@ -6682,7 +6684,7 @@ static SDValue LowerShift(SDNode *N, SelectionDAG &DAG,
   // For shifting by a vector, we don't have VSHR, only VSHL (which can be
   // signed or unsigned, and a negative shift indicates a shift right).
   if (N->getOpcode() == ISD::SHL) {
-    if (isVShiftLImm(N->getOperand(1), VT, false, Cnt))
+    if (isVShiftLImm(DAG, N->getOperand(1), VT, false, Cnt))
       return DAG.getNode(ARMISD::VSHLIMM, dl, VT, N->getOperand(0),
                          DAG.getConstant(Cnt, dl, MVT::i32));
     return DAG.getNode(ARMISD::VSHLu, dl, VT, N->getOperand(0),
@@ -6692,7 +6694,7 @@ static SDValue LowerShift(SDNode *N, SelectionDAG &DAG,
   assert((N->getOpcode() == ISD::SRA || N->getOpcode() == ISD::SRL) &&
          "unexpected vector shift opcode");
 
-  if (isVShiftRImm(N->getOperand(1), VT, false, false, Cnt)) {
+  if (isVShiftRImm(DAG, N->getOperand(1), VT, false, false, Cnt)) {
     unsigned VShiftOpc =
         (N->getOpcode() == ISD::SRA ? ARMISD::VSHRsIMM : ARMISD::VSHRuIMM);
     return DAG.getNode(VShiftOpc, dl, VT, N->getOperand(0),
@@ -18106,11 +18108,11 @@ SDValue ARMTargetLowering::PerformIntrinsicCombine(SDNode *N,
     switch (IntNo) {
     case Intrinsic::arm_neon_vshifts:
     case Intrinsic::arm_neon_vshiftu:
-      if (isVShiftLImm(N->getOperand(2), VT, false, Cnt)) {
+      if (isVShiftLImm(DAG, N->getOperand(2), VT, false, Cnt)) {
         VShiftOpc = ARMISD::VSHLIMM;
         break;
       }
-      if (isVShiftRImm(N->getOperand(2), VT, false, true, Cnt)) {
+      if (isVShiftRImm(DAG, N->getOperand(2), VT, false, true, Cnt)) {
         VShiftOpc = (IntNo == Intrinsic::arm_neon_vshifts ? ARMISD::VSHRsIMM
                                                           : ARMISD::VSHRuIMM);
         break;
@@ -18119,18 +18121,18 @@ SDValue ARMTargetLowering::PerformIntrinsicCombine(SDNode *N,
 
     case Intrinsic::arm_neon_vrshifts:
     case Intrinsic::arm_neon_vrshiftu:
-      if (isVShiftRImm(N->getOperand(2), VT, false, true, Cnt))
+      if (isVShiftRImm(DAG, N->getOperand(2), VT, false, true, Cnt))
         break;
       return SDValue();
 
     case Intrinsic::arm_neon_vqshifts:
     case Intrinsic::arm_neon_vqshiftu:
-      if (isVShiftLImm(N->getOperand(2), VT, false, Cnt))
+      if (isVShiftLImm(DAG, N->getOperand(2), VT, false, Cnt))
         break;
       return SDValue();
 
     case Intrinsic::arm_neon_vqshiftsu:
-      if (isVShiftLImm(N->getOperand(2), VT, false, Cnt))
+      if (isVShiftLImm(DAG, N->getOperand(2), VT, false, Cnt))
         break;
       llvm_unreachable("invalid shift count for vqshlu intrinsic");
 
@@ -18142,7 +18144,7 @@ SDValue ARMTargetLowering::PerformIntrinsicCombine(SDNode *N,
     case Intrinsic::arm_neon_vqrshiftnu:
     case Intrinsic::arm_neon_vqrshiftnsu:
       // Narrowing shifts require an immediate right shift.
-      if (isVShiftRImm(N->getOperand(2), VT, true, true, Cnt))
+      if (isVShiftRImm(DAG, N->getOperand(2), VT, true, true, Cnt))
         break;
       llvm_unreachable("invalid shift count for narrowing vector shift "
                        "intrinsic");
@@ -18204,9 +18206,9 @@ SDValue ARMTargetLowering::PerformIntrinsicCombine(SDNode *N,
     int64_t Cnt;
     unsigned VShiftOpc = 0;
 
-    if (isVShiftLImm(N->getOperand(3), VT, false, Cnt))
+    if (isVShiftLImm(DAG, N->getOperand(3), VT, false, Cnt))
       VShiftOpc = ARMISD::VSLIIMM;
-    else if (isVShiftRImm(N->getOperand(3), VT, false, true, Cnt))
+    else if (isVShiftRImm(DAG, N->getOperand(3), VT, false, true, Cnt))
       VShiftOpc = ARMISD::VSRIIMM;
     else {
       llvm_unreachable("invalid shift count for vsli/vsri intrinsic");
@@ -18367,7 +18369,7 @@ static SDValue PerformShiftCombine(SDNode *N,
   default: llvm_unreachable("unexpected shift opcode");
 
   case ISD::SHL:
-    if (isVShiftLImm(N->getOperand(1), VT, false, Cnt)) {
+    if (isVShiftLImm(DAG, N->getOperand(1), VT, false, Cnt)) {
       SDLoc dl(N);
       return DAG.getNode(ARMISD::VSHLIMM, dl, VT, N->getOperand(0),
                          DAG.getConstant(Cnt, dl, MVT::i32));
@@ -18376,7 +18378,7 @@ static SDValue PerformShiftCombine(SDNode *N,
 
   case ISD::SRA:
   case ISD::SRL:
-    if (isVShiftRImm(N->getOperand(1), VT, false, false, Cnt)) {
+    if (isVShiftRImm(DAG, N->getOperand(1), VT, false, false, Cnt)) {
       unsigned VShiftOpc =
           (N->getOpcode() == ISD::SRA ? ARMISD::VSHRsIMM : ARMISD::VSHRuIMM);
       SDLoc dl(N);
