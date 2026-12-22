@@ -267,6 +267,8 @@ public:
   InstructionCost
   getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
                         TTI::TargetCostKind CostKind) const override;
+  std::optional<InstructionCost>
+  getNEONIntrinsicCost(const IntrinsicCostAttributes &ICA) const;
 
   InstructionCost getPartialReductionCost(
       unsigned Opcode, Type *InputTypeA, Type *InputTypeB, Type *AccumType,

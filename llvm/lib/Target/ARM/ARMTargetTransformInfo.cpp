@@ -2058,10 +2058,66 @@ ARMTTIImpl::getMinMaxReductionCost(Intrinsic::ID IID, VectorType *Ty,
   return BaseT::getMinMaxReductionCost(IID, Ty, FMF, CostKind);
 }
 
+// Costs of NEON intrinsics that BasicTTI misjudges, in instructions per legal
+// vector as llc emits them. Returns nothing for the other cases.
+std::optional<InstructionCost>
+ARMTTIImpl::getNEONIntrinsicCost(const IntrinsicCostAttributes &ICA) const {
+  Type *RetTy = ICA.getReturnType();
+  if (!isa<FixedVectorType>(RetTy))
+    return std::nullopt;
+  auto LT = getTypeLegalizationCost(RetTy);
+  if (!LT.second.isVector() ||
+      (LT.second.getSizeInBits() != 64 && LT.second.getSizeInBits() != 128) ||
+      LT.second.getScalarSizeInBits() != RetTy->getScalarSizeInBits())
+    return std::nullopt;
+  unsigned EltBits = LT.second.getScalarSizeInBits();
+
+  switch (ICA.getID()) {
+  case Intrinsic::bswap:
+    // VREV16/32/64.8.
+    if (LT.second.isInteger())
+      return LT.first;
+    break;
+  case Intrinsic::ctpop: {
+    // VCNT.8, then VPADDL for each doubling of the element size.
+    static const unsigned Cost[] = {1, 2, 3, 4};
+    if (LT.second.isInteger())
+      return LT.first * Cost[Log2_32(EltBits / 8)];
+    break;
+  }
+  case Intrinsic::cttz: {
+    // Isolate the lowest set bit, then count the bits below it with
+    // VCNT/VPADDL or VCLZ.
+    static const unsigned Cost[] = {5, 6, 7, 9};
+    if (LT.second.isInteger())
+      return LT.first * Cost[Log2_32(EltBits / 8)];
+    break;
+  }
+  case Intrinsic::copysign:
+    // VBSL with a sign mask.
+    if (LT.second.getScalarType() == MVT::f32)
+      return LT.first * 2;
+    break;
+  case Intrinsic::maxnum:
+  case Intrinsic::minnum:
+    // Without NaNs, VMAX/VMIN.F32 behave as maxnum/minnum before ARMv8 too.
+    if (!ST->hasV8Ops() && ICA.getFlags().noNaNs() &&
+        LT.second.getScalarType() == MVT::f32)
+      return LT.first;
+    break;
+  default:
+    break;
+  }
+  return std::nullopt;
+}
+
 InstructionCost
 ARMTTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
                                   TTI::TargetCostKind CostKind) const {
   unsigned Opc = ICA.getID();
+  if (ST->hasNEON() && !ST->hasMVEIntegerOps())
+    if (std::optional<InstructionCost> C = getNEONIntrinsicCost(ICA))
+      return *C;
   switch (Opc) {
   case Intrinsic::get_active_lane_mask:
     // Currently we make a somewhat optimistic assumption that

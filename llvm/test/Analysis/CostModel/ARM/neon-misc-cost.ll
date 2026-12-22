@@ -8,27 +8,27 @@
 
 define void @bswap(<4 x i16> %v4i16, <8 x i16> %v8i16, <2 x i32> %v2i32, <4 x i32> %v4i32, <1 x i64> %v1i64, <2 x i64> %v2i64, <16 x i16> %v16i16, <8 x i32> %v8i32, <4 x i64> %v4i64) {
 ; V7-LABEL: 'bswap'
-; V7-NEXT:  Cost Model: Found an estimated cost of 28 for instruction: %bswap.v4i16 = call <4 x i16> @llvm.bswap.v4i16(<4 x i16> %v4i16)
-; V7-NEXT:  Cost Model: Found an estimated cost of 56 for instruction: %bswap.v8i16 = call <8 x i16> @llvm.bswap.v8i16(<8 x i16> %v8i16)
-; V7-NEXT:  Cost Model: Found an estimated cost of 14 for instruction: %bswap.v2i32 = call <2 x i32> @llvm.bswap.v2i32(<2 x i32> %v2i32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 28 for instruction: %bswap.v4i32 = call <4 x i32> @llvm.bswap.v4i32(<4 x i32> %v4i32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 10 for instruction: %bswap.v1i64 = call <1 x i64> @llvm.bswap.v1i64(<1 x i64> %v1i64)
-; V7-NEXT:  Cost Model: Found an estimated cost of 20 for instruction: %bswap.v2i64 = call <2 x i64> @llvm.bswap.v2i64(<2 x i64> %v2i64)
-; V7-NEXT:  Cost Model: Found an estimated cost of 112 for instruction: %bswap.v16i16 = call <16 x i16> @llvm.bswap.v16i16(<16 x i16> %v16i16)
-; V7-NEXT:  Cost Model: Found an estimated cost of 56 for instruction: %bswap.v8i32 = call <8 x i32> @llvm.bswap.v8i32(<8 x i32> %v8i32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 40 for instruction: %bswap.v4i64 = call <4 x i64> @llvm.bswap.v4i64(<4 x i64> %v4i64)
+; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v4i16 = call <4 x i16> @llvm.bswap.v4i16(<4 x i16> %v4i16)
+; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v8i16 = call <8 x i16> @llvm.bswap.v8i16(<8 x i16> %v8i16)
+; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v2i32 = call <2 x i32> @llvm.bswap.v2i32(<2 x i32> %v2i32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v4i32 = call <4 x i32> @llvm.bswap.v4i32(<4 x i32> %v4i32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v1i64 = call <1 x i64> @llvm.bswap.v1i64(<1 x i64> %v1i64)
+; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v2i64 = call <2 x i64> @llvm.bswap.v2i64(<2 x i64> %v2i64)
+; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %bswap.v16i16 = call <16 x i16> @llvm.bswap.v16i16(<16 x i16> %v16i16)
+; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %bswap.v8i32 = call <8 x i32> @llvm.bswap.v8i32(<8 x i32> %v8i32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %bswap.v4i64 = call <4 x i64> @llvm.bswap.v4i64(<4 x i64> %v4i64)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; V8-LABEL: 'bswap'
-; V8-NEXT:  Cost Model: Found an estimated cost of 28 for instruction: %bswap.v4i16 = call <4 x i16> @llvm.bswap.v4i16(<4 x i16> %v4i16)
-; V8-NEXT:  Cost Model: Found an estimated cost of 56 for instruction: %bswap.v8i16 = call <8 x i16> @llvm.bswap.v8i16(<8 x i16> %v8i16)
-; V8-NEXT:  Cost Model: Found an estimated cost of 14 for instruction: %bswap.v2i32 = call <2 x i32> @llvm.bswap.v2i32(<2 x i32> %v2i32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 28 for instruction: %bswap.v4i32 = call <4 x i32> @llvm.bswap.v4i32(<4 x i32> %v4i32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 10 for instruction: %bswap.v1i64 = call <1 x i64> @llvm.bswap.v1i64(<1 x i64> %v1i64)
-; V8-NEXT:  Cost Model: Found an estimated cost of 20 for instruction: %bswap.v2i64 = call <2 x i64> @llvm.bswap.v2i64(<2 x i64> %v2i64)
-; V8-NEXT:  Cost Model: Found an estimated cost of 112 for instruction: %bswap.v16i16 = call <16 x i16> @llvm.bswap.v16i16(<16 x i16> %v16i16)
-; V8-NEXT:  Cost Model: Found an estimated cost of 56 for instruction: %bswap.v8i32 = call <8 x i32> @llvm.bswap.v8i32(<8 x i32> %v8i32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 40 for instruction: %bswap.v4i64 = call <4 x i64> @llvm.bswap.v4i64(<4 x i64> %v4i64)
+; V8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v4i16 = call <4 x i16> @llvm.bswap.v4i16(<4 x i16> %v4i16)
+; V8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v8i16 = call <8 x i16> @llvm.bswap.v8i16(<8 x i16> %v8i16)
+; V8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v2i32 = call <2 x i32> @llvm.bswap.v2i32(<2 x i32> %v2i32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v4i32 = call <4 x i32> @llvm.bswap.v4i32(<4 x i32> %v4i32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v1i64 = call <1 x i64> @llvm.bswap.v1i64(<1 x i64> %v1i64)
+; V8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %bswap.v2i64 = call <2 x i64> @llvm.bswap.v2i64(<2 x i64> %v2i64)
+; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %bswap.v16i16 = call <16 x i16> @llvm.bswap.v16i16(<16 x i16> %v16i16)
+; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %bswap.v8i32 = call <8 x i32> @llvm.bswap.v8i32(<8 x i32> %v8i32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %bswap.v4i64 = call <4 x i64> @llvm.bswap.v4i64(<4 x i64> %v4i64)
 ; V8-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; MVE-LABEL: 'bswap'
@@ -61,13 +61,13 @@ define void @ctpop(<8 x i8> %v8i8, <16 x i8> %v16i8, <4 x i16> %v4i16, <8 x i16>
 ; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %ctpop.v16i8 = call <16 x i8> @llvm.ctpop.v16i8(<16 x i8> %v16i8)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v4i16 = call <4 x i16> @llvm.ctpop.v4i16(<4 x i16> %v4i16)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v8i16 = call <8 x i16> @llvm.ctpop.v8i16(<8 x i16> %v8i16)
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v2i32 = call <2 x i32> @llvm.ctpop.v2i32(<2 x i32> %v2i32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v4i32 = call <4 x i32> @llvm.ctpop.v4i32(<4 x i32> %v4i32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v1i64 = call <1 x i64> @llvm.ctpop.v1i64(<1 x i64> %v1i64)
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v2i64 = call <2 x i64> @llvm.ctpop.v2i64(<2 x i64> %v2i64)
+; V7-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %ctpop.v2i32 = call <2 x i32> @llvm.ctpop.v2i32(<2 x i32> %v2i32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %ctpop.v4i32 = call <4 x i32> @llvm.ctpop.v4i32(<4 x i32> %v4i32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %ctpop.v1i64 = call <1 x i64> @llvm.ctpop.v1i64(<1 x i64> %v1i64)
+; V7-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %ctpop.v2i64 = call <2 x i64> @llvm.ctpop.v2i64(<2 x i64> %v2i64)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %ctpop.v16i16 = call <16 x i16> @llvm.ctpop.v16i16(<16 x i16> %v16i16)
-; V7-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %ctpop.v8i32 = call <8 x i32> @llvm.ctpop.v8i32(<8 x i32> %v8i32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %ctpop.v4i64 = call <4 x i64> @llvm.ctpop.v4i64(<4 x i64> %v4i64)
+; V7-NEXT:  Cost Model: Found an estimated cost of 6 for instruction: %ctpop.v8i32 = call <8 x i32> @llvm.ctpop.v8i32(<8 x i32> %v8i32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 8 for instruction: %ctpop.v4i64 = call <4 x i64> @llvm.ctpop.v4i64(<4 x i64> %v4i64)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; V8-LABEL: 'ctpop'
@@ -75,13 +75,13 @@ define void @ctpop(<8 x i8> %v8i8, <16 x i8> %v16i8, <4 x i16> %v4i16, <8 x i16>
 ; V8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %ctpop.v16i8 = call <16 x i8> @llvm.ctpop.v16i8(<16 x i8> %v16i8)
 ; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v4i16 = call <4 x i16> @llvm.ctpop.v4i16(<4 x i16> %v4i16)
 ; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v8i16 = call <8 x i16> @llvm.ctpop.v8i16(<8 x i16> %v8i16)
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v2i32 = call <2 x i32> @llvm.ctpop.v2i32(<2 x i32> %v2i32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v4i32 = call <4 x i32> @llvm.ctpop.v4i32(<4 x i32> %v4i32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v1i64 = call <1 x i64> @llvm.ctpop.v1i64(<1 x i64> %v1i64)
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %ctpop.v2i64 = call <2 x i64> @llvm.ctpop.v2i64(<2 x i64> %v2i64)
+; V8-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %ctpop.v2i32 = call <2 x i32> @llvm.ctpop.v2i32(<2 x i32> %v2i32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 3 for instruction: %ctpop.v4i32 = call <4 x i32> @llvm.ctpop.v4i32(<4 x i32> %v4i32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %ctpop.v1i64 = call <1 x i64> @llvm.ctpop.v1i64(<1 x i64> %v1i64)
+; V8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %ctpop.v2i64 = call <2 x i64> @llvm.ctpop.v2i64(<2 x i64> %v2i64)
 ; V8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %ctpop.v16i16 = call <16 x i16> @llvm.ctpop.v16i16(<16 x i16> %v16i16)
-; V8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %ctpop.v8i32 = call <8 x i32> @llvm.ctpop.v8i32(<8 x i32> %v8i32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %ctpop.v4i64 = call <4 x i64> @llvm.ctpop.v4i64(<4 x i64> %v4i64)
+; V8-NEXT:  Cost Model: Found an estimated cost of 6 for instruction: %ctpop.v8i32 = call <8 x i32> @llvm.ctpop.v8i32(<8 x i32> %v8i32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 8 for instruction: %ctpop.v4i64 = call <4 x i64> @llvm.ctpop.v4i64(<4 x i64> %v4i64)
 ; V8-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; MVE-LABEL: 'ctpop'
@@ -114,31 +114,31 @@ define void @ctpop(<8 x i8> %v8i8, <16 x i8> %v16i8, <4 x i16> %v4i16, <8 x i16>
 
 define void @cttz(<8 x i8> %v8i8, <16 x i8> %v16i8, <4 x i16> %v4i16, <8 x i16> %v8i16, <2 x i32> %v2i32, <4 x i32> %v4i32, <1 x i64> %v1i64, <2 x i64> %v2i64, <16 x i16> %v16i16, <8 x i32> %v8i32, <4 x i64> %v4i64) {
 ; V7-LABEL: 'cttz'
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v8i8 = call <8 x i8> @llvm.cttz.v8i8(<8 x i8> %v8i8, i1 false)
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v16i8 = call <16 x i8> @llvm.cttz.v16i8(<16 x i8> %v16i8, i1 false)
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v4i16 = call <4 x i16> @llvm.cttz.v4i16(<4 x i16> %v4i16, i1 false)
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v8i16 = call <8 x i16> @llvm.cttz.v8i16(<8 x i16> %v8i16, i1 false)
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v2i32 = call <2 x i32> @llvm.cttz.v2i32(<2 x i32> %v2i32, i1 false)
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v4i32 = call <4 x i32> @llvm.cttz.v4i32(<4 x i32> %v4i32, i1 false)
-; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %cttz.v1i64 = call <1 x i64> @llvm.cttz.v1i64(<1 x i64> %v1i64, i1 false)
-; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v2i64 = call <2 x i64> @llvm.cttz.v2i64(<2 x i64> %v2i64, i1 false)
-; V7-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %cttz.v16i16 = call <16 x i16> @llvm.cttz.v16i16(<16 x i16> %v16i16, i1 false)
-; V7-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %cttz.v8i32 = call <8 x i32> @llvm.cttz.v8i32(<8 x i32> %v8i32, i1 false)
-; V7-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %cttz.v4i64 = call <4 x i64> @llvm.cttz.v4i64(<4 x i64> %v4i64, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 5 for instruction: %cttz.v8i8 = call <8 x i8> @llvm.cttz.v8i8(<8 x i8> %v8i8, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 5 for instruction: %cttz.v16i8 = call <16 x i8> @llvm.cttz.v16i8(<16 x i8> %v16i8, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 6 for instruction: %cttz.v4i16 = call <4 x i16> @llvm.cttz.v4i16(<4 x i16> %v4i16, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 6 for instruction: %cttz.v8i16 = call <8 x i16> @llvm.cttz.v8i16(<8 x i16> %v8i16, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 7 for instruction: %cttz.v2i32 = call <2 x i32> @llvm.cttz.v2i32(<2 x i32> %v2i32, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 7 for instruction: %cttz.v4i32 = call <4 x i32> @llvm.cttz.v4i32(<4 x i32> %v4i32, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 9 for instruction: %cttz.v1i64 = call <1 x i64> @llvm.cttz.v1i64(<1 x i64> %v1i64, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 9 for instruction: %cttz.v2i64 = call <2 x i64> @llvm.cttz.v2i64(<2 x i64> %v2i64, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %cttz.v16i16 = call <16 x i16> @llvm.cttz.v16i16(<16 x i16> %v16i16, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 14 for instruction: %cttz.v8i32 = call <8 x i32> @llvm.cttz.v8i32(<8 x i32> %v8i32, i1 false)
+; V7-NEXT:  Cost Model: Found an estimated cost of 18 for instruction: %cttz.v4i64 = call <4 x i64> @llvm.cttz.v4i64(<4 x i64> %v4i64, i1 false)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; V8-LABEL: 'cttz'
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v8i8 = call <8 x i8> @llvm.cttz.v8i8(<8 x i8> %v8i8, i1 false)
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v16i8 = call <16 x i8> @llvm.cttz.v16i8(<16 x i8> %v16i8, i1 false)
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v4i16 = call <4 x i16> @llvm.cttz.v4i16(<4 x i16> %v4i16, i1 false)
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v8i16 = call <8 x i16> @llvm.cttz.v8i16(<8 x i16> %v8i16, i1 false)
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v2i32 = call <2 x i32> @llvm.cttz.v2i32(<2 x i32> %v2i32, i1 false)
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v4i32 = call <4 x i32> @llvm.cttz.v4i32(<4 x i32> %v4i32, i1 false)
-; V8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %cttz.v1i64 = call <1 x i64> @llvm.cttz.v1i64(<1 x i64> %v1i64, i1 false)
-; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %cttz.v2i64 = call <2 x i64> @llvm.cttz.v2i64(<2 x i64> %v2i64, i1 false)
-; V8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %cttz.v16i16 = call <16 x i16> @llvm.cttz.v16i16(<16 x i16> %v16i16, i1 false)
-; V8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %cttz.v8i32 = call <8 x i32> @llvm.cttz.v8i32(<8 x i32> %v8i32, i1 false)
-; V8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %cttz.v4i64 = call <4 x i64> @llvm.cttz.v4i64(<4 x i64> %v4i64, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 5 for instruction: %cttz.v8i8 = call <8 x i8> @llvm.cttz.v8i8(<8 x i8> %v8i8, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 5 for instruction: %cttz.v16i8 = call <16 x i8> @llvm.cttz.v16i8(<16 x i8> %v16i8, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 6 for instruction: %cttz.v4i16 = call <4 x i16> @llvm.cttz.v4i16(<4 x i16> %v4i16, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 6 for instruction: %cttz.v8i16 = call <8 x i16> @llvm.cttz.v8i16(<8 x i16> %v8i16, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 7 for instruction: %cttz.v2i32 = call <2 x i32> @llvm.cttz.v2i32(<2 x i32> %v2i32, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 7 for instruction: %cttz.v4i32 = call <4 x i32> @llvm.cttz.v4i32(<4 x i32> %v4i32, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 9 for instruction: %cttz.v1i64 = call <1 x i64> @llvm.cttz.v1i64(<1 x i64> %v1i64, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 9 for instruction: %cttz.v2i64 = call <2 x i64> @llvm.cttz.v2i64(<2 x i64> %v2i64, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %cttz.v16i16 = call <16 x i16> @llvm.cttz.v16i16(<16 x i16> %v16i16, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 14 for instruction: %cttz.v8i32 = call <8 x i32> @llvm.cttz.v8i32(<8 x i32> %v8i32, i1 false)
+; V8-NEXT:  Cost Model: Found an estimated cost of 18 for instruction: %cttz.v4i64 = call <4 x i64> @llvm.cttz.v4i64(<4 x i64> %v4i64, i1 false)
 ; V8-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; MVE-LABEL: 'cttz'
@@ -171,21 +171,21 @@ define void @cttz(<8 x i8> %v8i8, <16 x i8> %v16i8, <4 x i16> %v4i16, <8 x i16> 
 
 define void @copysign(<2 x float> %a.v2f32, <2 x float> %b.v2f32, <4 x float> %a.v4f32, <4 x float> %b.v4f32, <8 x float> %a.v8f32, <8 x float> %b.v8f32) {
 ; V7-LABEL: 'copysign'
-; V7-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %copysign.v2f32 = call <2 x float> @llvm.copysign.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %copysign.nnan.v2f32 = call nnan <2 x float> @llvm.copysign.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %copysign.v4f32 = call <4 x float> @llvm.copysign.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %copysign.nnan.v4f32 = call nnan <4 x float> @llvm.copysign.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %copysign.v8f32 = call <8 x float> @llvm.copysign.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %copysign.nnan.v8f32 = call nnan <8 x float> @llvm.copysign.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %copysign.v2f32 = call <2 x float> @llvm.copysign.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %copysign.nnan.v2f32 = call nnan <2 x float> @llvm.copysign.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %copysign.v4f32 = call <4 x float> @llvm.copysign.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %copysign.nnan.v4f32 = call nnan <4 x float> @llvm.copysign.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %copysign.v8f32 = call <8 x float> @llvm.copysign.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %copysign.nnan.v8f32 = call nnan <8 x float> @llvm.copysign.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; V8-LABEL: 'copysign'
-; V8-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %copysign.v2f32 = call <2 x float> @llvm.copysign.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %copysign.nnan.v2f32 = call nnan <2 x float> @llvm.copysign.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %copysign.v4f32 = call <4 x float> @llvm.copysign.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %copysign.nnan.v4f32 = call nnan <4 x float> @llvm.copysign.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %copysign.v8f32 = call <8 x float> @llvm.copysign.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
-; V8-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %copysign.nnan.v8f32 = call nnan <8 x float> @llvm.copysign.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %copysign.v2f32 = call <2 x float> @llvm.copysign.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %copysign.nnan.v2f32 = call nnan <2 x float> @llvm.copysign.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %copysign.v4f32 = call <4 x float> @llvm.copysign.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %copysign.nnan.v4f32 = call nnan <4 x float> @llvm.copysign.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %copysign.v8f32 = call <8 x float> @llvm.copysign.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
+; V8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %copysign.nnan.v8f32 = call nnan <8 x float> @llvm.copysign.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
 ; V8-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; MVE-LABEL: 'copysign'
@@ -209,11 +209,11 @@ define void @copysign(<2 x float> %a.v2f32, <2 x float> %b.v2f32, <4 x float> %a
 define void @maxnum(<2 x float> %a.v2f32, <2 x float> %b.v2f32, <4 x float> %a.v4f32, <4 x float> %b.v4f32, <8 x float> %a.v8f32, <8 x float> %b.v8f32) {
 ; V7-LABEL: 'maxnum'
 ; V7-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %maxnum.v2f32 = call <2 x float> @llvm.maxnum.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %maxnum.nnan.v2f32 = call nnan <2 x float> @llvm.maxnum.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %maxnum.nnan.v2f32 = call nnan <2 x float> @llvm.maxnum.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %maxnum.v4f32 = call <4 x float> @llvm.maxnum.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %maxnum.nnan.v4f32 = call nnan <4 x float> @llvm.maxnum.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %maxnum.nnan.v4f32 = call nnan <4 x float> @llvm.maxnum.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %maxnum.v8f32 = call <8 x float> @llvm.maxnum.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %maxnum.nnan.v8f32 = call nnan <8 x float> @llvm.maxnum.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %maxnum.nnan.v8f32 = call nnan <8 x float> @llvm.maxnum.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; V8-LABEL: 'maxnum'
@@ -246,11 +246,11 @@ define void @maxnum(<2 x float> %a.v2f32, <2 x float> %b.v2f32, <4 x float> %a.v
 define void @minnum(<2 x float> %a.v2f32, <2 x float> %b.v2f32, <4 x float> %a.v4f32, <4 x float> %b.v4f32, <8 x float> %a.v8f32, <8 x float> %b.v8f32) {
 ; V7-LABEL: 'minnum'
 ; V7-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %minnum.v2f32 = call <2 x float> @llvm.minnum.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %minnum.nnan.v2f32 = call nnan <2 x float> @llvm.minnum.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %minnum.nnan.v2f32 = call nnan <2 x float> @llvm.minnum.v2f32(<2 x float> %a.v2f32, <2 x float> %b.v2f32)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %minnum.v4f32 = call <4 x float> @llvm.minnum.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %minnum.nnan.v4f32 = call nnan <4 x float> @llvm.minnum.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %minnum.nnan.v4f32 = call nnan <4 x float> @llvm.minnum.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %minnum.v8f32 = call <8 x float> @llvm.minnum.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
-; V7-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %minnum.nnan.v8f32 = call nnan <8 x float> @llvm.minnum.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
+; V7-NEXT:  Cost Model: Found an estimated cost of 2 for instruction: %minnum.nnan.v8f32 = call nnan <8 x float> @llvm.minnum.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
 ; V7-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
 ;
 ; V8-LABEL: 'minnum'
@@ -277,6 +277,29 @@ define void @minnum(<2 x float> %a.v2f32, <2 x float> %b.v2f32, <4 x float> %a.v
   %minnum.nnan.v4f32 = call nnan <4 x float> @llvm.minnum.v4f32(<4 x float> %a.v4f32, <4 x float> %b.v4f32)
   %minnum.v8f32 = call <8 x float> @llvm.minnum.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
   %minnum.nnan.v8f32 = call nnan <8 x float> @llvm.minnum.v8f32(<8 x float> %a.v8f32, <8 x float> %b.v8f32)
+  ret void
+}
+
+
+; Scalable vectors are left to the generic costs.
+define void @scalable(<vscale x 4 x float> %f, <vscale x 2 x i64> %i) {
+; V7-LABEL: 'scalable'
+; V7-NEXT:  Cost Model: Invalid cost for instruction: %fabs = call <vscale x 4 x float> @llvm.fabs.nxv4f32(<vscale x 4 x float> %f)
+; V7-NEXT:  Cost Model: Invalid cost for instruction: %bswap = call <vscale x 2 x i64> @llvm.bswap.nxv2i64(<vscale x 2 x i64> %i)
+; V7-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
+;
+; V8-LABEL: 'scalable'
+; V8-NEXT:  Cost Model: Invalid cost for instruction: %fabs = call <vscale x 4 x float> @llvm.fabs.nxv4f32(<vscale x 4 x float> %f)
+; V8-NEXT:  Cost Model: Invalid cost for instruction: %bswap = call <vscale x 2 x i64> @llvm.bswap.nxv2i64(<vscale x 2 x i64> %i)
+; V8-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
+;
+; MVE-LABEL: 'scalable'
+; MVE-NEXT:  Cost Model: Invalid cost for instruction: %fabs = call <vscale x 4 x float> @llvm.fabs.nxv4f32(<vscale x 4 x float> %f)
+; MVE-NEXT:  Cost Model: Invalid cost for instruction: %bswap = call <vscale x 2 x i64> @llvm.bswap.nxv2i64(<vscale x 2 x i64> %i)
+; MVE-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
+;
+  %fabs = call <vscale x 4 x float> @llvm.fabs.nxv4f32(<vscale x 4 x float> %f)
+  %bswap = call <vscale x 2 x i64> @llvm.bswap.nxv2i64(<vscale x 2 x i64> %i)
   ret void
 }
 
