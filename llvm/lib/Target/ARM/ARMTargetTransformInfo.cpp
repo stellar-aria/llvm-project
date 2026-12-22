@@ -2892,7 +2892,8 @@ bool ARMTTIImpl::isProfitableToSinkOperands(Instruction *I,
     case Instruction::Mul: {
       // Sink a scalar repeated across lanes and extended (or repeated after
       // extending), along with the other operand's extend, so that selection
-      // sees both extends and can form VMULL. The vectorizer and LICM put a
+      // sees both extends and can form VMULL. The other operand can also be an
+      // add or sub of two extends. The vectorizer and LICM put a
       // loop-invariant gain in the preheader.
       auto IsSplat = [](Value *V) {
         return match(V,
@@ -2922,6 +2923,19 @@ bool ARMTTIImpl::isProfitableToSinkOperands(Instruction *I,
           Uses.push_back(&U);
           return Op->getOpcode();
         }
+        // An add or sub of two such extends in this block: selection
+        // distributes the multiply over it into VMULL and VMLAL/VMLSL.
+        if ((Op->getOpcode() == Instruction::Add ||
+             Op->getOpcode() == Instruction::Sub) &&
+            Op->getParent() == I->getParent()) {
+          auto *A = dyn_cast<Instruction>(Op->getOperand(0));
+          auto *B = dyn_cast<Instruction>(Op->getOperand(1));
+          if (!A || !B || !isa<SExtInst, ZExtInst>(A) ||
+              A->getOpcode() != B->getOpcode() || SrcBits(A) * 2 != EltBits ||
+              SrcBits(B) * 2 != EltBits)
+            return 0;
+          return A->getOpcode();
+        }
         if (!IsSplat(Op))
           return 0;
         auto *Insert = cast<Instruction>(Op->getOperand(0));
@@ -2939,7 +2953,7 @@ bool ARMTTIImpl::isProfitableToSinkOperands(Instruction *I,
       SmallVector<Use *, 6> Uses;
       unsigned Ext0 = GetExt(I->getOperandUse(0), Uses);
       unsigned Ext1 = GetExt(I->getOperandUse(1), Uses);
-      if (!Ext0 || Ext0 != Ext1)
+      if (!Ext0 || Ext0 != Ext1 || Uses.empty())
         return false;
       for (Use *U : Uses)
         if (!is_contained(Ops, U))

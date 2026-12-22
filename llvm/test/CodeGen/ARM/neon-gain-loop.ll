@@ -633,19 +633,19 @@ define void @lerp_q15(ptr %pa, ptr %pb, ptr %pd, i16 %t, i32 %n) {
 ; CHECK:       @ %bb.0: @ %entry
 ; CHECK-NEXT:    sxth r3, r3
 ; CHECK-NEXT:    ldr r12, [sp]
-; CHECK-NEXT:    vdup.32 q8, r3
+; CHECK-NEXT:    vdup.16 d16, r3
 ; CHECK-NEXT:  .LBB13_1: @ %loop
 ; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vld1.16 {d18, d19}, [r0]!
+; CHECK-NEXT:    vld1.16 {d18, d19}, [r1]!
 ; CHECK-NEXT:    subs r12, r12, #1
-; CHECK-NEXT:    vld1.16 {d20, d21}, [r1]!
-; CHECK-NEXT:    vsubl.s16 q11, d20, d18
-; CHECK-NEXT:    vsubl.s16 q10, d21, d19
-; CHECK-NEXT:    vmul.i32 q11, q11, q8
-; CHECK-NEXT:    vmul.i32 q10, q10, q8
-; CHECK-NEXT:    vshrn.i32 d22, q11, #15
-; CHECK-NEXT:    vshrn.i32 d23, q10, #15
-; CHECK-NEXT:    vadd.i16 q9, q11, q9
+; CHECK-NEXT:    vmull.s16 q10, d18, d16
+; CHECK-NEXT:    vmull.s16 q9, d19, d16
+; CHECK-NEXT:    vld1.16 {d22, d23}, [r0]!
+; CHECK-NEXT:    vmlsl.s16 q10, d22, d16
+; CHECK-NEXT:    vmlsl.s16 q9, d23, d16
+; CHECK-NEXT:    vshrn.i32 d20, q10, #15
+; CHECK-NEXT:    vshrn.i32 d21, q9, #15
+; CHECK-NEXT:    vadd.i16 q9, q10, q11
 ; CHECK-NEXT:    vst1.16 {d18, d19}, [r2]!
 ; CHECK-NEXT:    bne .LBB13_1
 ; CHECK-NEXT:  @ %bb.2: @ %exit
@@ -683,14 +683,14 @@ define void @sum_gain_u8(ptr %pa, ptr %pb, ptr %pd, i8 %g, i32 %n) {
 ; CHECK:       @ %bb.0: @ %entry
 ; CHECK-NEXT:    uxtb r3, r3
 ; CHECK-NEXT:    ldr r12, [sp]
-; CHECK-NEXT:    vdup.16 q8, r3
+; CHECK-NEXT:    vdup.8 d16, r3
 ; CHECK-NEXT:  .LBB14_1: @ %loop
 ; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vld1.8 {d18}, [r1]!
+; CHECK-NEXT:    vld1.8 {d17}, [r0]!
 ; CHECK-NEXT:    subs r12, r12, #1
-; CHECK-NEXT:    vld1.8 {d19}, [r0]!
-; CHECK-NEXT:    vaddl.u8 q9, d19, d18
-; CHECK-NEXT:    vmul.i16 q9, q9, q8
+; CHECK-NEXT:    vmull.u8 q9, d17, d16
+; CHECK-NEXT:    vld1.8 {d17}, [r1]!
+; CHECK-NEXT:    vmlal.u8 q9, d17, d16
 ; CHECK-NEXT:    vst1.16 {d18, d19}, [r2]!
 ; CHECK-NEXT:    bne .LBB14_1
 ; CHECK-NEXT:  @ %bb.2: @ %exit
