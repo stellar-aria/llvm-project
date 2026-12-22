@@ -84,3 +84,68 @@ define void @concat(<8 x i16> %a8, <8 x i16> %b8, <4 x i16> %a4, <4 x i16> %b4, 
   %swap = shufflevector <8 x i16> %a8, <8 x i16> %b8, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
   ret void
 }
+
+; Q registers built from whole D registers.
+define void @dconcat(<2 x i32> %a2, <2 x i32> %b2, <8 x i8> %a8, <8 x i8> %b8, <2 x float> %af, <2 x float> %bf, <8 x i16> %aq, <8 x i16> %bq, <4 x i16> %a4, <4 x i16> %b4, <8 x i32> %w) {
+; NEON-LABEL: 'dconcat'
+; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %i32 = shufflevector <2 x i32> %a2, <2 x i32> %b2, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %i8 = shufflevector <8 x i8> %a8, <8 x i8> %b8, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 8 for instruction: %f32 = shufflevector <2 x float> %af, <2 x float> %bf, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %rev = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %dup = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 0, i32 1, i32 2, i32 3>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %halves = shufflevector <8 x i16> %aq, <8 x i16> %bq, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 12, i32 13, i32 14, i32 15>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %dswap = shufflevector <8 x i16> %aq, <8 x i16> poison, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %dpoison = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 0, i32 1, i32 poison, i32 3, i32 4, i32 poison, i32 6, i32 7>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %wide = shufflevector <8 x i32> %w, <8 x i32> poison, <8 x i32> <i32 2, i32 3, i32 0, i32 1, i32 6, i32 7, i32 4, i32 5>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %dmis = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %dmix = shufflevector <8 x i16> %aq, <8 x i16> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 0, i32 1, i32 6, i32 7>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
+;
+; MVE-LABEL: 'dconcat'
+; MVE-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %i32 = shufflevector <2 x i32> %a2, <2 x i32> %b2, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %i8 = shufflevector <8 x i8> %a8, <8 x i8> %b8, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 8 for instruction: %f32 = shufflevector <2 x float> %af, <2 x float> %bf, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %rev = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %dup = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 0, i32 1, i32 2, i32 3>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %halves = shufflevector <8 x i16> %aq, <8 x i16> %bq, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 12, i32 13, i32 14, i32 15>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %dswap = shufflevector <8 x i16> %aq, <8 x i16> poison, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %dpoison = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 0, i32 1, i32 poison, i32 3, i32 4, i32 poison, i32 6, i32 7>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %wide = shufflevector <8 x i32> %w, <8 x i32> poison, <8 x i32> <i32 2, i32 3, i32 0, i32 1, i32 6, i32 7, i32 4, i32 5>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %dmis = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %dmix = shufflevector <8 x i16> %aq, <8 x i16> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 0, i32 1, i32 6, i32 7>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
+;
+  %i32 = shufflevector <2 x i32> %a2, <2 x i32> %b2, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+  %i8 = shufflevector <8 x i8> %a8, <8 x i8> %b8, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+  %f32 = shufflevector <2 x float> %af, <2 x float> %bf, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+  %rev = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
+  %dup = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 0, i32 1, i32 2, i32 3>
+  %halves = shufflevector <8 x i16> %aq, <8 x i16> %bq, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 12, i32 13, i32 14, i32 15>
+  %dswap = shufflevector <8 x i16> %aq, <8 x i16> poison, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
+  %dpoison = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 0, i32 1, i32 poison, i32 3, i32 4, i32 poison, i32 6, i32 7>
+  %wide = shufflevector <8 x i32> %w, <8 x i32> poison, <8 x i32> <i32 2, i32 3, i32 0, i32 1, i32 6, i32 7, i32 4, i32 5>
+  %dmis = shufflevector <4 x i16> %a4, <4 x i16> %b4, <8 x i32> <i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0>
+  %dmix = shufflevector <8 x i16> %aq, <8 x i16> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 0, i32 1, i32 6, i32 7>
+  ret void
+}
+
+; Negative: types legalized by promotion or widening have no whole D registers
+; to move.
+define void @dconcat_promoted(<2 x i16> %a2, <2 x i16> %b2, <4 x i8> %a4, <4 x i8> %b4, <3 x i32> %a3, <3 x i32> %b3) {
+; NEON-LABEL: 'dconcat_promoted'
+; NEON-NEXT:  Cost Model: Found an estimated cost of 12 for instruction: %p16 = shufflevector <2 x i16> %a2, <2 x i16> %b2, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 24 for instruction: %p8 = shufflevector <4 x i8> %a4, <4 x i8> %b4, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 18 for instruction: %w3 = shufflevector <3 x i32> %a3, <3 x i32> %b3, <6 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5>
+; NEON-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
+;
+; MVE-LABEL: 'dconcat_promoted'
+; MVE-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %p16 = shufflevector <2 x i16> %a2, <2 x i16> %b2, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %p8 = shufflevector <4 x i8> %a4, <4 x i8> %b4, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 48 for instruction: %w3 = shufflevector <3 x i32> %a3, <3 x i32> %b3, <6 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5>
+; MVE-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
+;
+  %p16 = shufflevector <2 x i16> %a2, <2 x i16> %b2, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+  %p8 = shufflevector <4 x i8> %a4, <4 x i8> %b4, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+  %w3 = shufflevector <3 x i32> %a3, <3 x i32> %b3, <6 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5>
+  ret void
+}
