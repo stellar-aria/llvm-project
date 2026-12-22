@@ -164,3 +164,119 @@ define void @minnum(ptr %d, ptr %a, ptr %b) {
   store float %r3, ptr %pd3, align 4
   ret void
 }
+
+; The libcalls behave as the intrinsics.
+define void @fabsf_libcall(ptr %d, ptr %a, ptr %b) {
+; CHECK-LABEL: define void @fabsf_libcall(
+; CHECK-SAME: ptr [[D:%.*]], ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds float, ptr [[A]], i32 0
+; CHECK-NEXT:    [[A0:%.*]] = load float, ptr [[PA0]], align 4
+; CHECK-NEXT:    [[PA1:%.*]] = getelementptr inbounds float, ptr [[A]], i32 1
+; CHECK-NEXT:    [[A1:%.*]] = load float, ptr [[PA1]], align 4
+; CHECK-NEXT:    [[PA2:%.*]] = getelementptr inbounds float, ptr [[A]], i32 2
+; CHECK-NEXT:    [[A2:%.*]] = load float, ptr [[PA2]], align 4
+; CHECK-NEXT:    [[PA3:%.*]] = getelementptr inbounds float, ptr [[A]], i32 3
+; CHECK-NEXT:    [[A3:%.*]] = load float, ptr [[PA3]], align 4
+; CHECK-NEXT:    [[R0:%.*]] = call float @fabsf(float [[A0]])
+; CHECK-NEXT:    [[R1:%.*]] = call float @fabsf(float [[A1]])
+; CHECK-NEXT:    [[R2:%.*]] = call float @fabsf(float [[A2]])
+; CHECK-NEXT:    [[R3:%.*]] = call float @fabsf(float [[A3]])
+; CHECK-NEXT:    [[PD0:%.*]] = getelementptr inbounds float, ptr [[D]], i32 0
+; CHECK-NEXT:    store float [[R0]], ptr [[PD0]], align 4
+; CHECK-NEXT:    [[PD1:%.*]] = getelementptr inbounds float, ptr [[D]], i32 1
+; CHECK-NEXT:    store float [[R1]], ptr [[PD1]], align 4
+; CHECK-NEXT:    [[PD2:%.*]] = getelementptr inbounds float, ptr [[D]], i32 2
+; CHECK-NEXT:    store float [[R2]], ptr [[PD2]], align 4
+; CHECK-NEXT:    [[PD3:%.*]] = getelementptr inbounds float, ptr [[D]], i32 3
+; CHECK-NEXT:    store float [[R3]], ptr [[PD3]], align 4
+; CHECK-NEXT:    ret void
+;
+  %pa0 = getelementptr inbounds float, ptr %a, i32 0
+  %a0 = load float, ptr %pa0, align 4
+  %pa1 = getelementptr inbounds float, ptr %a, i32 1
+  %a1 = load float, ptr %pa1, align 4
+  %pa2 = getelementptr inbounds float, ptr %a, i32 2
+  %a2 = load float, ptr %pa2, align 4
+  %pa3 = getelementptr inbounds float, ptr %a, i32 3
+  %a3 = load float, ptr %pa3, align 4
+  %r0 = call float @fabsf(float %a0)
+  %r1 = call float @fabsf(float %a1)
+  %r2 = call float @fabsf(float %a2)
+  %r3 = call float @fabsf(float %a3)
+  %pd0 = getelementptr inbounds float, ptr %d, i32 0
+  store float %r0, ptr %pd0, align 4
+  %pd1 = getelementptr inbounds float, ptr %d, i32 1
+  store float %r1, ptr %pd1, align 4
+  %pd2 = getelementptr inbounds float, ptr %d, i32 2
+  store float %r2, ptr %pd2, align 4
+  %pd3 = getelementptr inbounds float, ptr %d, i32 3
+  store float %r3, ptr %pd3, align 4
+  ret void
+}
+
+define void @copysignf_libcall(ptr %d, ptr %a, ptr %b) {
+; CHECK-LABEL: define void @copysignf_libcall(
+; CHECK-SAME: ptr [[D:%.*]], ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds float, ptr [[A]], i32 0
+; CHECK-NEXT:    [[A0:%.*]] = load float, ptr [[PA0]], align 4
+; CHECK-NEXT:    [[PB0:%.*]] = getelementptr inbounds float, ptr [[B]], i32 0
+; CHECK-NEXT:    [[B0:%.*]] = load float, ptr [[PB0]], align 4
+; CHECK-NEXT:    [[PA1:%.*]] = getelementptr inbounds float, ptr [[A]], i32 1
+; CHECK-NEXT:    [[A1:%.*]] = load float, ptr [[PA1]], align 4
+; CHECK-NEXT:    [[PB1:%.*]] = getelementptr inbounds float, ptr [[B]], i32 1
+; CHECK-NEXT:    [[B1:%.*]] = load float, ptr [[PB1]], align 4
+; CHECK-NEXT:    [[PA2:%.*]] = getelementptr inbounds float, ptr [[A]], i32 2
+; CHECK-NEXT:    [[A2:%.*]] = load float, ptr [[PA2]], align 4
+; CHECK-NEXT:    [[PB2:%.*]] = getelementptr inbounds float, ptr [[B]], i32 2
+; CHECK-NEXT:    [[B2:%.*]] = load float, ptr [[PB2]], align 4
+; CHECK-NEXT:    [[PA3:%.*]] = getelementptr inbounds float, ptr [[A]], i32 3
+; CHECK-NEXT:    [[A3:%.*]] = load float, ptr [[PA3]], align 4
+; CHECK-NEXT:    [[PB3:%.*]] = getelementptr inbounds float, ptr [[B]], i32 3
+; CHECK-NEXT:    [[B3:%.*]] = load float, ptr [[PB3]], align 4
+; CHECK-NEXT:    [[R0:%.*]] = call float @copysignf(float [[A0]], float [[B0]])
+; CHECK-NEXT:    [[R1:%.*]] = call float @copysignf(float [[A1]], float [[B1]])
+; CHECK-NEXT:    [[R2:%.*]] = call float @copysignf(float [[A2]], float [[B2]])
+; CHECK-NEXT:    [[R3:%.*]] = call float @copysignf(float [[A3]], float [[B3]])
+; CHECK-NEXT:    [[PD0:%.*]] = getelementptr inbounds float, ptr [[D]], i32 0
+; CHECK-NEXT:    store float [[R0]], ptr [[PD0]], align 4
+; CHECK-NEXT:    [[PD1:%.*]] = getelementptr inbounds float, ptr [[D]], i32 1
+; CHECK-NEXT:    store float [[R1]], ptr [[PD1]], align 4
+; CHECK-NEXT:    [[PD2:%.*]] = getelementptr inbounds float, ptr [[D]], i32 2
+; CHECK-NEXT:    store float [[R2]], ptr [[PD2]], align 4
+; CHECK-NEXT:    [[PD3:%.*]] = getelementptr inbounds float, ptr [[D]], i32 3
+; CHECK-NEXT:    store float [[R3]], ptr [[PD3]], align 4
+; CHECK-NEXT:    ret void
+;
+  %pa0 = getelementptr inbounds float, ptr %a, i32 0
+  %a0 = load float, ptr %pa0, align 4
+  %pb0 = getelementptr inbounds float, ptr %b, i32 0
+  %b0 = load float, ptr %pb0, align 4
+  %pa1 = getelementptr inbounds float, ptr %a, i32 1
+  %a1 = load float, ptr %pa1, align 4
+  %pb1 = getelementptr inbounds float, ptr %b, i32 1
+  %b1 = load float, ptr %pb1, align 4
+  %pa2 = getelementptr inbounds float, ptr %a, i32 2
+  %a2 = load float, ptr %pa2, align 4
+  %pb2 = getelementptr inbounds float, ptr %b, i32 2
+  %b2 = load float, ptr %pb2, align 4
+  %pa3 = getelementptr inbounds float, ptr %a, i32 3
+  %a3 = load float, ptr %pa3, align 4
+  %pb3 = getelementptr inbounds float, ptr %b, i32 3
+  %b3 = load float, ptr %pb3, align 4
+  %r0 = call float @copysignf(float %a0, float %b0)
+  %r1 = call float @copysignf(float %a1, float %b1)
+  %r2 = call float @copysignf(float %a2, float %b2)
+  %r3 = call float @copysignf(float %a3, float %b3)
+  %pd0 = getelementptr inbounds float, ptr %d, i32 0
+  store float %r0, ptr %pd0, align 4
+  %pd1 = getelementptr inbounds float, ptr %d, i32 1
+  store float %r1, ptr %pd1, align 4
+  %pd2 = getelementptr inbounds float, ptr %d, i32 2
+  store float %r2, ptr %pd2, align 4
+  %pd3 = getelementptr inbounds float, ptr %d, i32 3
+  store float %r3, ptr %pd3, align 4
+  ret void
+}
+
+declare float @fabsf(float) nounwind willreturn memory(none)
+declare float @copysignf(float, float) nounwind willreturn memory(none)
