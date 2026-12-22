@@ -1242,6 +1242,63 @@ InstructionCost ARMTTIImpl::getMemcpyCost(const Instruction *I) const {
   return NumOps;
 }
 
+/// Return true if each register of the result of a shuffle is a whole register
+/// of one of its sources, so that the shuffle only renames registers: for
+/// example the high half of a vector split across two Q registers, the low D
+/// register of a Q register, or a concatenation of two Q registers.
+bool ARMTTIImpl::isNEONWholeRegisterShuffle(TTI::ShuffleKind Kind,
+                                            VectorType *DstTy,
+                                            VectorType *SrcTy,
+                                            ArrayRef<int> Mask, int Index,
+                                            VectorType *SubTp) const {
+  // Without a mask, an extract's result type is SubTp; some callers pass the
+  // source type as DstTy.
+  if (Mask.empty()) {
+    if (Kind != TTI::SK_ExtractSubvector || !SubTp)
+      return false;
+    DstTy = SubTp;
+  }
+  auto *FixedSrcTy = dyn_cast<FixedVectorType>(SrcTy);
+  auto *FixedDstTy = dyn_cast<FixedVectorType>(DstTy);
+  if (!FixedSrcTy || !FixedDstTy)
+    return false;
+  std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(DstTy);
+  MVT RegVT = LT.second;
+  // The registers must hold the elements unchanged, without promotion.
+  if (!RegVT.isVector() ||
+      RegVT.getScalarSizeInBits() != DstTy->getScalarSizeInBits())
+    return false;
+  unsigned RegElts = RegVT.getVectorNumElements();
+  unsigned NumSrcElts = FixedSrcTy->getNumElements();
+  unsigned NumDstElts = FixedDstTy->getNumElements();
+  if (NumSrcElts % RegElts != 0 || NumDstElts % RegElts != 0)
+    return false;
+
+  if (Mask.empty())
+    return Index >= 0 && Index % RegElts == 0 &&
+           Index + NumDstElts <= NumSrcElts;
+  if (Mask.size() != NumDstElts)
+    return false;
+
+  for (unsigned Reg = 0; Reg < NumDstElts; Reg += RegElts) {
+    int Base = -1;
+    for (unsigned I = 0; I < RegElts; ++I) {
+      int M = Mask[Reg + I];
+      if (M < 0)
+        continue;
+      if (Base < 0) {
+        Base = M - I;
+        // Base must start a register of one source.
+        if (Base < 0 || Base % RegElts != 0)
+          return false;
+      } else if (M != Base + (int)I) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 InstructionCost ARMTTIImpl::getShuffleCost(
     TTI::ShuffleKind Kind, VectorType *DstTy, VectorType *SrcTy,
     TTI::TargetCostKind CostKind, ArrayRef<int> Mask, int Index,
@@ -1254,6 +1311,10 @@ InstructionCost ARMTTIImpl::getShuffleCost(
          "Expected the same scalar types");
 
   Kind = improveShuffleKindFromMask(Kind, Mask, SrcTy, Index, SubTp);
+  // Moving whole D or Q registers needs no instructions on NEON.
+  if (ST->hasNEON() &&
+      isNEONWholeRegisterShuffle(Kind, DstTy, SrcTy, Mask, Index, SubTp))
+    return 0;
   // Treat extractsubvector as single op permutation.
   bool IsExtractSubvector = Kind == TTI::SK_ExtractSubvector;
   if (IsExtractSubvector)

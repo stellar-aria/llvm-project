@@ -176,6 +176,10 @@ public:
 
   int getNumMemOps(const IntrinsicInst *I) const;
 
+  bool isNEONWholeRegisterShuffle(TTI::ShuffleKind Kind, VectorType *DstTy,
+                                  VectorType *SrcTy, ArrayRef<int> Mask,
+                                  int Index, VectorType *SubTp) const;
+
   InstructionCost
   getShuffleCost(TTI::ShuffleKind Kind, VectorType *DstTy, VectorType *SrcTy,
                  TTI::TargetCostKind CostKind, ArrayRef<int> Mask, int Index,
