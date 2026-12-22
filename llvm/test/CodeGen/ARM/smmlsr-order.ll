@@ -10,20 +10,12 @@
 define i32 @smmlsr_canon(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smmlsr_canon:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smull r12, r3, r1, r0
-; ARM-NEXT:    smmls r0, r1, r0, r2
-; ARM-NEXT:    rsb r1, r12, #0
-; ARM-NEXT:    adds r1, r1, #-2147483648
-; ARM-NEXT:    adc r0, r0, #0
+; ARM-NEXT:    smmlsr r0, r1, r0, r2
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smmlsr_canon:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    smull r12, r3, r1, r0
-; THUMB2-NEXT:    smmls r0, r1, r0, r2
-; THUMB2-NEXT:    rsb.w r1, r12, #0
-; THUMB2-NEXT:    adds.w r1, r1, #-2147483648
-; THUMB2-NEXT:    adc r0, r0, #0
+; THUMB2-NEXT:    smmlsr r0, r1, r0, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smmlsr_canon:
@@ -177,19 +169,15 @@ define i32 @smmlsr_unsigned(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smmlsr_unsigned:
 ; ARM:       @ %bb.0:
 ; ARM-NEXT:    umull r0, r1, r1, r0
-; ARM-NEXT:    rsbs r0, r0, #0
-; ARM-NEXT:    sbc r1, r2, r1
-; ARM-NEXT:    adds r0, r0, #-2147483648
-; ARM-NEXT:    adc r0, r1, #0
+; ARM-NEXT:    rsbs r0, r0, #-2147483648
+; ARM-NEXT:    sbc r0, r2, r1
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smmlsr_unsigned:
 ; THUMB2:       @ %bb.0:
 ; THUMB2-NEXT:    umull r0, r1, r1, r0
-; THUMB2-NEXT:    rsbs r0, r0, #0
-; THUMB2-NEXT:    sbc.w r1, r2, r1
-; THUMB2-NEXT:    adds.w r0, r0, #-2147483648
-; THUMB2-NEXT:    adc r0, r1, #0
+; THUMB2-NEXT:    rsbs.w r0, r0, #-2147483648
+; THUMB2-NEXT:    sbc.w r0, r2, r1
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smmlsr_unsigned:
@@ -217,19 +205,15 @@ define i64 @smmlsr_full(i32 %a, i32 %b, i32 %c) {
 ; ARM-LABEL: smmlsr_full:
 ; ARM:       @ %bb.0:
 ; ARM-NEXT:    smull r12, r3, r1, r0
-; ARM-NEXT:    smmls r1, r1, r0, r2
-; ARM-NEXT:    rsb r0, r12, #0
-; ARM-NEXT:    adds r0, r0, #-2147483648
-; ARM-NEXT:    adc r1, r1, #0
+; ARM-NEXT:    smmlsr r1, r1, r0, r2
+; ARM-NEXT:    rsb r0, r12, #-2147483648
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smmlsr_full:
 ; THUMB2:       @ %bb.0:
 ; THUMB2-NEXT:    smull r12, r3, r1, r0
-; THUMB2-NEXT:    smmls r1, r1, r0, r2
-; THUMB2-NEXT:    rsb.w r0, r12, #0
-; THUMB2-NEXT:    adds.w r0, r0, #-2147483648
-; THUMB2-NEXT:    adc r1, r1, #0
+; THUMB2-NEXT:    smmlsr r1, r1, r0, r2
+; THUMB2-NEXT:    rsb.w r0, r12, #-2147483648
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: smmlsr_full:

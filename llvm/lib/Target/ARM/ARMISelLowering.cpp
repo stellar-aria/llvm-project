@@ -13966,6 +13966,31 @@ static SDValue PerformSHLSimplify(SDNode *N,
   return Res;
 }
 
+// Fold (add (sub X, M), 0x80000000) -> (sub (or disjoint X, 0x80000000), M)
+// on i64 when the low word of X is known zero. That is the form of a rounded
+// multiply-subtract of the high word, (c << 32) - a * b + 0x80000000, that
+// AddCombineTo64bitMLAL turns into SMMLSR: the rounding constant is then in
+// the low word of the subtraction's first operand.
+static SDValue PerformRoundedSubCombine(SDNode *N,
+                                        TargetLowering::DAGCombinerInfo &DCI,
+                                        const ARMSubtarget *Subtarget) {
+  if (N->getValueType(0) != MVT::i64 || !DCI.isBeforeLegalize() ||
+      !Subtarget->hasV6Ops() || !Subtarget->hasDSP() || !Subtarget->useMulOps())
+    return SDValue();
+  SDValue Sub = N->getOperand(0);
+  auto *C = dyn_cast<ConstantSDNode>(N->getOperand(1));
+  if (!C || C->getZExtValue() != 0x80000000 || Sub.getOpcode() != ISD::SUB ||
+      !Sub.hasOneUse())
+    return SDValue();
+  SelectionDAG &DAG = DCI.DAG;
+  SDValue X = Sub.getOperand(0);
+  if (DAG.computeKnownBits(X).countMinTrailingZeros() < 32)
+    return SDValue();
+  SDLoc DL(N);
+  SDValue Rounded = DAG.getNode(ISD::OR, DL, MVT::i64, X, N->getOperand(1),
+                                SDNodeFlags::Disjoint);
+  return DAG.getNode(ISD::SUB, DL, MVT::i64, Rounded, Sub.getOperand(1));
+}
 
 /// PerformADDCombine - Target-specific dag combine xforms for ISD::ADD.
 ///
@@ -13974,6 +13999,9 @@ static SDValue PerformADDCombine(SDNode *N,
                                  const ARMSubtarget *Subtarget) {
   SDValue N0 = N->getOperand(0);
   SDValue N1 = N->getOperand(1);
+
+  if (SDValue Result = PerformRoundedSubCombine(N, DCI, Subtarget))
+    return Result;
 
   // Only works one way, because it needs an immediate operand.
   if (SDValue Result = PerformSHLSimplify(N, DCI, Subtarget))
