@@ -11,90 +11,48 @@
 define i32 @clamp_i64_i32(i64 %x) {
 ; ARM-LABEL: clamp_i64_i32:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    mvn r2, #0
-; ARM-NEXT:    rsbs r3, r0, #-2147483648
-; ARM-NEXT:    sbcs r3, r2, r1
-; ARM-NEXT:    movlt r2, r1
-; ARM-NEXT:    movge r0, #-2147483648
-; ARM-NEXT:    mvn r1, #-2147483648
-; ARM-NEXT:    subs r3, r0, r1
-; ARM-NEXT:    sbcs r2, r2, #0
-; ARM-NEXT:    movge r0, r1
+; ARM-NEXT:    cmp r1, r0, asr #31
+; ARM-NEXT:    mvn r2, #-2147483648
+; ARM-NEXT:    eorne r0, r2, r1, asr #31
 ; ARM-NEXT:    bx lr
 ;
 ; T2-LABEL: clamp_i64_i32:
 ; T2:       @ %bb.0:
-; T2-NEXT:    rsbs.w r2, r0, #-2147483648
-; T2-NEXT:    mov.w r2, #-1
-; T2-NEXT:    sbcs.w r3, r2, r1
-; T2-NEXT:    ite lt
-; T2-NEXT:    movlt r2, r1
-; T2-NEXT:    movge.w r0, #-2147483648
-; T2-NEXT:    mvn r1, #-2147483648
-; T2-NEXT:    subs r3, r0, r1
-; T2-NEXT:    sbcs r2, r2, #0
-; T2-NEXT:    it ge
-; T2-NEXT:    movge r0, r1
+; T2-NEXT:    mvn r2, #-2147483648
+; T2-NEXT:    cmp.w r1, r0, asr #31
+; T2-NEXT:    it ne
+; T2-NEXT:    eorne.w r0, r2, r1, asr #31
 ; T2-NEXT:    bx lr
 ;
 ; V6M-LABEL: clamp_i64_i32:
 ; V6M:       @ %bb.0:
-; V6M-NEXT:    .save {r4, r5, r7, lr}
-; V6M-NEXT:    push {r4, r5, r7, lr}
-; V6M-NEXT:    movs r2, #0
-; V6M-NEXT:    mvns r4, r2
-; V6M-NEXT:    movs r3, #1
-; V6M-NEXT:    lsls r3, r3, #31
-; V6M-NEXT:    subs r5, r3, r0
-; V6M-NEXT:    mov r5, r4
-; V6M-NEXT:    sbcs r5, r1
-; V6M-NEXT:    blt .LBB0_2
+; V6M-NEXT:    asrs r2, r0, #31
+; V6M-NEXT:    cmp r1, r2
+; V6M-NEXT:    beq .LBB0_2
 ; V6M-NEXT:  @ %bb.1:
-; V6M-NEXT:    mov r1, r4
+; V6M-NEXT:    asrs r1, r1, #31
+; V6M-NEXT:    ldr r0, .LCPI0_0
+; V6M-NEXT:    eors r0, r1
 ; V6M-NEXT:  .LBB0_2:
-; V6M-NEXT:    blt .LBB0_4
-; V6M-NEXT:  @ %bb.3:
-; V6M-NEXT:    mov r0, r3
-; V6M-NEXT:  .LBB0_4:
-; V6M-NEXT:    ldr r3, .LCPI0_0
-; V6M-NEXT:    subs r4, r0, r3
-; V6M-NEXT:    sbcs r1, r2
-; V6M-NEXT:    blt .LBB0_6
-; V6M-NEXT:  @ %bb.5:
-; V6M-NEXT:    mov r0, r3
-; V6M-NEXT:  .LBB0_6:
-; V6M-NEXT:    pop {r4, r5, r7, pc}
+; V6M-NEXT:    bx lr
 ; V6M-NEXT:    .p2align 2
-; V6M-NEXT:  @ %bb.7:
+; V6M-NEXT:  @ %bb.3:
 ; V6M-NEXT:  .LCPI0_0:
 ; V6M-NEXT:    .long 2147483647 @ 0x7fffffff
 ;
 ; V7M-LABEL: clamp_i64_i32:
 ; V7M:       @ %bb.0:
-; V7M-NEXT:    rsbs.w r3, r0, #-2147483648
-; V7M-NEXT:    mov.w r2, #-1
-; V7M-NEXT:    sbcs.w r3, r2, r1
-; V7M-NEXT:    ite lt
-; V7M-NEXT:    movlt r2, r1
-; V7M-NEXT:    movge.w r0, #-2147483648
-; V7M-NEXT:    mvn r1, #-2147483648
-; V7M-NEXT:    subs r3, r0, r1
-; V7M-NEXT:    sbcs r2, r2, #0
-; V7M-NEXT:    it ge
-; V7M-NEXT:    movge r0, r1
+; V7M-NEXT:    mvn r2, #-2147483648
+; V7M-NEXT:    cmp.w r1, r0, asr #31
+; V7M-NEXT:    it ne
+; V7M-NEXT:    eorne.w r0, r2, r1, asr #31
 ; V7M-NEXT:    bx lr
 ;
 ; V5TE-LABEL: clamp_i64_i32:
 ; V5TE:       @ %bb.0:
-; V5TE-NEXT:    rsbs r3, r0, #-2147483648
-; V5TE-NEXT:    mvn r2, #0
-; V5TE-NEXT:    sbcs r3, r2, r1
-; V5TE-NEXT:    movlt r2, r1
-; V5TE-NEXT:    movge r0, #-2147483648
-; V5TE-NEXT:    mvn r1, #-2147483648
-; V5TE-NEXT:    subs r3, r0, r1
-; V5TE-NEXT:    sbcs r2, r2, #0
-; V5TE-NEXT:    movge r0, r1
+; V5TE-NEXT:    cmp r1, r0, asr #31
+; V5TE-NEXT:    mvn r2, #-2147483648
+; V5TE-NEXT:    eorne r0, r2, r1, asr #31
 ; V5TE-NEXT:    bx lr
   %lo = call i64 @llvm.smax.i64(i64 %x, i64 -2147483648)
   %hi = call i64 @llvm.smin.i64(i64 %lo, i64 2147483647)
@@ -105,117 +63,48 @@ define i32 @clamp_i64_i32(i64 %x) {
 define i32 @clamp_i64_i32_minfirst(i64 %x) {
 ; ARM-LABEL: clamp_i64_i32_minfirst:
 ; ARM:       @ %bb.0:
+; ARM-NEXT:    cmp r1, r0, asr #31
 ; ARM-NEXT:    mvn r2, #-2147483648
-; ARM-NEXT:    subs r3, r0, r2
-; ARM-NEXT:    sbcs r3, r1, #0
-; ARM-NEXT:    movge r0, r2
-; ARM-NEXT:    mov r2, #0
-; ARM-NEXT:    movwlt r2, #1
-; ARM-NEXT:    cmp r2, #0
-; ARM-NEXT:    movne r2, r1
-; ARM-NEXT:    mvn r1, #0
-; ARM-NEXT:    rsbs r3, r0, #-2147483648
-; ARM-NEXT:    sbcs r1, r1, r2
-; ARM-NEXT:    movge r0, #-2147483648
+; ARM-NEXT:    eorne r0, r2, r1, asr #31
 ; ARM-NEXT:    bx lr
 ;
 ; T2-LABEL: clamp_i64_i32_minfirst:
 ; T2:       @ %bb.0:
 ; T2-NEXT:    mvn r2, #-2147483648
-; T2-NEXT:    subs r3, r0, r2
-; T2-NEXT:    sbcs r3, r1, #0
-; T2-NEXT:    it ge
-; T2-NEXT:    movge r0, r2
-; T2-NEXT:    mov.w r2, #0
-; T2-NEXT:    it lt
-; T2-NEXT:    movlt r2, #1
-; T2-NEXT:    cmp r2, #0
+; T2-NEXT:    cmp.w r1, r0, asr #31
 ; T2-NEXT:    it ne
-; T2-NEXT:    movne r2, r1
-; T2-NEXT:    rsbs.w r1, r0, #-2147483648
-; T2-NEXT:    mov.w r1, #-1
-; T2-NEXT:    sbcs r1, r2
-; T2-NEXT:    it ge
-; T2-NEXT:    movge.w r0, #-2147483648
+; T2-NEXT:    eorne.w r0, r2, r1, asr #31
 ; T2-NEXT:    bx lr
 ;
 ; V6M-LABEL: clamp_i64_i32_minfirst:
 ; V6M:       @ %bb.0:
-; V6M-NEXT:    .save {r4, r5, r7, lr}
-; V6M-NEXT:    push {r4, r5, r7, lr}
-; V6M-NEXT:    movs r2, #1
-; V6M-NEXT:    movs r3, #0
-; V6M-NEXT:    ldr r4, .LCPI1_0
-; V6M-NEXT:    subs r5, r0, r4
-; V6M-NEXT:    mov r5, r1
-; V6M-NEXT:    sbcs r5, r3
-; V6M-NEXT:    bge .LBB1_7
+; V6M-NEXT:    asrs r2, r0, #31
+; V6M-NEXT:    cmp r1, r2
+; V6M-NEXT:    beq .LBB1_2
 ; V6M-NEXT:  @ %bb.1:
-; V6M-NEXT:    mov r4, r2
-; V6M-NEXT:    bge .LBB1_8
+; V6M-NEXT:    asrs r1, r1, #31
+; V6M-NEXT:    ldr r0, .LCPI1_0
+; V6M-NEXT:    eors r0, r1
 ; V6M-NEXT:  .LBB1_2:
-; V6M-NEXT:    cmp r4, #0
-; V6M-NEXT:    bne .LBB1_4
-; V6M-NEXT:  .LBB1_3:
-; V6M-NEXT:    mov r1, r4
-; V6M-NEXT:  .LBB1_4:
-; V6M-NEXT:    mvns r3, r3
-; V6M-NEXT:    lsls r2, r2, #31
-; V6M-NEXT:    subs r4, r2, r0
-; V6M-NEXT:    sbcs r3, r1
-; V6M-NEXT:    blt .LBB1_6
-; V6M-NEXT:  @ %bb.5:
-; V6M-NEXT:    mov r0, r2
-; V6M-NEXT:  .LBB1_6:
-; V6M-NEXT:    pop {r4, r5, r7, pc}
-; V6M-NEXT:  .LBB1_7:
-; V6M-NEXT:    mov r0, r4
-; V6M-NEXT:    mov r4, r2
-; V6M-NEXT:    blt .LBB1_2
-; V6M-NEXT:  .LBB1_8:
-; V6M-NEXT:    mov r4, r3
-; V6M-NEXT:    cmp r4, #0
-; V6M-NEXT:    beq .LBB1_3
-; V6M-NEXT:    b .LBB1_4
+; V6M-NEXT:    bx lr
 ; V6M-NEXT:    .p2align 2
-; V6M-NEXT:  @ %bb.9:
+; V6M-NEXT:  @ %bb.3:
 ; V6M-NEXT:  .LCPI1_0:
 ; V6M-NEXT:    .long 2147483647 @ 0x7fffffff
 ;
 ; V7M-LABEL: clamp_i64_i32_minfirst:
 ; V7M:       @ %bb.0:
 ; V7M-NEXT:    mvn r2, #-2147483648
-; V7M-NEXT:    subs r3, r0, r2
-; V7M-NEXT:    sbcs r3, r1, #0
-; V7M-NEXT:    it ge
-; V7M-NEXT:    movge r0, r2
-; V7M-NEXT:    mov.w r2, #0
-; V7M-NEXT:    it lt
-; V7M-NEXT:    movlt r2, #1
-; V7M-NEXT:    cmp r2, #0
+; V7M-NEXT:    cmp.w r1, r0, asr #31
 ; V7M-NEXT:    it ne
-; V7M-NEXT:    movne r2, r1
-; V7M-NEXT:    mov.w r1, #-1
-; V7M-NEXT:    rsbs.w r3, r0, #-2147483648
-; V7M-NEXT:    sbcs r1, r2
-; V7M-NEXT:    it ge
-; V7M-NEXT:    movge.w r0, #-2147483648
+; V7M-NEXT:    eorne.w r0, r2, r1, asr #31
 ; V7M-NEXT:    bx lr
 ;
 ; V5TE-LABEL: clamp_i64_i32_minfirst:
 ; V5TE:       @ %bb.0:
+; V5TE-NEXT:    cmp r1, r0, asr #31
 ; V5TE-NEXT:    mvn r2, #-2147483648
-; V5TE-NEXT:    subs r3, r0, r2
-; V5TE-NEXT:    sbcs r3, r1, #0
-; V5TE-NEXT:    movge r0, r2
-; V5TE-NEXT:    mov r2, #0
-; V5TE-NEXT:    movlt r2, #1
-; V5TE-NEXT:    cmp r2, #0
-; V5TE-NEXT:    movne r2, r1
-; V5TE-NEXT:    mvn r1, #0
-; V5TE-NEXT:    rsbs r3, r0, #-2147483648
-; V5TE-NEXT:    sbcs r1, r1, r2
-; V5TE-NEXT:    movge r0, #-2147483648
+; V5TE-NEXT:    eorne r0, r2, r1, asr #31
 ; V5TE-NEXT:    bx lr
   %hi = call i64 @llvm.smin.i64(i64 %x, i64 2147483647)
   %lo = call i64 @llvm.smax.i64(i64 %hi, i64 -2147483648)
@@ -227,111 +116,64 @@ define i32 @q31mul_sat(i32 %a, i32 %b) {
 ; ARM-LABEL: q31mul_sat:
 ; ARM:       @ %bb.0:
 ; ARM-NEXT:    smull r0, r1, r1, r0
-; ARM-NEXT:    mvn r2, #0
-; ARM-NEXT:    lsr r0, r0, #31
-; ARM-NEXT:    orr r0, r0, r1, lsl #1
-; ARM-NEXT:    rsbs r3, r0, #-2147483648
-; ARM-NEXT:    sbcs r3, r2, r1, asr #31
-; ARM-NEXT:    asrlt r2, r1, #31
-; ARM-NEXT:    movge r0, #-2147483648
-; ARM-NEXT:    mvn r1, #-2147483648
-; ARM-NEXT:    subs r3, r0, r1
-; ARM-NEXT:    sbcs r2, r2, #0
-; ARM-NEXT:    movge r0, r1
+; ARM-NEXT:    qadd r1, r1, r1
+; ARM-NEXT:    orr r0, r1, r0, lsr #31
 ; ARM-NEXT:    bx lr
 ;
 ; T2-LABEL: q31mul_sat:
 ; T2:       @ %bb.0:
 ; T2-NEXT:    smull r0, r1, r1, r0
-; T2-NEXT:    lsrs r0, r0, #31
-; T2-NEXT:    orr.w r0, r0, r1, lsl #1
-; T2-NEXT:    rsbs.w r2, r0, #-2147483648
-; T2-NEXT:    mov.w r2, #-1
-; T2-NEXT:    sbcs.w r3, r2, r1, asr #31
-; T2-NEXT:    ite ge
-; T2-NEXT:    movge.w r0, #-2147483648
-; T2-NEXT:    asrlt r2, r1, #31
-; T2-NEXT:    mvn r1, #-2147483648
-; T2-NEXT:    subs r3, r0, r1
-; T2-NEXT:    sbcs r2, r2, #0
-; T2-NEXT:    it ge
-; T2-NEXT:    movge r0, r1
+; T2-NEXT:    qadd r1, r1, r1
+; T2-NEXT:    orr.w r0, r1, r0, lsr #31
 ; T2-NEXT:    bx lr
 ;
 ; V6M-LABEL: q31mul_sat:
 ; V6M:       @ %bb.0:
-; V6M-NEXT:    .save {r4, r5, r7, lr}
-; V6M-NEXT:    push {r4, r5, r7, lr}
+; V6M-NEXT:    .save {r4, lr}
+; V6M-NEXT:    push {r4, lr}
 ; V6M-NEXT:    mov r4, r1
 ; V6M-NEXT:    mov r2, r0
 ; V6M-NEXT:    asrs r1, r1, #31
 ; V6M-NEXT:    asrs r3, r0, #31
 ; V6M-NEXT:    mov r0, r4
 ; V6M-NEXT:    bl __aeabi_lmul
-; V6M-NEXT:    lsls r2, r1, #1
-; V6M-NEXT:    lsrs r0, r0, #31
-; V6M-NEXT:    adds r0, r0, r2
-; V6M-NEXT:    asrs r2, r1, #31
-; V6M-NEXT:    movs r1, #0
-; V6M-NEXT:    mvns r3, r1
-; V6M-NEXT:    movs r4, #1
-; V6M-NEXT:    lsls r4, r4, #31
-; V6M-NEXT:    subs r5, r4, r0
-; V6M-NEXT:    mov r5, r3
-; V6M-NEXT:    sbcs r5, r2
-; V6M-NEXT:    blt .LBB2_2
+; V6M-NEXT:    mov r2, r0
+; V6M-NEXT:    lsls r3, r1, #1
+; V6M-NEXT:    asrs r0, r1, #31
+; V6M-NEXT:    asrs r1, r3, #31
+; V6M-NEXT:    cmp r0, r1
+; V6M-NEXT:    beq .LBB2_2
 ; V6M-NEXT:  @ %bb.1:
-; V6M-NEXT:    mov r0, r4
+; V6M-NEXT:    ldr r1, .LCPI2_0
+; V6M-NEXT:    eors r0, r1
+; V6M-NEXT:    pop {r4, pc}
 ; V6M-NEXT:  .LBB2_2:
-; V6M-NEXT:    blt .LBB2_4
-; V6M-NEXT:  @ %bb.3:
-; V6M-NEXT:    mov r2, r3
-; V6M-NEXT:  .LBB2_4:
-; V6M-NEXT:    ldr r3, .LCPI2_0
-; V6M-NEXT:    subs r4, r0, r3
-; V6M-NEXT:    sbcs r2, r1
-; V6M-NEXT:    blt .LBB2_6
-; V6M-NEXT:  @ %bb.5:
-; V6M-NEXT:    mov r0, r3
-; V6M-NEXT:  .LBB2_6:
-; V6M-NEXT:    pop {r4, r5, r7, pc}
+; V6M-NEXT:    lsrs r0, r2, #31
+; V6M-NEXT:    adds r0, r0, r3
+; V6M-NEXT:    pop {r4, pc}
 ; V6M-NEXT:    .p2align 2
-; V6M-NEXT:  @ %bb.7:
+; V6M-NEXT:  @ %bb.3:
 ; V6M-NEXT:  .LCPI2_0:
 ; V6M-NEXT:    .long 2147483647 @ 0x7fffffff
 ;
 ; V7M-LABEL: q31mul_sat:
 ; V7M:       @ %bb.0:
 ; V7M-NEXT:    smull r0, r1, r1, r0
-; V7M-NEXT:    mov.w r2, #-1
-; V7M-NEXT:    lsrs r0, r0, #31
-; V7M-NEXT:    orr.w r0, r0, r1, lsl #1
-; V7M-NEXT:    rsbs.w r3, r0, #-2147483648
-; V7M-NEXT:    sbcs.w r3, r2, r1, asr #31
-; V7M-NEXT:    ite ge
-; V7M-NEXT:    movge.w r0, #-2147483648
-; V7M-NEXT:    asrlt r2, r1, #31
-; V7M-NEXT:    mvn r1, #-2147483648
-; V7M-NEXT:    subs r3, r0, r1
-; V7M-NEXT:    sbcs r2, r2, #0
-; V7M-NEXT:    it ge
-; V7M-NEXT:    movge r0, r1
+; V7M-NEXT:    lsr.w r12, r0, #31
+; V7M-NEXT:    mvn r0, #-2147483648
+; V7M-NEXT:    eor.w r0, r0, r1, asr #31
+; V7M-NEXT:    lsls r3, r1, #1
+; V7M-NEXT:    asrs r2, r1, #31
+; V7M-NEXT:    cmp.w r2, r3, asr #31
+; V7M-NEXT:    it eq
+; V7M-NEXT:    orreq.w r0, r12, r1, lsl #1
 ; V7M-NEXT:    bx lr
 ;
 ; V5TE-LABEL: q31mul_sat:
 ; V5TE:       @ %bb.0:
 ; V5TE-NEXT:    smull r2, r3, r1, r0
-; V5TE-NEXT:    mvn r1, #0
-; V5TE-NEXT:    lsr r0, r2, #31
-; V5TE-NEXT:    orr r0, r0, r3, lsl #1
-; V5TE-NEXT:    rsbs r2, r0, #-2147483648
-; V5TE-NEXT:    sbcs r2, r1, r3, asr #31
-; V5TE-NEXT:    movge r0, #-2147483648
-; V5TE-NEXT:    asrlt r1, r3, #31
-; V5TE-NEXT:    mvn r2, #-2147483648
-; V5TE-NEXT:    subs r3, r0, r2
-; V5TE-NEXT:    sbcs r1, r1, #0
-; V5TE-NEXT:    movge r0, r2
+; V5TE-NEXT:    qadd r0, r3, r3
+; V5TE-NEXT:    orr r0, r0, r2, lsr #31
 ; V5TE-NEXT:    bx lr
   %sa = sext i32 %a to i64
   %sb = sext i32 %b to i64
@@ -348,26 +190,15 @@ define i32 @q31mul_smin_only(i32 %a, i32 %b) {
 ; ARM-LABEL: q31mul_smin_only:
 ; ARM:       @ %bb.0:
 ; ARM-NEXT:    smull r0, r1, r1, r0
-; ARM-NEXT:    mov r12, #0
-; ARM-NEXT:    lsr r0, r0, #31
-; ARM-NEXT:    orr r2, r0, r1, lsl #1
-; ARM-NEXT:    mvn r0, #-2147483648
-; ARM-NEXT:    subs r3, r2, r0
-; ARM-NEXT:    rscs r1, r12, r1, asr #31
-; ARM-NEXT:    movlt r0, r2
+; ARM-NEXT:    qadd r1, r1, r1
+; ARM-NEXT:    orr r0, r1, r0, lsr #31
 ; ARM-NEXT:    bx lr
 ;
 ; T2-LABEL: q31mul_smin_only:
 ; T2:       @ %bb.0:
 ; T2-NEXT:    smull r0, r1, r1, r0
-; T2-NEXT:    lsrs r0, r0, #31
-; T2-NEXT:    orr.w r2, r0, r1, lsl #1
-; T2-NEXT:    mvn r0, #-2147483648
-; T2-NEXT:    asrs r1, r1, #31
-; T2-NEXT:    subs r3, r2, r0
-; T2-NEXT:    sbcs r1, r1, #0
-; T2-NEXT:    it lt
-; T2-NEXT:    movlt r0, r2
+; T2-NEXT:    qadd r1, r1, r1
+; T2-NEXT:    orr.w r0, r1, r0, lsr #31
 ; T2-NEXT:    bx lr
 ;
 ; V6M-LABEL: q31mul_smin_only:
@@ -401,26 +232,21 @@ define i32 @q31mul_smin_only(i32 %a, i32 %b) {
 ; V7M-LABEL: q31mul_smin_only:
 ; V7M:       @ %bb.0:
 ; V7M-NEXT:    smull r0, r1, r1, r0
-; V7M-NEXT:    lsrs r0, r0, #31
-; V7M-NEXT:    orr.w r2, r0, r1, lsl #1
+; V7M-NEXT:    lsr.w r12, r0, #31
 ; V7M-NEXT:    mvn r0, #-2147483648
-; V7M-NEXT:    asrs r1, r1, #31
-; V7M-NEXT:    subs r3, r2, r0
-; V7M-NEXT:    sbcs r1, r1, #0
-; V7M-NEXT:    it lt
-; V7M-NEXT:    movlt r0, r2
+; V7M-NEXT:    eor.w r0, r0, r1, asr #31
+; V7M-NEXT:    lsls r3, r1, #1
+; V7M-NEXT:    asrs r2, r1, #31
+; V7M-NEXT:    cmp.w r2, r3, asr #31
+; V7M-NEXT:    it eq
+; V7M-NEXT:    orreq.w r0, r12, r1, lsl #1
 ; V7M-NEXT:    bx lr
 ;
 ; V5TE-LABEL: q31mul_smin_only:
 ; V5TE:       @ %bb.0:
 ; V5TE-NEXT:    smull r2, r3, r1, r0
-; V5TE-NEXT:    mov r12, #0
-; V5TE-NEXT:    lsr r0, r2, #31
-; V5TE-NEXT:    orr r1, r0, r3, lsl #1
-; V5TE-NEXT:    mvn r0, #-2147483648
-; V5TE-NEXT:    subs r2, r1, r0
-; V5TE-NEXT:    rscs r2, r12, r3, asr #31
-; V5TE-NEXT:    movlt r0, r1
+; V5TE-NEXT:    qadd r0, r3, r3
+; V5TE-NEXT:    orr r0, r0, r2, lsr #31
 ; V5TE-NEXT:    bx lr
   %sa = sext i32 %a to i64
   %sb = sext i32 %b to i64
@@ -435,42 +261,33 @@ define i32 @q31mul_smin_only(i32 %a, i32 %b) {
 define i32 @q30mul_sat(i32 %a, i32 %b) {
 ; ARM-LABEL: q30mul_sat:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smull r0, r1, r1, r0
-; ARM-NEXT:    mvn r2, #0
-; ARM-NEXT:    lsr r0, r0, #30
-; ARM-NEXT:    orr r0, r0, r1, lsl #2
-; ARM-NEXT:    rsbs r3, r0, #-2147483648
-; ARM-NEXT:    sbcs r3, r2, r1, asr #30
-; ARM-NEXT:    asrlt r2, r1, #30
-; ARM-NEXT:    movge r0, #-2147483648
-; ARM-NEXT:    mvn r1, #-2147483648
-; ARM-NEXT:    subs r3, r0, r1
-; ARM-NEXT:    sbcs r2, r2, #0
-; ARM-NEXT:    movge r0, r1
+; ARM-NEXT:    smull r1, r2, r1, r0
+; ARM-NEXT:    mvn r0, #-2147483648
+; ARM-NEXT:    lsr r12, r1, #30
+; ARM-NEXT:    lsl r3, r2, #2
+; ARM-NEXT:    asr r1, r2, #30
+; ARM-NEXT:    eor r0, r0, r2, asr #31
+; ARM-NEXT:    cmp r1, r3, asr #31
+; ARM-NEXT:    orreq r0, r12, r2, lsl #2
 ; ARM-NEXT:    bx lr
 ;
 ; T2-LABEL: q30mul_sat:
 ; T2:       @ %bb.0:
 ; T2-NEXT:    smull r0, r1, r1, r0
-; T2-NEXT:    lsrs r0, r0, #30
-; T2-NEXT:    orr.w r0, r0, r1, lsl #2
-; T2-NEXT:    rsbs.w r2, r0, #-2147483648
-; T2-NEXT:    mov.w r2, #-1
-; T2-NEXT:    sbcs.w r3, r2, r1, asr #30
-; T2-NEXT:    ite ge
-; T2-NEXT:    movge.w r0, #-2147483648
-; T2-NEXT:    asrlt r2, r1, #30
-; T2-NEXT:    mvn r1, #-2147483648
-; T2-NEXT:    subs r3, r0, r1
-; T2-NEXT:    sbcs r2, r2, #0
-; T2-NEXT:    it ge
-; T2-NEXT:    movge r0, r1
+; T2-NEXT:    lsr.w r12, r0, #30
+; T2-NEXT:    mvn r0, #-2147483648
+; T2-NEXT:    lsls r3, r1, #2
+; T2-NEXT:    asrs r2, r1, #30
+; T2-NEXT:    eor.w r0, r0, r1, asr #31
+; T2-NEXT:    cmp.w r2, r3, asr #31
+; T2-NEXT:    it eq
+; T2-NEXT:    orreq.w r0, r12, r1, lsl #2
 ; T2-NEXT:    bx lr
 ;
 ; V6M-LABEL: q30mul_sat:
 ; V6M:       @ %bb.0:
-; V6M-NEXT:    .save {r4, r5, r7, lr}
-; V6M-NEXT:    push {r4, r5, r7, lr}
+; V6M-NEXT:    .save {r4, lr}
+; V6M-NEXT:    push {r4, lr}
 ; V6M-NEXT:    mov r4, r1
 ; V6M-NEXT:    mov r2, r0
 ; V6M-NEXT:    asrs r1, r1, #31
@@ -478,69 +295,47 @@ define i32 @q30mul_sat(i32 %a, i32 %b) {
 ; V6M-NEXT:    mov r0, r4
 ; V6M-NEXT:    bl __aeabi_lmul
 ; V6M-NEXT:    lsls r2, r1, #2
+; V6M-NEXT:    asrs r3, r1, #30
+; V6M-NEXT:    asrs r4, r2, #31
+; V6M-NEXT:    cmp r3, r4
+; V6M-NEXT:    beq .LBB4_2
+; V6M-NEXT:  @ %bb.1:
+; V6M-NEXT:    asrs r1, r1, #31
+; V6M-NEXT:    ldr r0, .LCPI4_0
+; V6M-NEXT:    eors r0, r1
+; V6M-NEXT:    pop {r4, pc}
+; V6M-NEXT:  .LBB4_2:
 ; V6M-NEXT:    lsrs r0, r0, #30
 ; V6M-NEXT:    adds r0, r0, r2
-; V6M-NEXT:    asrs r2, r1, #30
-; V6M-NEXT:    movs r1, #0
-; V6M-NEXT:    mvns r3, r1
-; V6M-NEXT:    movs r4, #1
-; V6M-NEXT:    lsls r4, r4, #31
-; V6M-NEXT:    subs r5, r4, r0
-; V6M-NEXT:    mov r5, r3
-; V6M-NEXT:    sbcs r5, r2
-; V6M-NEXT:    blt .LBB4_2
-; V6M-NEXT:  @ %bb.1:
-; V6M-NEXT:    mov r0, r4
-; V6M-NEXT:  .LBB4_2:
-; V6M-NEXT:    blt .LBB4_4
-; V6M-NEXT:  @ %bb.3:
-; V6M-NEXT:    mov r2, r3
-; V6M-NEXT:  .LBB4_4:
-; V6M-NEXT:    ldr r3, .LCPI4_0
-; V6M-NEXT:    subs r4, r0, r3
-; V6M-NEXT:    sbcs r2, r1
-; V6M-NEXT:    blt .LBB4_6
-; V6M-NEXT:  @ %bb.5:
-; V6M-NEXT:    mov r0, r3
-; V6M-NEXT:  .LBB4_6:
-; V6M-NEXT:    pop {r4, r5, r7, pc}
+; V6M-NEXT:    pop {r4, pc}
 ; V6M-NEXT:    .p2align 2
-; V6M-NEXT:  @ %bb.7:
+; V6M-NEXT:  @ %bb.3:
 ; V6M-NEXT:  .LCPI4_0:
 ; V6M-NEXT:    .long 2147483647 @ 0x7fffffff
 ;
 ; V7M-LABEL: q30mul_sat:
 ; V7M:       @ %bb.0:
 ; V7M-NEXT:    smull r0, r1, r1, r0
-; V7M-NEXT:    mov.w r2, #-1
-; V7M-NEXT:    lsrs r0, r0, #30
-; V7M-NEXT:    orr.w r0, r0, r1, lsl #2
-; V7M-NEXT:    rsbs.w r3, r0, #-2147483648
-; V7M-NEXT:    sbcs.w r3, r2, r1, asr #30
-; V7M-NEXT:    ite ge
-; V7M-NEXT:    movge.w r0, #-2147483648
-; V7M-NEXT:    asrlt r2, r1, #30
-; V7M-NEXT:    mvn r1, #-2147483648
-; V7M-NEXT:    subs r3, r0, r1
-; V7M-NEXT:    sbcs r2, r2, #0
-; V7M-NEXT:    it ge
-; V7M-NEXT:    movge r0, r1
+; V7M-NEXT:    lsr.w r12, r0, #30
+; V7M-NEXT:    mvn r0, #-2147483648
+; V7M-NEXT:    eor.w r0, r0, r1, asr #31
+; V7M-NEXT:    lsls r3, r1, #2
+; V7M-NEXT:    asrs r2, r1, #30
+; V7M-NEXT:    cmp.w r2, r3, asr #31
+; V7M-NEXT:    it eq
+; V7M-NEXT:    orreq.w r0, r12, r1, lsl #2
 ; V7M-NEXT:    bx lr
 ;
 ; V5TE-LABEL: q30mul_sat:
 ; V5TE:       @ %bb.0:
 ; V5TE-NEXT:    smull r2, r3, r1, r0
-; V5TE-NEXT:    mvn r1, #0
-; V5TE-NEXT:    lsr r0, r2, #30
-; V5TE-NEXT:    orr r0, r0, r3, lsl #2
-; V5TE-NEXT:    rsbs r2, r0, #-2147483648
-; V5TE-NEXT:    sbcs r2, r1, r3, asr #30
-; V5TE-NEXT:    movge r0, #-2147483648
-; V5TE-NEXT:    asrlt r1, r3, #30
-; V5TE-NEXT:    mvn r2, #-2147483648
-; V5TE-NEXT:    subs r3, r0, r2
-; V5TE-NEXT:    sbcs r1, r1, #0
-; V5TE-NEXT:    movge r0, r2
+; V5TE-NEXT:    mvn r0, #-2147483648
+; V5TE-NEXT:    lsr r12, r2, #30
+; V5TE-NEXT:    lsl r2, r3, #2
+; V5TE-NEXT:    asr r1, r3, #30
+; V5TE-NEXT:    eor r0, r0, r3, asr #31
+; V5TE-NEXT:    cmp r1, r2, asr #31
+; V5TE-NEXT:    orreq r0, r12, r3, lsl #2
 ; V5TE-NEXT:    bx lr
   %sa = sext i32 %a to i64
   %sb = sext i32 %b to i64
@@ -557,102 +352,72 @@ define i32 @q30mul_sat(i32 %a, i32 %b) {
 define i32 @shr31_unbounded_sat(i64 %x) {
 ; ARM-LABEL: shr31_unbounded_sat:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    lsr r0, r0, #31
-; ARM-NEXT:    mvn r2, #0
-; ARM-NEXT:    orr r0, r0, r1, lsl #1
-; ARM-NEXT:    rsbs r3, r0, #-2147483648
-; ARM-NEXT:    sbcs r3, r2, r1, asr #31
-; ARM-NEXT:    asrlt r2, r1, #31
-; ARM-NEXT:    movge r0, #-2147483648
-; ARM-NEXT:    mvn r1, #-2147483648
-; ARM-NEXT:    subs r3, r0, r1
-; ARM-NEXT:    sbcs r2, r2, #0
-; ARM-NEXT:    movge r0, r1
+; ARM-NEXT:    lsr r12, r0, #31
+; ARM-NEXT:    lsl r3, r1, #1
+; ARM-NEXT:    asr r0, r1, #31
+; ARM-NEXT:    mvn r2, #-2147483648
+; ARM-NEXT:    eor r2, r2, r1, asr #31
+; ARM-NEXT:    cmp r0, r3, asr #31
+; ARM-NEXT:    orreq r2, r12, r1, lsl #1
+; ARM-NEXT:    mov r0, r2
 ; ARM-NEXT:    bx lr
 ;
 ; T2-LABEL: shr31_unbounded_sat:
 ; T2:       @ %bb.0:
-; T2-NEXT:    lsrs r0, r0, #31
-; T2-NEXT:    orr.w r0, r0, r1, lsl #1
-; T2-NEXT:    rsbs.w r2, r0, #-2147483648
-; T2-NEXT:    mov.w r2, #-1
-; T2-NEXT:    sbcs.w r3, r2, r1, asr #31
-; T2-NEXT:    ite ge
-; T2-NEXT:    movge.w r0, #-2147483648
-; T2-NEXT:    asrlt r2, r1, #31
-; T2-NEXT:    mvn r1, #-2147483648
-; T2-NEXT:    subs r3, r0, r1
-; T2-NEXT:    sbcs r2, r2, #0
-; T2-NEXT:    it ge
-; T2-NEXT:    movge r0, r1
+; T2-NEXT:    lsr.w r12, r0, #31
+; T2-NEXT:    mvn r0, #-2147483648
+; T2-NEXT:    lsls r3, r1, #1
+; T2-NEXT:    asrs r2, r1, #31
+; T2-NEXT:    eor.w r0, r0, r1, asr #31
+; T2-NEXT:    cmp.w r2, r3, asr #31
+; T2-NEXT:    it eq
+; T2-NEXT:    orreq.w r0, r12, r1, lsl #1
 ; T2-NEXT:    bx lr
 ;
 ; V6M-LABEL: shr31_unbounded_sat:
 ; V6M:       @ %bb.0:
-; V6M-NEXT:    .save {r4, r5, r7, lr}
-; V6M-NEXT:    push {r4, r5, r7, lr}
-; V6M-NEXT:    lsls r2, r1, #1
-; V6M-NEXT:    lsrs r0, r0, #31
-; V6M-NEXT:    adds r0, r0, r2
-; V6M-NEXT:    asrs r2, r1, #31
-; V6M-NEXT:    movs r1, #0
-; V6M-NEXT:    mvns r3, r1
-; V6M-NEXT:    movs r4, #1
-; V6M-NEXT:    lsls r4, r4, #31
-; V6M-NEXT:    subs r5, r4, r0
-; V6M-NEXT:    mov r5, r3
-; V6M-NEXT:    sbcs r5, r2
-; V6M-NEXT:    blt .LBB5_2
+; V6M-NEXT:    mov r2, r0
+; V6M-NEXT:    lsls r3, r1, #1
+; V6M-NEXT:    asrs r0, r1, #31
+; V6M-NEXT:    asrs r1, r3, #31
+; V6M-NEXT:    cmp r0, r1
+; V6M-NEXT:    beq .LBB5_2
 ; V6M-NEXT:  @ %bb.1:
-; V6M-NEXT:    mov r0, r4
+; V6M-NEXT:    ldr r1, .LCPI5_0
+; V6M-NEXT:    eors r0, r1
+; V6M-NEXT:    bx lr
 ; V6M-NEXT:  .LBB5_2:
-; V6M-NEXT:    blt .LBB5_4
-; V6M-NEXT:  @ %bb.3:
-; V6M-NEXT:    mov r2, r3
-; V6M-NEXT:  .LBB5_4:
-; V6M-NEXT:    ldr r3, .LCPI5_0
-; V6M-NEXT:    subs r4, r0, r3
-; V6M-NEXT:    sbcs r2, r1
-; V6M-NEXT:    blt .LBB5_6
-; V6M-NEXT:  @ %bb.5:
-; V6M-NEXT:    mov r0, r3
-; V6M-NEXT:  .LBB5_6:
-; V6M-NEXT:    pop {r4, r5, r7, pc}
+; V6M-NEXT:    lsrs r0, r2, #31
+; V6M-NEXT:    adds r0, r0, r3
+; V6M-NEXT:    bx lr
 ; V6M-NEXT:    .p2align 2
-; V6M-NEXT:  @ %bb.7:
+; V6M-NEXT:  @ %bb.3:
 ; V6M-NEXT:  .LCPI5_0:
 ; V6M-NEXT:    .long 2147483647 @ 0x7fffffff
 ;
 ; V7M-LABEL: shr31_unbounded_sat:
 ; V7M:       @ %bb.0:
-; V7M-NEXT:    lsrs r0, r0, #31
-; V7M-NEXT:    mov.w r2, #-1
-; V7M-NEXT:    orr.w r0, r0, r1, lsl #1
-; V7M-NEXT:    rsbs.w r3, r0, #-2147483648
-; V7M-NEXT:    sbcs.w r3, r2, r1, asr #31
-; V7M-NEXT:    ite ge
-; V7M-NEXT:    movge.w r0, #-2147483648
-; V7M-NEXT:    asrlt r2, r1, #31
-; V7M-NEXT:    mvn r1, #-2147483648
-; V7M-NEXT:    subs r3, r0, r1
-; V7M-NEXT:    sbcs r2, r2, #0
-; V7M-NEXT:    it ge
-; V7M-NEXT:    movge r0, r1
+; V7M-NEXT:    mvn r2, #-2147483648
+; V7M-NEXT:    lsr.w r12, r0, #31
+; V7M-NEXT:    eor.w r2, r2, r1, asr #31
+; V7M-NEXT:    lsls r3, r1, #1
+; V7M-NEXT:    asrs r0, r1, #31
+; V7M-NEXT:    cmp.w r0, r3, asr #31
+; V7M-NEXT:    it eq
+; V7M-NEXT:    orreq.w r2, r12, r1, lsl #1
+; V7M-NEXT:    mov r0, r2
 ; V7M-NEXT:    bx lr
 ;
 ; V5TE-LABEL: shr31_unbounded_sat:
 ; V5TE:       @ %bb.0:
-; V5TE-NEXT:    lsr r0, r0, #31
-; V5TE-NEXT:    mvn r2, #0
-; V5TE-NEXT:    orr r0, r0, r1, lsl #1
-; V5TE-NEXT:    rsbs r3, r0, #-2147483648
-; V5TE-NEXT:    sbcs r3, r2, r1, asr #31
-; V5TE-NEXT:    asrlt r2, r1, #31
-; V5TE-NEXT:    movge r0, #-2147483648
-; V5TE-NEXT:    mvn r1, #-2147483648
-; V5TE-NEXT:    subs r3, r0, r1
-; V5TE-NEXT:    sbcs r2, r2, #0
-; V5TE-NEXT:    movge r0, r1
+; V5TE-NEXT:    mvn r2, #-2147483648
+; V5TE-NEXT:    lsl r3, r1, #1
+; V5TE-NEXT:    lsr r12, r0, #31
+; V5TE-NEXT:    asr r0, r1, #31
+; V5TE-NEXT:    eor r2, r2, r1, asr #31
+; V5TE-NEXT:    cmp r0, r3, asr #31
+; V5TE-NEXT:    orreq r2, r12, r1, lsl #1
+; V5TE-NEXT:    mov r0, r2
 ; V5TE-NEXT:    bx lr
   %s = ashr i64 %x, 31
   %lo = call i64 @llvm.smax.i64(i64 %s, i64 -2147483648)
@@ -963,22 +728,15 @@ define signext i16 @q15mul_smin_only(i16 signext %a, i16 signext %b) {
 ; ARM-LABEL: q15mul_smin_only:
 ; ARM:       @ %bb.0:
 ; ARM-NEXT:    smulbb r0, r1, r0
-; ARM-NEXT:    movw r2, #32767
-; ARM-NEXT:    asr r1, r0, #15
-; ARM-NEXT:    cmp r1, r2
-; ARM-NEXT:    asrlt r2, r0, #15
-; ARM-NEXT:    sxth r0, r2
+; ARM-NEXT:    ssat r0, #16, r0, asr #15
+; ARM-NEXT:    sxth r0, r0
 ; ARM-NEXT:    bx lr
 ;
 ; T2-LABEL: q15mul_smin_only:
 ; T2:       @ %bb.0:
 ; T2-NEXT:    muls r0, r1, r0
-; T2-NEXT:    asrs r1, r0, #15
-; T2-NEXT:    movw r2, #32767
-; T2-NEXT:    cmp r1, r2
-; T2-NEXT:    it lt
-; T2-NEXT:    asrlt r2, r0, #15
-; T2-NEXT:    sxth r0, r2
+; T2-NEXT:    ssat r0, #16, r0, asr #15
+; T2-NEXT:    sxth r0, r0
 ; T2-NEXT:    bx lr
 ;
 ; V6M-LABEL: q15mul_smin_only:
@@ -1001,12 +759,8 @@ define signext i16 @q15mul_smin_only(i16 signext %a, i16 signext %b) {
 ; V7M-LABEL: q15mul_smin_only:
 ; V7M:       @ %bb.0:
 ; V7M-NEXT:    muls r0, r1, r0
-; V7M-NEXT:    movw r2, #32767
-; V7M-NEXT:    asrs r1, r0, #15
-; V7M-NEXT:    cmp r1, r2
-; V7M-NEXT:    it lt
-; V7M-NEXT:    asrlt r2, r0, #15
-; V7M-NEXT:    sxth r0, r2
+; V7M-NEXT:    ssat r0, #16, r0, asr #15
+; V7M-NEXT:    sxth r0, r0
 ; V7M-NEXT:    bx lr
 ;
 ; V5TE-LABEL: q15mul_smin_only:
@@ -1166,21 +920,14 @@ define i32 @q15mul_shift14(i16 signext %a, i16 signext %b) {
 define i32 @q15mul_shift14_ssat17(i16 signext %a, i16 signext %b) {
 ; ARM-LABEL: q15mul_shift14_ssat17:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbb r1, r1, r0
-; ARM-NEXT:    movw r0, #65535
-; ARM-NEXT:    asr r2, r1, #14
-; ARM-NEXT:    cmp r2, r0
-; ARM-NEXT:    asrlt r0, r1, #14
+; ARM-NEXT:    smulbb r0, r1, r0
+; ARM-NEXT:    ssat r0, #17, r0, asr #14
 ; ARM-NEXT:    bx lr
 ;
 ; T2-LABEL: q15mul_shift14_ssat17:
 ; T2:       @ %bb.0:
-; T2-NEXT:    muls r1, r0, r1
-; T2-NEXT:    asrs r2, r1, #14
-; T2-NEXT:    movw r0, #65535
-; T2-NEXT:    cmp r2, r0
-; T2-NEXT:    it lt
-; T2-NEXT:    asrlt r0, r1, #14
+; T2-NEXT:    muls r0, r1, r0
+; T2-NEXT:    ssat r0, #17, r0, asr #14
 ; T2-NEXT:    bx lr
 ;
 ; V6M-LABEL: q15mul_shift14_ssat17:
@@ -1201,12 +948,8 @@ define i32 @q15mul_shift14_ssat17(i16 signext %a, i16 signext %b) {
 ;
 ; V7M-LABEL: q15mul_shift14_ssat17:
 ; V7M:       @ %bb.0:
-; V7M-NEXT:    muls r1, r0, r1
-; V7M-NEXT:    movw r0, #65535
-; V7M-NEXT:    asrs r2, r1, #14
-; V7M-NEXT:    cmp r2, r0
-; V7M-NEXT:    it lt
-; V7M-NEXT:    asrlt r0, r1, #14
+; V7M-NEXT:    muls r0, r1, r0
+; V7M-NEXT:    ssat r0, #17, r0, asr #14
 ; V7M-NEXT:    bx lr
 ;
 ; V5TE-LABEL: q15mul_shift14_ssat17:
@@ -1230,21 +973,14 @@ define i32 @q15mul_shift14_ssat17(i16 signext %a, i16 signext %b) {
 define i32 @mul_i8_i16_shr7(i8 signext %a, i16 signext %b) {
 ; ARM-LABEL: mul_i8_i16_shr7:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    smulbb r1, r1, r0
-; ARM-NEXT:    movw r0, #32767
-; ARM-NEXT:    asr r2, r1, #7
-; ARM-NEXT:    cmp r2, r0
-; ARM-NEXT:    asrlt r0, r1, #7
+; ARM-NEXT:    smulbb r0, r1, r0
+; ARM-NEXT:    ssat r0, #16, r0, asr #7
 ; ARM-NEXT:    bx lr
 ;
 ; T2-LABEL: mul_i8_i16_shr7:
 ; T2:       @ %bb.0:
-; T2-NEXT:    muls r1, r0, r1
-; T2-NEXT:    asrs r2, r1, #7
-; T2-NEXT:    movw r0, #32767
-; T2-NEXT:    cmp r2, r0
-; T2-NEXT:    it lt
-; T2-NEXT:    asrlt r0, r1, #7
+; T2-NEXT:    muls r0, r1, r0
+; T2-NEXT:    ssat r0, #16, r0, asr #7
 ; T2-NEXT:    bx lr
 ;
 ; V6M-LABEL: mul_i8_i16_shr7:
@@ -1265,12 +1001,8 @@ define i32 @mul_i8_i16_shr7(i8 signext %a, i16 signext %b) {
 ;
 ; V7M-LABEL: mul_i8_i16_shr7:
 ; V7M:       @ %bb.0:
-; V7M-NEXT:    muls r1, r0, r1
-; V7M-NEXT:    movw r0, #32767
-; V7M-NEXT:    asrs r2, r1, #7
-; V7M-NEXT:    cmp r2, r0
-; V7M-NEXT:    it lt
-; V7M-NEXT:    asrlt r0, r1, #7
+; V7M-NEXT:    muls r0, r1, r0
+; V7M-NEXT:    ssat r0, #16, r0, asr #7
 ; V7M-NEXT:    bx lr
 ;
 ; V5TE-LABEL: mul_i8_i16_shr7:
@@ -1494,34 +1226,20 @@ define i32 @fptosi_clamp(float %f) {
 ;
 ; V6M-LABEL: fptosi_clamp:
 ; V6M:       @ %bb.0:
-; V6M-NEXT:    .save {r4, r5, r7, lr}
-; V6M-NEXT:    push {r4, r5, r7, lr}
+; V6M-NEXT:    .save {r7, lr}
+; V6M-NEXT:    push {r7, lr}
 ; V6M-NEXT:    bl __aeabi_f2lz
-; V6M-NEXT:    movs r2, #0
-; V6M-NEXT:    mvns r4, r2
-; V6M-NEXT:    movs r3, #1
-; V6M-NEXT:    lsls r3, r3, #31
-; V6M-NEXT:    subs r5, r3, r0
-; V6M-NEXT:    mov r5, r4
-; V6M-NEXT:    sbcs r5, r1
-; V6M-NEXT:    blt .LBB17_2
+; V6M-NEXT:    asrs r2, r0, #31
+; V6M-NEXT:    cmp r1, r2
+; V6M-NEXT:    beq .LBB17_2
 ; V6M-NEXT:  @ %bb.1:
-; V6M-NEXT:    mov r1, r4
+; V6M-NEXT:    asrs r1, r1, #31
+; V6M-NEXT:    ldr r0, .LCPI17_0
+; V6M-NEXT:    eors r0, r1
 ; V6M-NEXT:  .LBB17_2:
-; V6M-NEXT:    blt .LBB17_4
-; V6M-NEXT:  @ %bb.3:
-; V6M-NEXT:    mov r0, r3
-; V6M-NEXT:  .LBB17_4:
-; V6M-NEXT:    ldr r3, .LCPI17_0
-; V6M-NEXT:    subs r4, r0, r3
-; V6M-NEXT:    sbcs r1, r2
-; V6M-NEXT:    blt .LBB17_6
-; V6M-NEXT:  @ %bb.5:
-; V6M-NEXT:    mov r0, r3
-; V6M-NEXT:  .LBB17_6:
-; V6M-NEXT:    pop {r4, r5, r7, pc}
+; V6M-NEXT:    pop {r7, pc}
 ; V6M-NEXT:    .p2align 2
-; V6M-NEXT:  @ %bb.7:
+; V6M-NEXT:  @ %bb.3:
 ; V6M-NEXT:  .LCPI17_0:
 ; V6M-NEXT:    .long 2147483647 @ 0x7fffffff
 ;
@@ -1530,17 +1248,10 @@ define i32 @fptosi_clamp(float %f) {
 ; V7M-NEXT:    .save {r7, lr}
 ; V7M-NEXT:    push {r7, lr}
 ; V7M-NEXT:    bl __aeabi_f2lz
-; V7M-NEXT:    rsbs.w r3, r0, #-2147483648
-; V7M-NEXT:    mov.w r2, #-1
-; V7M-NEXT:    sbcs.w r3, r2, r1
-; V7M-NEXT:    ite lt
-; V7M-NEXT:    movlt r2, r1
-; V7M-NEXT:    movge.w r0, #-2147483648
-; V7M-NEXT:    mvn r1, #-2147483648
-; V7M-NEXT:    subs r3, r0, r1
-; V7M-NEXT:    sbcs r2, r2, #0
-; V7M-NEXT:    it ge
-; V7M-NEXT:    movge r0, r1
+; V7M-NEXT:    mvn r2, #-2147483648
+; V7M-NEXT:    cmp.w r1, r0, asr #31
+; V7M-NEXT:    it ne
+; V7M-NEXT:    eorne.w r0, r2, r1, asr #31
 ; V7M-NEXT:    pop {r7, pc}
 ;
 ; V5TE-LABEL: fptosi_clamp:
@@ -1548,15 +1259,9 @@ define i32 @fptosi_clamp(float %f) {
 ; V5TE-NEXT:    .save {r11, lr}
 ; V5TE-NEXT:    push {r11, lr}
 ; V5TE-NEXT:    bl __aeabi_f2lz
-; V5TE-NEXT:    rsbs r3, r0, #-2147483648
-; V5TE-NEXT:    mvn r2, #0
-; V5TE-NEXT:    sbcs r3, r2, r1
-; V5TE-NEXT:    movlt r2, r1
-; V5TE-NEXT:    movge r0, #-2147483648
-; V5TE-NEXT:    mvn r1, #-2147483648
-; V5TE-NEXT:    subs r3, r0, r1
-; V5TE-NEXT:    sbcs r2, r2, #0
-; V5TE-NEXT:    movge r0, r1
+; V5TE-NEXT:    cmp r1, r0, asr #31
+; V5TE-NEXT:    mvn r2, #-2147483648
+; V5TE-NEXT:    eorne r0, r2, r1, asr #31
 ; V5TE-NEXT:    pop {r11, pc}
   %x = fptosi float %f to i64
   %lo = call i64 @llvm.smax.i64(i64 %x, i64 -2147483648)
@@ -1598,45 +1303,20 @@ define i32 @fptosi_clamp_minfirst(double %f) {
 ;
 ; V6M-LABEL: fptosi_clamp_minfirst:
 ; V6M:       @ %bb.0:
-; V6M-NEXT:    .save {r4, r5, r7, lr}
-; V6M-NEXT:    push {r4, r5, r7, lr}
+; V6M-NEXT:    .save {r7, lr}
+; V6M-NEXT:    push {r7, lr}
 ; V6M-NEXT:    bl __aeabi_d2lz
-; V6M-NEXT:    movs r2, #1
-; V6M-NEXT:    movs r3, #0
-; V6M-NEXT:    ldr r4, .LCPI18_0
-; V6M-NEXT:    subs r5, r0, r4
-; V6M-NEXT:    mov r5, r1
-; V6M-NEXT:    sbcs r5, r3
-; V6M-NEXT:    bge .LBB18_7
+; V6M-NEXT:    asrs r2, r0, #31
+; V6M-NEXT:    cmp r1, r2
+; V6M-NEXT:    beq .LBB18_2
 ; V6M-NEXT:  @ %bb.1:
-; V6M-NEXT:    mov r4, r2
-; V6M-NEXT:    bge .LBB18_8
+; V6M-NEXT:    asrs r1, r1, #31
+; V6M-NEXT:    ldr r0, .LCPI18_0
+; V6M-NEXT:    eors r0, r1
 ; V6M-NEXT:  .LBB18_2:
-; V6M-NEXT:    cmp r4, #0
-; V6M-NEXT:    bne .LBB18_4
-; V6M-NEXT:  .LBB18_3:
-; V6M-NEXT:    mov r1, r4
-; V6M-NEXT:  .LBB18_4:
-; V6M-NEXT:    mvns r3, r3
-; V6M-NEXT:    lsls r2, r2, #31
-; V6M-NEXT:    subs r4, r2, r0
-; V6M-NEXT:    sbcs r3, r1
-; V6M-NEXT:    blt .LBB18_6
-; V6M-NEXT:  @ %bb.5:
-; V6M-NEXT:    mov r0, r2
-; V6M-NEXT:  .LBB18_6:
-; V6M-NEXT:    pop {r4, r5, r7, pc}
-; V6M-NEXT:  .LBB18_7:
-; V6M-NEXT:    mov r0, r4
-; V6M-NEXT:    mov r4, r2
-; V6M-NEXT:    blt .LBB18_2
-; V6M-NEXT:  .LBB18_8:
-; V6M-NEXT:    mov r4, r3
-; V6M-NEXT:    cmp r4, #0
-; V6M-NEXT:    beq .LBB18_3
-; V6M-NEXT:    b .LBB18_4
+; V6M-NEXT:    pop {r7, pc}
 ; V6M-NEXT:    .p2align 2
-; V6M-NEXT:  @ %bb.9:
+; V6M-NEXT:  @ %bb.3:
 ; V6M-NEXT:  .LCPI18_0:
 ; V6M-NEXT:    .long 2147483647 @ 0x7fffffff
 ;
@@ -1646,21 +1326,9 @@ define i32 @fptosi_clamp_minfirst(double %f) {
 ; V7M-NEXT:    push {r7, lr}
 ; V7M-NEXT:    bl __aeabi_d2lz
 ; V7M-NEXT:    mvn r2, #-2147483648
-; V7M-NEXT:    subs r3, r0, r2
-; V7M-NEXT:    sbcs r3, r1, #0
-; V7M-NEXT:    it ge
-; V7M-NEXT:    movge r0, r2
-; V7M-NEXT:    mov.w r2, #0
-; V7M-NEXT:    it lt
-; V7M-NEXT:    movlt r2, #1
-; V7M-NEXT:    cmp r2, #0
+; V7M-NEXT:    cmp.w r1, r0, asr #31
 ; V7M-NEXT:    it ne
-; V7M-NEXT:    movne r2, r1
-; V7M-NEXT:    mov.w r1, #-1
-; V7M-NEXT:    rsbs.w r3, r0, #-2147483648
-; V7M-NEXT:    sbcs r1, r2
-; V7M-NEXT:    it ge
-; V7M-NEXT:    movge.w r0, #-2147483648
+; V7M-NEXT:    eorne.w r0, r2, r1, asr #31
 ; V7M-NEXT:    pop {r7, pc}
 ;
 ; V5TE-LABEL: fptosi_clamp_minfirst:
@@ -1668,18 +1336,9 @@ define i32 @fptosi_clamp_minfirst(double %f) {
 ; V5TE-NEXT:    .save {r11, lr}
 ; V5TE-NEXT:    push {r11, lr}
 ; V5TE-NEXT:    bl __aeabi_d2lz
+; V5TE-NEXT:    cmp r1, r0, asr #31
 ; V5TE-NEXT:    mvn r2, #-2147483648
-; V5TE-NEXT:    subs r3, r0, r2
-; V5TE-NEXT:    sbcs r3, r1, #0
-; V5TE-NEXT:    movge r0, r2
-; V5TE-NEXT:    mov r2, #0
-; V5TE-NEXT:    movlt r2, #1
-; V5TE-NEXT:    cmp r2, #0
-; V5TE-NEXT:    movne r2, r1
-; V5TE-NEXT:    mvn r1, #0
-; V5TE-NEXT:    rsbs r3, r0, #-2147483648
-; V5TE-NEXT:    sbcs r1, r1, r2
-; V5TE-NEXT:    movge r0, #-2147483648
+; V5TE-NEXT:    eorne r0, r2, r1, asr #31
 ; V5TE-NEXT:    pop {r11, pc}
   %x = fptosi double %f to i64
   %hi = call i64 @llvm.smin.i64(i64 %x, i64 2147483647)

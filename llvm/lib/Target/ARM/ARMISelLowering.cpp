@@ -67,6 +67,7 @@
 #include "llvm/IR/Attributes.h"
 #include "llvm/IR/CallingConv.h"
 #include "llvm/IR/Constant.h"
+#include "llvm/IR/ConstantRange.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/DebugLoc.h"
@@ -1417,8 +1418,8 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
 
   // We have target-specific dag combine patterns for the following nodes:
   // ARMISD::VMOVRRD  - No need to call setTargetDAGCombine
-  setTargetDAGCombine(
-      {ISD::ADD, ISD::SUB, ISD::MUL, ISD::AND, ISD::OR, ISD::XOR});
+  setTargetDAGCombine({ISD::ADD, ISD::SUB, ISD::MUL, ISD::AND, ISD::OR,
+                       ISD::XOR, ISD::TRUNCATE});
 
   if (Subtarget->hasMVEIntegerOps())
     setTargetDAGCombine(ISD::VSELECT);
@@ -18618,6 +18619,143 @@ static SDValue PerformMinMaxToSatCombine(SDValue Op, SelectionDAG &DAG,
   return DAG.getNode(ISD::ADD, DL, VT, Sat, DAG.getConstant(Center, DL, VT));
 }
 
+// The signed range of V, following the sign extensions, multiplies and
+// arithmetic right shifts of fixed-point code.
+static ConstantRange getFixedPointSignedRange(SDValue V, SelectionDAG &DAG,
+                                              unsigned Depth = 0) {
+  unsigned BW = V.getScalarValueSizeInBits();
+  if (Depth < 4) {
+    switch (V.getOpcode()) {
+    default:
+      break;
+    case ISD::MUL:
+      return getFixedPointSignedRange(V.getOperand(0), DAG, Depth + 1)
+          .multiply(getFixedPointSignedRange(V.getOperand(1), DAG, Depth + 1));
+    case ISD::SRA:
+      if (auto *C = dyn_cast<ConstantSDNode>(V.getOperand(1)))
+        if (C->getAPIntValue().ult(BW))
+          return getFixedPointSignedRange(V.getOperand(0), DAG, Depth + 1)
+              .ashr(ConstantRange(C->getAPIntValue().zextOrTrunc(BW)));
+      break;
+    }
+  }
+  ConstantRange Range = ConstantRange::fromKnownBits(
+      DAG.computeKnownBits(V, Depth), /*IsSigned=*/true);
+  unsigned SignBits = DAG.ComputeNumSignBits(V, Depth);
+  if (SignBits > 1)
+    Range = Range.intersectWith(ConstantRange::getNonEmpty(
+        APInt::getSignedMinValue(BW).ashr(SignBits - 1),
+        APInt::getSignedMaxValue(BW).ashr(SignBits - 1) + 1));
+  return Range;
+}
+
+// Lower smin(X, 2^k - 1) to SSAT when X is known to be at least -2^k.
+// InstCombine removes the lower bound of a fixed-point saturation when it
+// cannot be reached, as for a Q15 multiply (a * b) >> 15, which is never
+// below -32767. The upper bound always remains: -32768 * -32768 >> 15 is
+// 32768.
+static SDValue PerformOneSidedSatCombine(SDValue Op, SelectionDAG &DAG,
+                                         const ARMSubtarget *Subtarget) {
+  if ((Subtarget->isThumb() || !Subtarget->hasV6Ops()) &&
+      !Subtarget->isThumb2())
+    return SDValue();
+  auto *C = dyn_cast<ConstantSDNode>(Op.getOperand(1));
+  if (Op.getValueType() != MVT::i32 || !C || Op.getOpcode() != ISD::SMIN)
+    return SDValue();
+  const APInt &Bound = C->getAPIntValue();
+  if (!Bound.isMask() || Bound.isNegative() || Bound.isMaxSignedValue())
+    return SDValue();
+  SDValue X = Op.getOperand(0);
+  if (getFixedPointSignedRange(X, DAG).getSignedMin().slt(~Bound))
+    return SDValue();
+  SDLoc DL(Op);
+  return DAG.getNode(ARMISD::SSAT, DL, MVT::i32, X,
+                     DAG.getConstant(Bound.countr_one(), DL, MVT::i32));
+}
+
+// Fold the clamp of an i64 X to the i32 range, trunc(smin(smax(X, INT32_MIN),
+// INT32_MAX)) in either order, or trunc(smin(X, INT32_MAX)) when X is known to
+// be at least INT32_MIN, which the expanded i64 min and max compare and select
+// on both halves. X fits in an i32 exactly when its high half is the sign
+// extension of its low half, and otherwise the high half's sign says which
+// bound it passed:
+//   select(Hi == Lo >> 31, Lo, (Hi >> 31) ^ INT32_MAX)
+// A Q31 multiply, X = P >> 31, is 2 * Hi(P) + (Lo(P) >> 31). As 2 * Hi(P) is
+// even, with QADD that is
+//   qadd(Hi(P), Hi(P)) | (Lo(P) >>u 31)
+// provided X is never below INT32_MIN, where the OR could set bit 0 of a
+// saturated INT32_MIN. Thumb1 has no conditional instructions, and a lone smin
+// is as short as the select there.
+static SDValue PerformScalarClampTruncateCombine(SDNode *N, SelectionDAG &DAG,
+                                                 const ARMSubtarget *ST) {
+  SDValue N0 = N->getOperand(0);
+  if (N->getValueType(0) != MVT::i32 || N0.getValueType() != MVT::i64 ||
+      !N0.hasOneUse())
+    return SDValue();
+  APInt Max = APInt::getSignedMaxValue(32).sext(64);
+  APInt Min = APInt::getSignedMinValue(32).sext(64);
+  auto IsClamp = [](SDValue V, unsigned Opc, const APInt &Bound) {
+    if (V.getOpcode() != Opc)
+      return false;
+    auto *C = dyn_cast<ConstantSDNode>(V.getOperand(1));
+    return C && C->getAPIntValue() == Bound;
+  };
+  SDValue X;
+  bool HasLowerBound = false;
+  if (IsClamp(N0, ISD::SMIN, Max)) {
+    SDValue Inner = N0.getOperand(0);
+    if (Inner.hasOneUse() && IsClamp(Inner, ISD::SMAX, Min)) {
+      X = Inner.getOperand(0);
+      HasLowerBound = true;
+    } else {
+      X = Inner;
+    }
+  } else if (IsClamp(N0, ISD::SMAX, Min)) {
+    SDValue Inner = N0.getOperand(0);
+    if (!Inner.hasOneUse() || !IsClamp(Inner, ISD::SMIN, Max))
+      return SDValue();
+    X = Inner.getOperand(0);
+    HasLowerBound = true;
+  } else {
+    return SDValue();
+  }
+  // A clamped conversion from a legal FP type becomes a saturating
+  // conversion, such as VCVT, instead.
+  if ((X.getOpcode() == ISD::FP_TO_SINT || X.getOpcode() == ISD::FP_TO_UINT) &&
+      DAG.getTargetLoweringInfo().isTypeLegal(X.getOperand(0).getValueType()))
+    return SDValue();
+  bool AboveMin = getFixedPointSignedRange(X, DAG).getSignedMin().sge(Min);
+  if (!HasLowerBound && (!AboveMin || ST->isThumb1Only()))
+    return SDValue();
+
+  SDLoc DL(N);
+  auto Halves = [&](SDValue V) {
+    SDValue Lo = DAG.getNode(ISD::TRUNCATE, DL, MVT::i32, V);
+    SDValue Hi = DAG.getNode(ISD::TRUNCATE, DL, MVT::i32,
+                             DAG.getNode(ISD::SRL, DL, MVT::i64, V,
+                                         DAG.getConstant(32, DL, MVT::i64)));
+    return std::make_pair(Lo, Hi);
+  };
+  SDValue ThirtyOne = DAG.getConstant(31, DL, MVT::i32);
+  auto *ShAmt = X.getOpcode() == ISD::SRA
+                    ? dyn_cast<ConstantSDNode>(X.getOperand(1))
+                    : nullptr;
+  if (AboveMin && ShAmt && ShAmt->getZExtValue() == 31 &&
+      DAG.getTargetLoweringInfo().isOperationLegal(ISD::SADDSAT, MVT::i32)) {
+    auto [Lo, Hi] = Halves(X.getOperand(0));
+    return DAG.getNode(ISD::OR, DL, MVT::i32,
+                       DAG.getNode(ISD::SADDSAT, DL, MVT::i32, Hi, Hi),
+                       DAG.getNode(ISD::SRL, DL, MVT::i32, Lo, ThirtyOne));
+  }
+  auto [Lo, Hi] = Halves(X);
+  SDValue LoSign = DAG.getNode(ISD::SRA, DL, MVT::i32, Lo, ThirtyOne);
+  SDValue Sat =
+      DAG.getNode(ISD::XOR, DL, MVT::i32,
+                  DAG.getNode(ISD::SRA, DL, MVT::i32, Hi, ThirtyOne),
+                  DAG.getConstant(APInt::getSignedMaxValue(32), DL, MVT::i32));
+  return DAG.getSelectCC(DL, Hi, LoSign, Lo, Sat, ISD::SETEQ);
+}
+
 /// PerformMinMaxCombine - Target-specific DAG combining for creating truncating
 /// saturates.
 static SDValue PerformMinMaxCombine(SDNode *N, SelectionDAG &DAG,
@@ -18625,8 +18763,11 @@ static SDValue PerformMinMaxCombine(SDNode *N, SelectionDAG &DAG,
   EVT VT = N->getValueType(0);
   SDValue N0 = N->getOperand(0);
 
-  if (VT == MVT::i32)
-    return PerformMinMaxToSatCombine(SDValue(N, 0), DAG, ST);
+  if (VT == MVT::i32) {
+    if (SDValue Sat = PerformMinMaxToSatCombine(SDValue(N, 0), DAG, ST))
+      return Sat;
+    return PerformOneSidedSatCombine(SDValue(N, 0), DAG, ST);
+  }
 
   if (!ST->hasMVEIntegerOps())
     return SDValue();
@@ -19574,6 +19715,8 @@ SDValue ARMTargetLowering::PerformDAGCombine(SDNode *N,
   case ISD::EXTRACT_VECTOR_ELT:
     return PerformExtractEltCombine(N, DCI, Subtarget);
   case ISD::SIGN_EXTEND_INREG: return PerformSignExtendInregCombine(N, DCI.DAG);
+  case ISD::TRUNCATE:
+    return PerformScalarClampTruncateCombine(N, DCI.DAG, Subtarget);
   case ISD::INSERT_SUBVECTOR: return PerformInsertSubvectorCombine(N, DCI);
   case ISD::VECTOR_SHUFFLE: return PerformVECTOR_SHUFFLECombine(N, DCI.DAG);
   case ARMISD::VDUPLANE: return PerformVDUPLANECombine(N, DCI, Subtarget);
