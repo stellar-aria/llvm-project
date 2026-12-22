@@ -144,60 +144,37 @@ entry:
 define <4 x i32> @signed_minmax_v4i64_to_v4i32(<4 x i64> %y) {
 ; CHECK-LABEL: signed_minmax_v4i64_to_v4i32:
 ; CHECK:       @ %bb.0: @ %entry
-; CHECK-NEXT:    .save {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; CHECK-NEXT:    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
-; CHECK-NEXT:    vmov r0, r4, d1
-; CHECK-NEXT:    mvn r1, #-2147483648
-; CHECK-NEXT:    vmov r3, lr, d0
-; CHECK-NEXT:    mov r8, #-2147483648
-; CHECK-NEXT:    vmov r2, r9, d2
-; CHECK-NEXT:    mvn r10, #0
-; CHECK-NEXT:    vmov r6, r11, d3
-; CHECK-NEXT:    mov r12, #0
-; CHECK-NEXT:    subs r5, r0, r1
-; CHECK-NEXT:    sbcs r5, r4, #0
-; CHECK-NEXT:    mov r5, #0
-; CHECK-NEXT:    movge r0, r1
-; CHECK-NEXT:    movwlt r5, #1
-; CHECK-NEXT:    cmp r5, #0
-; CHECK-NEXT:    movne r5, r4
-; CHECK-NEXT:    rsbs r4, r0, #-2147483648
-; CHECK-NEXT:    sbcs r4, r10, r5
-; CHECK-NEXT:    movge r0, r8
-; CHECK-NEXT:    subs r4, r3, r1
-; CHECK-NEXT:    sbcs r4, lr, #0
-; CHECK-NEXT:    mov r4, #0
-; CHECK-NEXT:    movge r3, r1
-; CHECK-NEXT:    movwlt r4, #1
-; CHECK-NEXT:    subs r5, r2, r1
-; CHECK-NEXT:    sbcs r5, r9, #0
-; CHECK-NEXT:    mov r5, #0
-; CHECK-NEXT:    movge r2, r1
-; CHECK-NEXT:    movwlt r5, #1
-; CHECK-NEXT:    subs r7, r6, r1
-; CHECK-NEXT:    sbcs r7, r11, #0
-; CHECK-NEXT:    movlt r1, r6
-; CHECK-NEXT:    movwlt r12, #1
-; CHECK-NEXT:    cmp r12, #0
-; CHECK-NEXT:    movne r12, r11
-; CHECK-NEXT:    cmp r5, #0
-; CHECK-NEXT:    movne r5, r9
-; CHECK-NEXT:    cmp r4, #0
-; CHECK-NEXT:    movne r4, lr
-; CHECK-NEXT:    rsbs r7, r3, #-2147483648
-; CHECK-NEXT:    sbcs r7, r10, r4
-; CHECK-NEXT:    movge r3, r8
-; CHECK-NEXT:    rsbs r7, r2, #-2147483648
-; CHECK-NEXT:    vmov.32 d0[0], r3
-; CHECK-NEXT:    sbcs r3, r10, r5
-; CHECK-NEXT:    movge r2, r8
-; CHECK-NEXT:    vmov.32 d1[0], r2
-; CHECK-NEXT:    rsbs r2, r1, #-2147483648
-; CHECK-NEXT:    sbcs r2, r10, r12
-; CHECK-NEXT:    vmov.32 d0[1], r0
-; CHECK-NEXT:    movge r1, r8
-; CHECK-NEXT:    vmov.32 d1[1], r1
-; CHECK-NEXT:    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
+; CHECK-NEXT:    adr r0, .LCPI11_0
+; CHECK-NEXT:    vld1.64 {d16, d17}, [r0:128]
+; CHECK-NEXT:    adr r0, .LCPI11_1
+; CHECK-NEXT:    vqsub.s64 q9, q0, q8
+; CHECK-NEXT:    vld1.64 {d22, d23}, [r0:128]
+; CHECK-NEXT:    vqsub.s64 q10, q1, q8
+; CHECK-NEXT:    vshr.s64 q9, q9, #63
+; CHECK-NEXT:    vshr.s64 q10, q10, #63
+; CHECK-NEXT:    vbsl q9, q0, q8
+; CHECK-NEXT:    vbit q8, q1, q10
+; CHECK-NEXT:    vqsub.s64 q10, q9, q11
+; CHECK-NEXT:    vqsub.s64 q12, q8, q11
+; CHECK-NEXT:    vshr.s64 q10, q10, #63
+; CHECK-NEXT:    vshr.s64 q12, q12, #63
+; CHECK-NEXT:    vbit q9, q11, q10
+; CHECK-NEXT:    vbit q8, q11, q12
+; CHECK-NEXT:    vmovn.i64 d0, q9
+; CHECK-NEXT:    vmovn.i64 d1, q8
+; CHECK-NEXT:    bx lr
+; CHECK-NEXT:    .p2align 4
+; CHECK-NEXT:  @ %bb.1:
+; CHECK-NEXT:  .LCPI11_0:
+; CHECK-NEXT:    .long 2147483647 @ 0x7fffffff
+; CHECK-NEXT:    .long 0 @ 0x0
+; CHECK-NEXT:    .long 2147483647 @ 0x7fffffff
+; CHECK-NEXT:    .long 0 @ 0x0
+; CHECK-NEXT:  .LCPI11_1:
+; CHECK-NEXT:    .long 2147483648 @ 0x80000000
+; CHECK-NEXT:    .long 4294967295 @ 0xffffffff
+; CHECK-NEXT:    .long 2147483648 @ 0x80000000
+; CHECK-NEXT:    .long 4294967295 @ 0xffffffff
 entry:
   %min = call <4 x i64> @llvm.smin.v4i64(<4 x i64> %y, <4 x i64> <i64 2147483647, i64 2147483647, i64 2147483647, i64 2147483647>)
   %max = call <4 x i64> @llvm.smax.v4i64(<4 x i64> %min, <4 x i64> <i64 -2147483648, i64 -2147483648, i64 -2147483648, i64 -2147483648>)
@@ -279,58 +256,20 @@ entry:
 define <4 x i32> @us_maxmin_v4i64_to_v4i32(<4 x i64> %y) {
 ; CHECK-LABEL: us_maxmin_v4i64_to_v4i32:
 ; CHECK:       @ %bb.0: @ %entry
-; CHECK-NEXT:    .save {r4, r5, r6, lr}
-; CHECK-NEXT:    push {r4, r5, r6, lr}
-; CHECK-NEXT:    vmov lr, r3, d1
-; CHECK-NEXT:    mov r0, #0
-; CHECK-NEXT:    vmov r12, r2, d2
-; CHECK-NEXT:    vmov r6, r5, d0
-; CHECK-NEXT:    rsbs r1, lr, #0
-; CHECK-NEXT:    rscs r1, r3, #0
-; CHECK-NEXT:    mov r1, #0
-; CHECK-NEXT:    movwlt r1, #1
-; CHECK-NEXT:    cmp r1, #0
-; CHECK-NEXT:    moveq r3, r1
-; CHECK-NEXT:    movne r1, lr
-; CHECK-NEXT:    mvn lr, #0
-; CHECK-NEXT:    subs r4, r1, lr
-; CHECK-NEXT:    sbcs r3, r3, #0
-; CHECK-NEXT:    movge r1, lr
-; CHECK-NEXT:    rsbs r3, r12, #0
-; CHECK-NEXT:    rscs r3, r2, #0
-; CHECK-NEXT:    mov r3, #0
-; CHECK-NEXT:    movwlt r3, #1
-; CHECK-NEXT:    cmp r3, #0
-; CHECK-NEXT:    moveq r2, r3
-; CHECK-NEXT:    movne r3, r12
-; CHECK-NEXT:    subs r4, r3, lr
-; CHECK-NEXT:    vmov r12, r4, d3
-; CHECK-NEXT:    sbcs r2, r2, #0
-; CHECK-NEXT:    movge r3, lr
-; CHECK-NEXT:    rsbs r2, r6, #0
-; CHECK-NEXT:    rscs r2, r5, #0
-; CHECK-NEXT:    mov r2, #0
-; CHECK-NEXT:    movwlt r2, #1
-; CHECK-NEXT:    cmp r2, #0
-; CHECK-NEXT:    moveq r5, r2
-; CHECK-NEXT:    movne r2, r6
-; CHECK-NEXT:    subs r6, r2, lr
-; CHECK-NEXT:    sbcs r5, r5, #0
-; CHECK-NEXT:    movge r2, lr
-; CHECK-NEXT:    vmov.32 d0[0], r2
-; CHECK-NEXT:    vmov.32 d1[0], r3
-; CHECK-NEXT:    vmov.32 d0[1], r1
-; CHECK-NEXT:    rsbs r5, r12, #0
-; CHECK-NEXT:    rscs r5, r4, #0
-; CHECK-NEXT:    movwlt r0, #1
-; CHECK-NEXT:    cmp r0, #0
-; CHECK-NEXT:    moveq r4, r0
-; CHECK-NEXT:    movne r0, r12
-; CHECK-NEXT:    subs r2, r0, lr
-; CHECK-NEXT:    sbcs r2, r4, #0
-; CHECK-NEXT:    movge r0, lr
-; CHECK-NEXT:    vmov.32 d1[1], r0
-; CHECK-NEXT:    pop {r4, r5, r6, pc}
+; CHECK-NEXT:    vshr.s64 q8, q0, #63
+; CHECK-NEXT:    vshr.s64 q10, q1, #63
+; CHECK-NEXT:    vmov.i64 q9, #0xffffffff
+; CHECK-NEXT:    vbic q8, q0, q8
+; CHECK-NEXT:    vbic q10, q1, q10
+; CHECK-NEXT:    vqsub.s64 q11, q8, q9
+; CHECK-NEXT:    vqsub.s64 q12, q10, q9
+; CHECK-NEXT:    vshr.s64 q11, q11, #63
+; CHECK-NEXT:    vbif q8, q9, q11
+; CHECK-NEXT:    vshr.s64 q12, q12, #63
+; CHECK-NEXT:    vbit q9, q10, q12
+; CHECK-NEXT:    vmovn.i64 d0, q8
+; CHECK-NEXT:    vmovn.i64 d1, q9
+; CHECK-NEXT:    bx lr
 entry:
   %max = call <4 x i64> @llvm.smax.v4i64(<4 x i64> %y, <4 x i64> zeroinitializer)
   %min = call <4 x i64> @llvm.umin.v4i64(<4 x i64> %max, <4 x i64> <i64 4294967295, i64 4294967295, i64 4294967295, i64 4294967295>)
@@ -374,30 +313,24 @@ entry:
 define <4 x i32> @signed_minnsw_v4i64_to_v4i32(<4 x i64> %y) {
 ; CHECK-LABEL: signed_minnsw_v4i64_to_v4i32:
 ; CHECK:       @ %bb.0: @ %entry
-; CHECK-NEXT:    .save {r4, r5, r6, lr}
-; CHECK-NEXT:    push {r4, r5, r6, lr}
-; CHECK-NEXT:    vmov r1, r0, d1
-; CHECK-NEXT:    mvn r4, #-2147483648
-; CHECK-NEXT:    vmov r3, lr, d0
-; CHECK-NEXT:    vmov r2, r12, d2
-; CHECK-NEXT:    subs r5, r1, r4
-; CHECK-NEXT:    sbcs r0, r0, #0
-; CHECK-NEXT:    vmov r0, r5, d3
-; CHECK-NEXT:    movge r1, r4
-; CHECK-NEXT:    subs r6, r3, r4
-; CHECK-NEXT:    sbcs r6, lr, #0
-; CHECK-NEXT:    movge r3, r4
-; CHECK-NEXT:    subs r6, r2, r4
-; CHECK-NEXT:    sbcs r6, r12, #0
-; CHECK-NEXT:    vmov.32 d0[0], r3
-; CHECK-NEXT:    movge r2, r4
-; CHECK-NEXT:    vmov.32 d1[0], r2
-; CHECK-NEXT:    vmov.32 d0[1], r1
-; CHECK-NEXT:    subs r2, r0, r4
-; CHECK-NEXT:    sbcs r2, r5, #0
-; CHECK-NEXT:    movlt r4, r0
-; CHECK-NEXT:    vmov.32 d1[1], r4
-; CHECK-NEXT:    pop {r4, r5, r6, pc}
+; CHECK-NEXT:    adr r0, .LCPI20_0
+; CHECK-NEXT:    vld1.64 {d16, d17}, [r0:128]
+; CHECK-NEXT:    vqsub.s64 q9, q0, q8
+; CHECK-NEXT:    vqsub.s64 q10, q1, q8
+; CHECK-NEXT:    vshr.s64 q9, q9, #63
+; CHECK-NEXT:    vshr.s64 q10, q10, #63
+; CHECK-NEXT:    vbsl q9, q0, q8
+; CHECK-NEXT:    vbit q8, q1, q10
+; CHECK-NEXT:    vmovn.i64 d0, q9
+; CHECK-NEXT:    vmovn.i64 d1, q8
+; CHECK-NEXT:    bx lr
+; CHECK-NEXT:    .p2align 4
+; CHECK-NEXT:  @ %bb.1:
+; CHECK-NEXT:  .LCPI20_0:
+; CHECK-NEXT:    .long 2147483647 @ 0x7fffffff
+; CHECK-NEXT:    .long 0 @ 0x0
+; CHECK-NEXT:    .long 2147483647 @ 0x7fffffff
+; CHECK-NEXT:    .long 0 @ 0x0
 entry:
   %min = call <4 x i64> @llvm.smin.v4i64(<4 x i64> %y, <4 x i64> <i64 2147483647, i64 2147483647, i64 2147483647, i64 2147483647>)
   %trunc = trunc nsw <4 x i64> %min to <4 x i32>
@@ -411,36 +344,16 @@ entry:
 define <4 x i16> @sminsmax_range_unsigned_i64_to_i16(<2 x i16> %x, <2 x i64> %y) {
 ; CHECK-LABEL: sminsmax_range_unsigned_i64_to_i16:
 ; CHECK:       @ %bb.0: @ %entry
-; CHECK-NEXT:    .save {r4, lr}
-; CHECK-NEXT:    push {r4, lr}
-; CHECK-NEXT:    vmov lr, r1, d2
-; CHECK-NEXT:    mov r2, #0
-; CHECK-NEXT:    vmov r12, r3, d3
+; CHECK-NEXT:    vshr.s64 q8, q1, #63
 ; CHECK-NEXT:    @ kill: def $d0 killed $d0 def $q0
-; CHECK-NEXT:    rsbs r0, lr, #0
-; CHECK-NEXT:    rscs r0, r1, #0
-; CHECK-NEXT:    mov r0, #0
-; CHECK-NEXT:    movwlt r0, #1
-; CHECK-NEXT:    cmp r0, #0
-; CHECK-NEXT:    moveq r1, r0
-; CHECK-NEXT:    movne r0, lr
-; CHECK-NEXT:    movw lr, #65535
-; CHECK-NEXT:    subs r4, r0, lr
-; CHECK-NEXT:    sbcs r1, r1, #0
-; CHECK-NEXT:    movge r0, lr
-; CHECK-NEXT:    rsbs r1, r12, #0
-; CHECK-NEXT:    rscs r1, r3, #0
-; CHECK-NEXT:    vmov.32 d1[0], r0
-; CHECK-NEXT:    movwlt r2, #1
-; CHECK-NEXT:    cmp r2, #0
-; CHECK-NEXT:    moveq r3, r2
-; CHECK-NEXT:    movne r2, r12
-; CHECK-NEXT:    subs r1, r2, lr
-; CHECK-NEXT:    sbcs r0, r3, #0
-; CHECK-NEXT:    movge r2, lr
-; CHECK-NEXT:    vmov.32 d1[1], r2
+; CHECK-NEXT:    vmov.i64 q9, #0xffff
+; CHECK-NEXT:    vbic q8, q1, q8
+; CHECK-NEXT:    vqsub.s64 q10, q8, q9
+; CHECK-NEXT:    vshr.s64 q10, q10, #63
+; CHECK-NEXT:    vbif q8, q9, q10
+; CHECK-NEXT:    vmovn.i64 d1, q8
 ; CHECK-NEXT:    vmovn.i32 d0, q0
-; CHECK-NEXT:    pop {r4, pc}
+; CHECK-NEXT:    bx lr
 entry:
   %smax = call <2 x i64> @llvm.smax.v2i64(<2 x i64> %y, <2 x i64> zeroinitializer)
   %smin = call <2 x i64> @llvm.smin.v2i64(<2 x i64> %smax, <2 x i64> <i64 65535, i64 65535>)
@@ -452,33 +365,32 @@ entry:
 define <4 x i16> @sminsmax_range_signed_i64_to_i16(<2 x i16> %x, <2 x i64> %y) {
 ; CHECK-LABEL: sminsmax_range_signed_i64_to_i16:
 ; CHECK:       @ %bb.0: @ %entry
-; CHECK-NEXT:    .save {r4, r5, r11, lr}
-; CHECK-NEXT:    push {r4, r5, r11, lr}
-; CHECK-NEXT:    vmov r1, r0, d2
-; CHECK-NEXT:    movw r3, #32768
-; CHECK-NEXT:    vmov r12, lr, d3
-; CHECK-NEXT:    movt r3, #65535
-; CHECK-NEXT:    mvn r2, #0
+; CHECK-NEXT:    adr r0, .LCPI22_0
 ; CHECK-NEXT:    @ kill: def $d0 killed $d0 def $q0
-; CHECK-NEXT:    subs r4, r3, r1
-; CHECK-NEXT:    sbcs r4, r2, r0
-; CHECK-NEXT:    movge r0, r2
-; CHECK-NEXT:    movge r1, r3
-; CHECK-NEXT:    movw r4, #32767
-; CHECK-NEXT:    subs r5, r1, r4
-; CHECK-NEXT:    sbcs r0, r0, #0
-; CHECK-NEXT:    movge r1, r4
-; CHECK-NEXT:    subs r0, r3, r12
-; CHECK-NEXT:    sbcs r0, r2, lr
-; CHECK-NEXT:    vmov.32 d1[0], r1
-; CHECK-NEXT:    movlt r2, lr
-; CHECK-NEXT:    movlt r3, r12
-; CHECK-NEXT:    subs r0, r3, r4
-; CHECK-NEXT:    sbcs r0, r2, #0
-; CHECK-NEXT:    movge r3, r4
-; CHECK-NEXT:    vmov.32 d1[1], r3
+; CHECK-NEXT:    vld1.64 {d16, d17}, [r0:128]
+; CHECK-NEXT:    adr r0, .LCPI22_1
+; CHECK-NEXT:    vqsub.s64 q9, q1, q8
+; CHECK-NEXT:    vld1.64 {d20, d21}, [r0:128]
+; CHECK-NEXT:    vshr.s64 q9, q9, #63
+; CHECK-NEXT:    vbif q8, q1, q9
+; CHECK-NEXT:    vqsub.s64 q9, q8, q10
+; CHECK-NEXT:    vshr.s64 q9, q9, #63
+; CHECK-NEXT:    vbif q8, q10, q9
+; CHECK-NEXT:    vmovn.i64 d1, q8
 ; CHECK-NEXT:    vmovn.i32 d0, q0
-; CHECK-NEXT:    pop {r4, r5, r11, pc}
+; CHECK-NEXT:    bx lr
+; CHECK-NEXT:    .p2align 4
+; CHECK-NEXT:  @ %bb.1:
+; CHECK-NEXT:  .LCPI22_0:
+; CHECK-NEXT:    .long 4294934528 @ 0xffff8000
+; CHECK-NEXT:    .long 4294967295 @ 0xffffffff
+; CHECK-NEXT:    .long 4294934528 @ 0xffff8000
+; CHECK-NEXT:    .long 4294967295 @ 0xffffffff
+; CHECK-NEXT:  .LCPI22_1:
+; CHECK-NEXT:    .long 32767 @ 0x7fff
+; CHECK-NEXT:    .long 0 @ 0x0
+; CHECK-NEXT:    .long 32767 @ 0x7fff
+; CHECK-NEXT:    .long 0 @ 0x0
 entry:
   %smax = call <2 x i64> @llvm.smax.v2i64(<2 x i64> %y, <2 x i64> <i64 -32768, i64 -32768>)
   %smin = call <2 x i64> @llvm.smin.v2i64(<2 x i64> %smax, <2 x i64> <i64 32767, i64 32767>)

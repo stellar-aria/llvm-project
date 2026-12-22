@@ -777,6 +777,9 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
       setOperationAction(ISD::TRUNCATE_USAT_U, VT, Legal);
     }
 
+    // There is no 64-bit VMIN/VMAX; select on the sign of a VQSUB instead.
+    setOperationAction({ISD::SMIN, ISD::SMAX}, MVT::v2i64, Custom);
+
     setOperationAction(ISD::FP_ROUND,   MVT::v2f32, Expand);
     setOperationAction(ISD::FP_EXTEND,  MVT::v2f64, Expand);
 
@@ -10456,6 +10459,42 @@ SDValue ARMTargetLowering::LowerCMP(SDValue Op, SelectionDAG &DAG) const {
   return Result2;
 }
 
+// Lower a v2i64 SMIN/SMAX on NEON. a < b exactly when the saturating
+// subtract a - b is negative, so its sign, spread across each lane by an
+// arithmetic shift, is the mask that selects a for SMIN and b for SMAX:
+// VQSUB.S64, VSHR.S64 #63, VBSL.
+static SDValue LowerNEONv2i64MinMax(SDValue Op, SelectionDAG &DAG) {
+  SDLoc DL(Op);
+  EVT VT = Op.getValueType();
+  SDValue A = Op.getOperand(0);
+  SDValue B = Op.getOperand(1);
+  bool IsMin = Op.getOpcode() == ISD::SMIN;
+
+  // Against 0 or -1 the sign of the other operand alone decides:
+  //   smin(x, 0) = x & m    smax(x, 0) = x & ~m
+  //   smin(x, -1) = x | ~m  smax(x, -1) = x | m
+  // where m = x >> 63 (VAND/VBIC/VORN/VORR).
+  for (unsigned I = 0; I < 2; ++I) {
+    SDValue C = peekThroughBitcasts(I ? A : B);
+    bool Zero = ISD::isBuildVectorAllZeros(C);
+    if (!Zero && !ISD::isBuildVectorAllOnes(C))
+      continue;
+    SDValue X = I ? B : A;
+    SDValue M = DAG.getNode(ARMISD::VSHRsIMM, DL, VT, X,
+                            DAG.getConstant(63, DL, MVT::i32));
+    if (Zero != IsMin)
+      M = DAG.getNOT(DL, M, VT);
+    return DAG.getNode(Zero ? ISD::AND : ISD::OR, DL, VT, X, M);
+  }
+
+  SDValue Diff = DAG.getNode(ISD::SSUBSAT, DL, VT, A, B);
+  SDValue Mask = DAG.getNode(ARMISD::VSHRsIMM, DL, VT, Diff,
+                             DAG.getConstant(63, DL, MVT::i32));
+  if (Op.getOpcode() == ISD::SMAX)
+    std::swap(A, B);
+  return DAG.getNode(ARMISD::VBSP, DL, VT, Mask, A, B);
+}
+
 SDValue ARMTargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
   LLVM_DEBUG(dbgs() << "Lowering node: "; Op.dump());
   switch (Op.getOpcode()) {
@@ -10469,6 +10508,9 @@ SDValue ARMTargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
   case ISD::SELECT_CC:     return LowerSELECT_CC(Op, DAG);
   case ISD::BRCOND:        return LowerBRCOND(Op, DAG);
   case ISD::BR_CC:         return LowerBR_CC(Op, DAG);
+  case ISD::SMIN:
+  case ISD::SMAX:
+    return LowerNEONv2i64MinMax(Op, DAG);
   case ISD::BR_JT:         return LowerBR_JT(Op, DAG);
   case ISD::VASTART:       return LowerVASTART(Op, DAG);
   case ISD::ATOMIC_FENCE:  return LowerATOMIC_FENCE(Op, DAG, Subtarget);
