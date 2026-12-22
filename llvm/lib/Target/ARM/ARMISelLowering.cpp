@@ -19807,6 +19807,24 @@ bool ARMTargetLowering::allowsMisalignedMemoryAccesses(EVT VT, unsigned,
     }
   }
 
+  // NEON vld1/vst1 only need element alignment, even with strict alignment,
+  // and are element-wise, so they're correct on big-endian too. This lets
+  // extending loads of D-register types use them, as plain loads and stores
+  // already do. 32-bit types use a single 32-bit lane.
+  if (Subtarget->hasNEON()) {
+    bool Ok = false;
+    if (Ty == MVT::v8i8 || Ty == MVT::v4i16 || Ty == MVT::v2i32 ||
+        Ty == MVT::v1i64 || Ty == MVT::v2f32 || Ty == MVT::v4f16)
+      Ok = Alignment >= VT.getScalarSizeInBits() / 8;
+    else if (Ty == MVT::v4i8 || Ty == MVT::v2i16)
+      Ok = AllowsUnaligned || Alignment >= 4;
+    if (Ok) {
+      if (Fast)
+        *Fast = 1;
+      return true;
+    }
+  }
+
   if (!Subtarget->hasMVEIntegerOps())
     return false;
 

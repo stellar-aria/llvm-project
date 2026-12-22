@@ -9,60 +9,22 @@
 define <8 x i16> @sext_v8i8_a1(ptr %p) {
 ; LE-LABEL: sext_v8i8_a1:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .pad #8
-; LE-NEXT:    sub sp, sp, #8
-; LE-NEXT:    ldr r1, [r0]
-; LE-NEXT:    ldr r0, [r0, #4]
-; LE-NEXT:    str r0, [sp, #4]
-; LE-NEXT:    mov r0, sp
-; LE-NEXT:    str r1, [sp]
-; LE-NEXT:    vld1.8 {d16}, [r0:64]
+; LE-NEXT:    vld1.8 {d16}, [r0]
 ; LE-NEXT:    vmovl.s8 q0, d16
-; LE-NEXT:    add sp, sp, #8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sext_v8i8_a1:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .pad #8
-; BE-NEXT:    sub sp, sp, #8
-; BE-NEXT:    ldr r1, [r0]
-; BE-NEXT:    ldr r0, [r0, #4]
-; BE-NEXT:    str r0, [sp, #4]
-; BE-NEXT:    mov r0, sp
-; BE-NEXT:    str r1, [sp]
-; BE-NEXT:    vld1.8 {d16}, [r0:64]
+; BE-NEXT:    vld1.8 {d16}, [r0]
 ; BE-NEXT:    vmovl.s8 q8, d16
 ; BE-NEXT:    vrev64.16 q0, q8
-; BE-NEXT:    add sp, sp, #8
 ; BE-NEXT:    bx lr
 ;
 ; STRICT-LABEL: sext_v8i8_a1:
 ; STRICT:       @ %bb.0:
-; STRICT-NEXT:    .save {r4, r5, r11, lr}
-; STRICT-NEXT:    push {r4, r5, r11, lr}
-; STRICT-NEXT:    .pad #8
-; STRICT-NEXT:    sub sp, sp, #8
-; STRICT-NEXT:    ldrb r12, [r0, #7]
-; STRICT-NEXT:    ldrb r3, [r0, #6]
-; STRICT-NEXT:    ldrb r2, [r0, #5]
-; STRICT-NEXT:    ldrb r1, [r0, #4]
-; STRICT-NEXT:    orr r3, r3, r12, lsl #8
-; STRICT-NEXT:    ldrb lr, [r0]
-; STRICT-NEXT:    ldrb r4, [r0, #1]
-; STRICT-NEXT:    orr r1, r1, r2, lsl #8
-; STRICT-NEXT:    ldrb r5, [r0, #2]
-; STRICT-NEXT:    orr r1, r1, r3, lsl #16
-; STRICT-NEXT:    ldrb r0, [r0, #3]
-; STRICT-NEXT:    str r1, [sp, #4]
-; STRICT-NEXT:    orr r1, lr, r4, lsl #8
-; STRICT-NEXT:    orr r0, r5, r0, lsl #8
-; STRICT-NEXT:    orr r0, r1, r0, lsl #16
-; STRICT-NEXT:    str r0, [sp]
-; STRICT-NEXT:    mov r0, sp
-; STRICT-NEXT:    vld1.8 {d16}, [r0:64]
+; STRICT-NEXT:    vld1.8 {d16}, [r0]
 ; STRICT-NEXT:    vmovl.s8 q0, d16
-; STRICT-NEXT:    add sp, sp, #8
-; STRICT-NEXT:    pop {r4, r5, r11, pc}
+; STRICT-NEXT:    bx lr
   %v = load <8 x i8>, ptr %p, align 1
   %e = sext <8 x i8> %v to <8 x i16>
   ret <8 x i16> %e
@@ -157,49 +119,21 @@ define <4 x i32> @sext_v4i16_a1(ptr %p) {
 define <4 x i32> @sext_v4i16_a2(ptr %p) {
 ; LE-LABEL: sext_v4i16_a2:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .pad #8
-; LE-NEXT:    sub sp, sp, #8
-; LE-NEXT:    ldr r1, [r0]
-; LE-NEXT:    ldr r0, [r0, #4]
-; LE-NEXT:    str r0, [sp, #4]
-; LE-NEXT:    mov r0, sp
-; LE-NEXT:    str r1, [sp]
-; LE-NEXT:    vld1.16 {d16}, [r0:64]
+; LE-NEXT:    vld1.16 {d16}, [r0]
 ; LE-NEXT:    vmovl.s16 q0, d16
-; LE-NEXT:    add sp, sp, #8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sext_v4i16_a2:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .pad #8
-; BE-NEXT:    sub sp, sp, #8
-; BE-NEXT:    ldr r1, [r0]
-; BE-NEXT:    ldr r0, [r0, #4]
-; BE-NEXT:    str r0, [sp, #4]
-; BE-NEXT:    mov r0, sp
-; BE-NEXT:    str r1, [sp]
-; BE-NEXT:    vld1.16 {d16}, [r0:64]
+; BE-NEXT:    vld1.16 {d16}, [r0]
 ; BE-NEXT:    vmovl.s16 q8, d16
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    add sp, sp, #8
 ; BE-NEXT:    bx lr
 ;
 ; STRICT-LABEL: sext_v4i16_a2:
 ; STRICT:       @ %bb.0:
-; STRICT-NEXT:    .pad #8
-; STRICT-NEXT:    sub sp, sp, #8
-; STRICT-NEXT:    ldrh r2, [r0, #2]
-; STRICT-NEXT:    ldrh r1, [r0, #6]
-; STRICT-NEXT:    ldrh r3, [r0, #4]
-; STRICT-NEXT:    ldrh r0, [r0]
-; STRICT-NEXT:    orr r1, r3, r1, lsl #16
-; STRICT-NEXT:    str r1, [sp, #4]
-; STRICT-NEXT:    orr r0, r0, r2, lsl #16
-; STRICT-NEXT:    str r0, [sp]
-; STRICT-NEXT:    mov r0, sp
-; STRICT-NEXT:    vld1.16 {d16}, [r0:64]
+; STRICT-NEXT:    vld1.16 {d16}, [r0]
 ; STRICT-NEXT:    vmovl.s16 q0, d16
-; STRICT-NEXT:    add sp, sp, #8
 ; STRICT-NEXT:    bx lr
   %v = load <4 x i16>, ptr %p, align 2
   %e = sext <4 x i16> %v to <4 x i32>
@@ -284,14 +218,8 @@ define <2 x i64> @sext_v2i32_a2(ptr %p) {
 define <2 x i64> @sext_v2i32_a4(ptr %p) {
 ; CHECK-LABEL: sext_v2i32_a4:
 ; CHECK:       @ %bb.0:
-; CHECK-NEXT:    .pad #8
-; CHECK-NEXT:    sub sp, sp, #8
-; CHECK-NEXT:    ldrd r0, r1, [r0]
-; CHECK-NEXT:    stm sp, {r0, r1}
-; CHECK-NEXT:    mov r0, sp
-; CHECK-NEXT:    vld1.32 {d16}, [r0:64]
+; CHECK-NEXT:    vld1.32 {d16}, [r0]
 ; CHECK-NEXT:    vmovl.s32 q0, d16
-; CHECK-NEXT:    add sp, sp, #8
 ; CHECK-NEXT:    bx lr
   %v = load <2 x i32>, ptr %p, align 4
   %e = sext <2 x i32> %v to <2 x i64>
@@ -312,30 +240,18 @@ define <2 x i64> @sext_v2i32_a8(ptr %p) {
 define <4 x i32> @sext_v4i8_a1(ptr %p) {
 ; LE-LABEL: sext_v4i8_a1:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .pad #4
-; LE-NEXT:    sub sp, sp, #4
-; LE-NEXT:    ldr r0, [r0]
-; LE-NEXT:    str r0, [sp]
-; LE-NEXT:    mov r0, sp
-; LE-NEXT:    vld1.32 {d16[0]}, [r0:32]
+; LE-NEXT:    vld1.32 {d16[0]}, [r0]
 ; LE-NEXT:    vmovl.s8 q8, d16
 ; LE-NEXT:    vmovl.s16 q0, d16
-; LE-NEXT:    add sp, sp, #4
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sext_v4i8_a1:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .pad #4
-; BE-NEXT:    sub sp, sp, #4
-; BE-NEXT:    ldr r0, [r0]
-; BE-NEXT:    str r0, [sp]
-; BE-NEXT:    mov r0, sp
-; BE-NEXT:    vld1.32 {d16[0]}, [r0:32]
+; BE-NEXT:    vld1.32 {d16[0]}, [r0]
 ; BE-NEXT:    vrev32.8 d16, d16
 ; BE-NEXT:    vmovl.s8 q8, d16
 ; BE-NEXT:    vmovl.s16 q8, d16
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    add sp, sp, #4
 ; BE-NEXT:    bx lr
 ;
 ; STRICT-LABEL: sext_v4i8_a1:
@@ -392,29 +308,17 @@ define <4 x i32> @sext_v4i8_a4(ptr %p) {
 define <2 x i32> @sext_v2i16_a2(ptr %p) {
 ; LE-LABEL: sext_v2i16_a2:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .pad #4
-; LE-NEXT:    sub sp, sp, #4
-; LE-NEXT:    ldr r0, [r0]
-; LE-NEXT:    str r0, [sp]
-; LE-NEXT:    mov r0, sp
-; LE-NEXT:    vld1.32 {d16[0]}, [r0:32]
+; LE-NEXT:    vld1.32 {d16[0]}, [r0]
 ; LE-NEXT:    vmovl.s16 q0, d16
 ; LE-NEXT:    @ kill: def $d0 killed $d0 killed $q0
-; LE-NEXT:    add sp, sp, #4
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sext_v2i16_a2:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .pad #4
-; BE-NEXT:    sub sp, sp, #4
-; BE-NEXT:    ldr r0, [r0]
-; BE-NEXT:    str r0, [sp]
-; BE-NEXT:    mov r0, sp
-; BE-NEXT:    vld1.32 {d16[0]}, [r0:32]
+; BE-NEXT:    vld1.32 {d16[0]}, [r0]
 ; BE-NEXT:    vrev32.16 d16, d16
 ; BE-NEXT:    vmovl.s16 q8, d16
 ; BE-NEXT:    vrev64.32 d0, d16
-; BE-NEXT:    add sp, sp, #4
 ; BE-NEXT:    bx lr
 ;
 ; STRICT-LABEL: sext_v2i16_a2:
@@ -466,60 +370,22 @@ define <2 x i32> @sext_v2i16_a4(ptr %p) {
 define <8 x i16> @zext_v8i8_a1(ptr %p) {
 ; LE-LABEL: zext_v8i8_a1:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .pad #8
-; LE-NEXT:    sub sp, sp, #8
-; LE-NEXT:    ldr r1, [r0]
-; LE-NEXT:    ldr r0, [r0, #4]
-; LE-NEXT:    str r0, [sp, #4]
-; LE-NEXT:    mov r0, sp
-; LE-NEXT:    str r1, [sp]
-; LE-NEXT:    vld1.8 {d16}, [r0:64]
+; LE-NEXT:    vld1.8 {d16}, [r0]
 ; LE-NEXT:    vmovl.u8 q0, d16
-; LE-NEXT:    add sp, sp, #8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: zext_v8i8_a1:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .pad #8
-; BE-NEXT:    sub sp, sp, #8
-; BE-NEXT:    ldr r1, [r0]
-; BE-NEXT:    ldr r0, [r0, #4]
-; BE-NEXT:    str r0, [sp, #4]
-; BE-NEXT:    mov r0, sp
-; BE-NEXT:    str r1, [sp]
-; BE-NEXT:    vld1.8 {d16}, [r0:64]
+; BE-NEXT:    vld1.8 {d16}, [r0]
 ; BE-NEXT:    vmovl.u8 q8, d16
 ; BE-NEXT:    vrev64.16 q0, q8
-; BE-NEXT:    add sp, sp, #8
 ; BE-NEXT:    bx lr
 ;
 ; STRICT-LABEL: zext_v8i8_a1:
 ; STRICT:       @ %bb.0:
-; STRICT-NEXT:    .save {r4, r5, r11, lr}
-; STRICT-NEXT:    push {r4, r5, r11, lr}
-; STRICT-NEXT:    .pad #8
-; STRICT-NEXT:    sub sp, sp, #8
-; STRICT-NEXT:    ldrb r12, [r0, #7]
-; STRICT-NEXT:    ldrb r3, [r0, #6]
-; STRICT-NEXT:    ldrb r2, [r0, #5]
-; STRICT-NEXT:    ldrb r1, [r0, #4]
-; STRICT-NEXT:    orr r3, r3, r12, lsl #8
-; STRICT-NEXT:    ldrb lr, [r0]
-; STRICT-NEXT:    ldrb r4, [r0, #1]
-; STRICT-NEXT:    orr r1, r1, r2, lsl #8
-; STRICT-NEXT:    ldrb r5, [r0, #2]
-; STRICT-NEXT:    orr r1, r1, r3, lsl #16
-; STRICT-NEXT:    ldrb r0, [r0, #3]
-; STRICT-NEXT:    str r1, [sp, #4]
-; STRICT-NEXT:    orr r1, lr, r4, lsl #8
-; STRICT-NEXT:    orr r0, r5, r0, lsl #8
-; STRICT-NEXT:    orr r0, r1, r0, lsl #16
-; STRICT-NEXT:    str r0, [sp]
-; STRICT-NEXT:    mov r0, sp
-; STRICT-NEXT:    vld1.8 {d16}, [r0:64]
+; STRICT-NEXT:    vld1.8 {d16}, [r0]
 ; STRICT-NEXT:    vmovl.u8 q0, d16
-; STRICT-NEXT:    add sp, sp, #8
-; STRICT-NEXT:    pop {r4, r5, r11, pc}
+; STRICT-NEXT:    bx lr
   %v = load <8 x i8>, ptr %p, align 1
   %e = zext <8 x i8> %v to <8 x i16>
   ret <8 x i16> %e
@@ -614,49 +480,21 @@ define <4 x i32> @zext_v4i16_a1(ptr %p) {
 define <4 x i32> @zext_v4i16_a2(ptr %p) {
 ; LE-LABEL: zext_v4i16_a2:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .pad #8
-; LE-NEXT:    sub sp, sp, #8
-; LE-NEXT:    ldr r1, [r0]
-; LE-NEXT:    ldr r0, [r0, #4]
-; LE-NEXT:    str r0, [sp, #4]
-; LE-NEXT:    mov r0, sp
-; LE-NEXT:    str r1, [sp]
-; LE-NEXT:    vld1.16 {d16}, [r0:64]
+; LE-NEXT:    vld1.16 {d16}, [r0]
 ; LE-NEXT:    vmovl.u16 q0, d16
-; LE-NEXT:    add sp, sp, #8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: zext_v4i16_a2:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .pad #8
-; BE-NEXT:    sub sp, sp, #8
-; BE-NEXT:    ldr r1, [r0]
-; BE-NEXT:    ldr r0, [r0, #4]
-; BE-NEXT:    str r0, [sp, #4]
-; BE-NEXT:    mov r0, sp
-; BE-NEXT:    str r1, [sp]
-; BE-NEXT:    vld1.16 {d16}, [r0:64]
+; BE-NEXT:    vld1.16 {d16}, [r0]
 ; BE-NEXT:    vmovl.u16 q8, d16
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    add sp, sp, #8
 ; BE-NEXT:    bx lr
 ;
 ; STRICT-LABEL: zext_v4i16_a2:
 ; STRICT:       @ %bb.0:
-; STRICT-NEXT:    .pad #8
-; STRICT-NEXT:    sub sp, sp, #8
-; STRICT-NEXT:    ldrh r2, [r0, #2]
-; STRICT-NEXT:    ldrh r1, [r0, #6]
-; STRICT-NEXT:    ldrh r3, [r0, #4]
-; STRICT-NEXT:    ldrh r0, [r0]
-; STRICT-NEXT:    orr r1, r3, r1, lsl #16
-; STRICT-NEXT:    str r1, [sp, #4]
-; STRICT-NEXT:    orr r0, r0, r2, lsl #16
-; STRICT-NEXT:    str r0, [sp]
-; STRICT-NEXT:    mov r0, sp
-; STRICT-NEXT:    vld1.16 {d16}, [r0:64]
+; STRICT-NEXT:    vld1.16 {d16}, [r0]
 ; STRICT-NEXT:    vmovl.u16 q0, d16
-; STRICT-NEXT:    add sp, sp, #8
 ; STRICT-NEXT:    bx lr
   %v = load <4 x i16>, ptr %p, align 2
   %e = zext <4 x i16> %v to <4 x i32>
@@ -741,14 +579,8 @@ define <2 x i64> @zext_v2i32_a2(ptr %p) {
 define <2 x i64> @zext_v2i32_a4(ptr %p) {
 ; CHECK-LABEL: zext_v2i32_a4:
 ; CHECK:       @ %bb.0:
-; CHECK-NEXT:    .pad #8
-; CHECK-NEXT:    sub sp, sp, #8
-; CHECK-NEXT:    ldrd r0, r1, [r0]
-; CHECK-NEXT:    stm sp, {r0, r1}
-; CHECK-NEXT:    mov r0, sp
-; CHECK-NEXT:    vld1.32 {d16}, [r0:64]
+; CHECK-NEXT:    vld1.32 {d16}, [r0]
 ; CHECK-NEXT:    vmovl.u32 q0, d16
-; CHECK-NEXT:    add sp, sp, #8
 ; CHECK-NEXT:    bx lr
   %v = load <2 x i32>, ptr %p, align 4
   %e = zext <2 x i32> %v to <2 x i64>
@@ -769,30 +601,18 @@ define <2 x i64> @zext_v2i32_a8(ptr %p) {
 define <4 x i32> @zext_v4i8_a1(ptr %p) {
 ; LE-LABEL: zext_v4i8_a1:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .pad #4
-; LE-NEXT:    sub sp, sp, #4
-; LE-NEXT:    ldr r0, [r0]
-; LE-NEXT:    str r0, [sp]
-; LE-NEXT:    mov r0, sp
-; LE-NEXT:    vld1.32 {d16[0]}, [r0:32]
+; LE-NEXT:    vld1.32 {d16[0]}, [r0]
 ; LE-NEXT:    vmovl.u8 q8, d16
 ; LE-NEXT:    vmovl.u16 q0, d16
-; LE-NEXT:    add sp, sp, #4
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: zext_v4i8_a1:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .pad #4
-; BE-NEXT:    sub sp, sp, #4
-; BE-NEXT:    ldr r0, [r0]
-; BE-NEXT:    str r0, [sp]
-; BE-NEXT:    mov r0, sp
-; BE-NEXT:    vld1.32 {d16[0]}, [r0:32]
+; BE-NEXT:    vld1.32 {d16[0]}, [r0]
 ; BE-NEXT:    vrev32.8 d16, d16
 ; BE-NEXT:    vmovl.u8 q8, d16
 ; BE-NEXT:    vmovl.u16 q8, d16
 ; BE-NEXT:    vrev64.32 q0, q8
-; BE-NEXT:    add sp, sp, #4
 ; BE-NEXT:    bx lr
 ;
 ; STRICT-LABEL: zext_v4i8_a1:
@@ -849,29 +669,17 @@ define <4 x i32> @zext_v4i8_a4(ptr %p) {
 define <2 x i32> @zext_v2i16_a2(ptr %p) {
 ; LE-LABEL: zext_v2i16_a2:
 ; LE:       @ %bb.0:
-; LE-NEXT:    .pad #4
-; LE-NEXT:    sub sp, sp, #4
-; LE-NEXT:    ldr r0, [r0]
-; LE-NEXT:    str r0, [sp]
-; LE-NEXT:    mov r0, sp
-; LE-NEXT:    vld1.32 {d16[0]}, [r0:32]
+; LE-NEXT:    vld1.32 {d16[0]}, [r0]
 ; LE-NEXT:    vmovl.u16 q0, d16
 ; LE-NEXT:    @ kill: def $d0 killed $d0 killed $q0
-; LE-NEXT:    add sp, sp, #4
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: zext_v2i16_a2:
 ; BE:       @ %bb.0:
-; BE-NEXT:    .pad #4
-; BE-NEXT:    sub sp, sp, #4
-; BE-NEXT:    ldr r0, [r0]
-; BE-NEXT:    str r0, [sp]
-; BE-NEXT:    mov r0, sp
-; BE-NEXT:    vld1.32 {d16[0]}, [r0:32]
+; BE-NEXT:    vld1.32 {d16[0]}, [r0]
 ; BE-NEXT:    vrev32.16 d16, d16
 ; BE-NEXT:    vmovl.u16 q8, d16
 ; BE-NEXT:    vrev64.32 d0, d16
-; BE-NEXT:    add sp, sp, #4
 ; BE-NEXT:    bx lr
 ;
 ; STRICT-LABEL: zext_v2i16_a2:
