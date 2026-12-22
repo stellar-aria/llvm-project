@@ -8,17 +8,46 @@
 define void @diff8(ptr %0, ptr %1, i32 %2) {
 ; M55-LABEL: define void @diff8(
 ; M55-SAME: ptr [[TMP0:%.*]], ptr [[TMP1:%.*]], i32 [[TMP2:%.*]]) #[[ATTR0:[0-9]+]] {
+; M55-NEXT:    [[TMP6:%.*]] = ptrtoaddr ptr [[TMP1]] to i32
+; M55-NEXT:    [[TMP5:%.*]] = ptrtoaddr ptr [[TMP0]] to i32
 ; M55-NEXT:    [[TMP4:%.*]] = icmp sgt i32 [[TMP2]], 0
 ; M55-NEXT:    br i1 [[TMP4]], label %[[DOTPREHEADER:.*]], label %[[BB5:.*]]
 ; M55:       [[DOTPREHEADER]]:
 ; M55-NEXT:    br label %[[BB6:.*]]
-; M55:       [[DOTLOOPEXIT:.*]]:
+; M55:       [[BB6]]:
+; M55-NEXT:    [[TMP15:%.*]] = sub i32 [[TMP5]], [[TMP6]]
+; M55-NEXT:    [[TMP16:%.*]] = sub i32 [[TMP15]], 1
+; M55-NEXT:    [[DIFF_CHECK:%.*]] = icmp ult i32 [[TMP16]], 7
+; M55-NEXT:    br i1 [[DIFF_CHECK]], label %[[SCALAR_PH:.*]], label %[[DOTLOOPEXIT:.*]]
+; M55:       [[DOTLOOPEXIT]]:
+; M55-NEXT:    [[N_RND_UP:%.*]] = add i32 [[TMP2]], 7
+; M55-NEXT:    [[TMP17:%.*]] = and i32 [[N_RND_UP]], 7
+; M55-NEXT:    [[N_VEC:%.*]] = sub i32 [[N_RND_UP]], [[TMP17]]
+; M55-NEXT:    br label %[[VECTOR_BODY:.*]]
+; M55:       [[VECTOR_BODY]]:
+; M55-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[DOTLOOPEXIT]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; M55-NEXT:    [[VECTOR_RECUR:%.*]] = phi <8 x i8> [ <i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 0>, %[[DOTLOOPEXIT]] ], [ [[WIDE_MASKED_LOAD:%.*]], %[[VECTOR_BODY]] ]
+; M55-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = call <8 x i1> @llvm.get.active.lane.mask.v8i1.i32(i32 [[INDEX]], i32 [[TMP2]])
+; M55-NEXT:    [[TMP18:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i32 [[INDEX]]
+; M55-NEXT:    [[WIDE_MASKED_LOAD]] = call <8 x i8> @llvm.masked.load.v8i8.p0(ptr align 1 [[TMP18]], <8 x i1> [[ACTIVE_LANE_MASK]], <8 x i8> poison)
+; M55-NEXT:    [[TMP19:%.*]] = shufflevector <8 x i8> [[VECTOR_RECUR]], <8 x i8> [[WIDE_MASKED_LOAD]], <8 x i32> <i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14>
+; M55-NEXT:    [[TMP20:%.*]] = sub <8 x i8> [[WIDE_MASKED_LOAD]], [[TMP19]]
+; M55-NEXT:    [[TMP21:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i32 [[INDEX]]
+; M55-NEXT:    call void @llvm.masked.store.v8i8.p0(<8 x i8> [[TMP20]], ptr align 1 [[TMP21]], <8 x i1> [[ACTIVE_LANE_MASK]])
+; M55-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 8
+; M55-NEXT:    [[TMP22:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; M55-NEXT:    br i1 [[TMP22]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP0:![0-9]+]]
+; M55:       [[MIDDLE_BLOCK]]:
+; M55-NEXT:    br label %[[DOTLOOPEXIT1:.*]]
+; M55:       [[SCALAR_PH]]:
+; M55-NEXT:    br label %[[BB16:.*]]
+; M55:       [[DOTLOOPEXIT1]]:
 ; M55-NEXT:    br label %[[BB5]]
 ; M55:       [[BB5]]:
 ; M55-NEXT:    ret void
-; M55:       [[BB6]]:
-; M55-NEXT:    [[TMP7:%.*]] = phi i8 [ [[TMP10:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
-; M55-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
+; M55:       [[BB16]]:
+; M55-NEXT:    [[TMP7:%.*]] = phi i8 [ [[TMP10:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
+; M55-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
 ; M55-NEXT:    [[TMP9:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i32 [[TMP8]]
 ; M55-NEXT:    [[TMP10]] = load i8, ptr [[TMP9]], align 1
 ; M55-NEXT:    [[TMP11:%.*]] = sub i8 [[TMP10]], [[TMP7]]
@@ -26,21 +55,50 @@ define void @diff8(ptr %0, ptr %1, i32 %2) {
 ; M55-NEXT:    store i8 [[TMP11]], ptr [[TMP12]], align 1
 ; M55-NEXT:    [[TMP13]] = add nuw nsw i32 [[TMP8]], 1
 ; M55-NEXT:    [[TMP14:%.*]] = icmp eq i32 [[TMP13]], [[TMP2]]
-; M55-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT]], label %[[BB6]]
+; M55-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT1]], label %[[BB16]], !llvm.loop [[LOOP3:![0-9]+]]
 ;
 ; M85-LABEL: define void @diff8(
 ; M85-SAME: ptr [[TMP0:%.*]], ptr [[TMP1:%.*]], i32 [[TMP2:%.*]]) #[[ATTR0:[0-9]+]] {
+; M85-NEXT:    [[TMP6:%.*]] = ptrtoaddr ptr [[TMP1]] to i32
+; M85-NEXT:    [[TMP5:%.*]] = ptrtoaddr ptr [[TMP0]] to i32
 ; M85-NEXT:    [[TMP4:%.*]] = icmp sgt i32 [[TMP2]], 0
 ; M85-NEXT:    br i1 [[TMP4]], label %[[DOTPREHEADER:.*]], label %[[BB5:.*]]
 ; M85:       [[DOTPREHEADER]]:
 ; M85-NEXT:    br label %[[BB6:.*]]
-; M85:       [[DOTLOOPEXIT:.*]]:
+; M85:       [[BB6]]:
+; M85-NEXT:    [[TMP15:%.*]] = sub i32 [[TMP5]], [[TMP6]]
+; M85-NEXT:    [[TMP16:%.*]] = sub i32 [[TMP15]], 1
+; M85-NEXT:    [[DIFF_CHECK:%.*]] = icmp ult i32 [[TMP16]], 7
+; M85-NEXT:    br i1 [[DIFF_CHECK]], label %[[SCALAR_PH:.*]], label %[[DOTLOOPEXIT:.*]]
+; M85:       [[DOTLOOPEXIT]]:
+; M85-NEXT:    [[N_RND_UP:%.*]] = add i32 [[TMP2]], 7
+; M85-NEXT:    [[TMP17:%.*]] = and i32 [[N_RND_UP]], 7
+; M85-NEXT:    [[N_VEC:%.*]] = sub i32 [[N_RND_UP]], [[TMP17]]
+; M85-NEXT:    br label %[[VECTOR_BODY:.*]]
+; M85:       [[VECTOR_BODY]]:
+; M85-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[DOTLOOPEXIT]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; M85-NEXT:    [[VECTOR_RECUR:%.*]] = phi <8 x i8> [ <i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 0>, %[[DOTLOOPEXIT]] ], [ [[WIDE_MASKED_LOAD:%.*]], %[[VECTOR_BODY]] ]
+; M85-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = call <8 x i1> @llvm.get.active.lane.mask.v8i1.i32(i32 [[INDEX]], i32 [[TMP2]])
+; M85-NEXT:    [[TMP18:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i32 [[INDEX]]
+; M85-NEXT:    [[WIDE_MASKED_LOAD]] = call <8 x i8> @llvm.masked.load.v8i8.p0(ptr align 1 [[TMP18]], <8 x i1> [[ACTIVE_LANE_MASK]], <8 x i8> poison)
+; M85-NEXT:    [[TMP19:%.*]] = shufflevector <8 x i8> [[VECTOR_RECUR]], <8 x i8> [[WIDE_MASKED_LOAD]], <8 x i32> <i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14>
+; M85-NEXT:    [[TMP20:%.*]] = sub <8 x i8> [[WIDE_MASKED_LOAD]], [[TMP19]]
+; M85-NEXT:    [[TMP21:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i32 [[INDEX]]
+; M85-NEXT:    call void @llvm.masked.store.v8i8.p0(<8 x i8> [[TMP20]], ptr align 1 [[TMP21]], <8 x i1> [[ACTIVE_LANE_MASK]])
+; M85-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 8
+; M85-NEXT:    [[TMP22:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; M85-NEXT:    br i1 [[TMP22]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP0:![0-9]+]]
+; M85:       [[MIDDLE_BLOCK]]:
+; M85-NEXT:    br label %[[DOTLOOPEXIT1:.*]]
+; M85:       [[SCALAR_PH]]:
+; M85-NEXT:    br label %[[BB16:.*]]
+; M85:       [[DOTLOOPEXIT1]]:
 ; M85-NEXT:    br label %[[BB5]]
 ; M85:       [[BB5]]:
 ; M85-NEXT:    ret void
-; M85:       [[BB6]]:
-; M85-NEXT:    [[TMP7:%.*]] = phi i8 [ [[TMP10:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
-; M85-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
+; M85:       [[BB16]]:
+; M85-NEXT:    [[TMP7:%.*]] = phi i8 [ [[TMP10:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
+; M85-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
 ; M85-NEXT:    [[TMP9:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i32 [[TMP8]]
 ; M85-NEXT:    [[TMP10]] = load i8, ptr [[TMP9]], align 1
 ; M85-NEXT:    [[TMP11:%.*]] = sub i8 [[TMP10]], [[TMP7]]
@@ -48,7 +106,7 @@ define void @diff8(ptr %0, ptr %1, i32 %2) {
 ; M85-NEXT:    store i8 [[TMP11]], ptr [[TMP12]], align 1
 ; M85-NEXT:    [[TMP13]] = add nuw nsw i32 [[TMP8]], 1
 ; M85-NEXT:    [[TMP14:%.*]] = icmp eq i32 [[TMP13]], [[TMP2]]
-; M85-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT]], label %[[BB6]]
+; M85-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT1]], label %[[BB16]], !llvm.loop [[LOOP3:![0-9]+]]
 ;
   %4 = icmp sgt i32 %2, 0
   br i1 %4, label %6, label %5
@@ -71,17 +129,46 @@ define void @diff8(ptr %0, ptr %1, i32 %2) {
 define void @diff16(ptr %0, ptr %1, i32 %2) {
 ; M55-LABEL: define void @diff16(
 ; M55-SAME: ptr [[TMP0:%.*]], ptr [[TMP1:%.*]], i32 [[TMP2:%.*]]) #[[ATTR0]] {
+; M55-NEXT:    [[TMP6:%.*]] = ptrtoaddr ptr [[TMP1]] to i32
+; M55-NEXT:    [[TMP5:%.*]] = ptrtoaddr ptr [[TMP0]] to i32
 ; M55-NEXT:    [[TMP4:%.*]] = icmp sgt i32 [[TMP2]], 0
 ; M55-NEXT:    br i1 [[TMP4]], label %[[DOTPREHEADER:.*]], label %[[BB5:.*]]
 ; M55:       [[DOTPREHEADER]]:
 ; M55-NEXT:    br label %[[BB6:.*]]
-; M55:       [[DOTLOOPEXIT:.*]]:
+; M55:       [[BB6]]:
+; M55-NEXT:    [[TMP15:%.*]] = sub i32 [[TMP5]], [[TMP6]]
+; M55-NEXT:    [[TMP16:%.*]] = sub i32 [[TMP15]], 1
+; M55-NEXT:    [[DIFF_CHECK:%.*]] = icmp ult i32 [[TMP16]], 15
+; M55-NEXT:    br i1 [[DIFF_CHECK]], label %[[SCALAR_PH:.*]], label %[[DOTLOOPEXIT:.*]]
+; M55:       [[DOTLOOPEXIT]]:
+; M55-NEXT:    [[N_RND_UP:%.*]] = add i32 [[TMP2]], 7
+; M55-NEXT:    [[TMP17:%.*]] = and i32 [[N_RND_UP]], 7
+; M55-NEXT:    [[N_VEC:%.*]] = sub i32 [[N_RND_UP]], [[TMP17]]
+; M55-NEXT:    br label %[[VECTOR_BODY:.*]]
+; M55:       [[VECTOR_BODY]]:
+; M55-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[DOTLOOPEXIT]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; M55-NEXT:    [[VECTOR_RECUR:%.*]] = phi <8 x i16> [ <i16 poison, i16 poison, i16 poison, i16 poison, i16 poison, i16 poison, i16 poison, i16 0>, %[[DOTLOOPEXIT]] ], [ [[WIDE_MASKED_LOAD:%.*]], %[[VECTOR_BODY]] ]
+; M55-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = call <8 x i1> @llvm.get.active.lane.mask.v8i1.i32(i32 [[INDEX]], i32 [[TMP2]])
+; M55-NEXT:    [[TMP18:%.*]] = getelementptr inbounds nuw [2 x i8], ptr [[TMP1]], i32 [[INDEX]]
+; M55-NEXT:    [[WIDE_MASKED_LOAD]] = call <8 x i16> @llvm.masked.load.v8i16.p0(ptr align 2 [[TMP18]], <8 x i1> [[ACTIVE_LANE_MASK]], <8 x i16> poison)
+; M55-NEXT:    [[TMP19:%.*]] = shufflevector <8 x i16> [[VECTOR_RECUR]], <8 x i16> [[WIDE_MASKED_LOAD]], <8 x i32> <i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14>
+; M55-NEXT:    [[TMP20:%.*]] = sub <8 x i16> [[WIDE_MASKED_LOAD]], [[TMP19]]
+; M55-NEXT:    [[TMP21:%.*]] = getelementptr inbounds nuw [2 x i8], ptr [[TMP0]], i32 [[INDEX]]
+; M55-NEXT:    call void @llvm.masked.store.v8i16.p0(<8 x i16> [[TMP20]], ptr align 2 [[TMP21]], <8 x i1> [[ACTIVE_LANE_MASK]])
+; M55-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 8
+; M55-NEXT:    [[TMP22:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; M55-NEXT:    br i1 [[TMP22]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP4:![0-9]+]]
+; M55:       [[MIDDLE_BLOCK]]:
+; M55-NEXT:    br label %[[DOTLOOPEXIT1:.*]]
+; M55:       [[SCALAR_PH]]:
+; M55-NEXT:    br label %[[BB16:.*]]
+; M55:       [[DOTLOOPEXIT1]]:
 ; M55-NEXT:    br label %[[BB5]]
 ; M55:       [[BB5]]:
 ; M55-NEXT:    ret void
-; M55:       [[BB6]]:
-; M55-NEXT:    [[TMP7:%.*]] = phi i16 [ [[TMP10:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
-; M55-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
+; M55:       [[BB16]]:
+; M55-NEXT:    [[TMP7:%.*]] = phi i16 [ [[TMP10:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
+; M55-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
 ; M55-NEXT:    [[TMP9:%.*]] = getelementptr inbounds nuw [2 x i8], ptr [[TMP1]], i32 [[TMP8]]
 ; M55-NEXT:    [[TMP10]] = load i16, ptr [[TMP9]], align 2
 ; M55-NEXT:    [[TMP11:%.*]] = sub i16 [[TMP10]], [[TMP7]]
@@ -89,21 +176,50 @@ define void @diff16(ptr %0, ptr %1, i32 %2) {
 ; M55-NEXT:    store i16 [[TMP11]], ptr [[TMP12]], align 2
 ; M55-NEXT:    [[TMP13]] = add nuw nsw i32 [[TMP8]], 1
 ; M55-NEXT:    [[TMP14:%.*]] = icmp eq i32 [[TMP13]], [[TMP2]]
-; M55-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT]], label %[[BB6]]
+; M55-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT1]], label %[[BB16]], !llvm.loop [[LOOP5:![0-9]+]]
 ;
 ; M85-LABEL: define void @diff16(
 ; M85-SAME: ptr [[TMP0:%.*]], ptr [[TMP1:%.*]], i32 [[TMP2:%.*]]) #[[ATTR0]] {
+; M85-NEXT:    [[TMP6:%.*]] = ptrtoaddr ptr [[TMP1]] to i32
+; M85-NEXT:    [[TMP5:%.*]] = ptrtoaddr ptr [[TMP0]] to i32
 ; M85-NEXT:    [[TMP4:%.*]] = icmp sgt i32 [[TMP2]], 0
 ; M85-NEXT:    br i1 [[TMP4]], label %[[DOTPREHEADER:.*]], label %[[BB5:.*]]
 ; M85:       [[DOTPREHEADER]]:
 ; M85-NEXT:    br label %[[BB6:.*]]
-; M85:       [[DOTLOOPEXIT:.*]]:
+; M85:       [[BB6]]:
+; M85-NEXT:    [[TMP15:%.*]] = sub i32 [[TMP5]], [[TMP6]]
+; M85-NEXT:    [[TMP16:%.*]] = sub i32 [[TMP15]], 1
+; M85-NEXT:    [[DIFF_CHECK:%.*]] = icmp ult i32 [[TMP16]], 15
+; M85-NEXT:    br i1 [[DIFF_CHECK]], label %[[SCALAR_PH:.*]], label %[[DOTLOOPEXIT:.*]]
+; M85:       [[DOTLOOPEXIT]]:
+; M85-NEXT:    [[N_RND_UP:%.*]] = add i32 [[TMP2]], 7
+; M85-NEXT:    [[TMP17:%.*]] = and i32 [[N_RND_UP]], 7
+; M85-NEXT:    [[N_VEC:%.*]] = sub i32 [[N_RND_UP]], [[TMP17]]
+; M85-NEXT:    br label %[[VECTOR_BODY:.*]]
+; M85:       [[VECTOR_BODY]]:
+; M85-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[DOTLOOPEXIT]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; M85-NEXT:    [[VECTOR_RECUR:%.*]] = phi <8 x i16> [ <i16 poison, i16 poison, i16 poison, i16 poison, i16 poison, i16 poison, i16 poison, i16 0>, %[[DOTLOOPEXIT]] ], [ [[WIDE_MASKED_LOAD:%.*]], %[[VECTOR_BODY]] ]
+; M85-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = call <8 x i1> @llvm.get.active.lane.mask.v8i1.i32(i32 [[INDEX]], i32 [[TMP2]])
+; M85-NEXT:    [[TMP18:%.*]] = getelementptr inbounds nuw [2 x i8], ptr [[TMP1]], i32 [[INDEX]]
+; M85-NEXT:    [[WIDE_MASKED_LOAD]] = call <8 x i16> @llvm.masked.load.v8i16.p0(ptr align 2 [[TMP18]], <8 x i1> [[ACTIVE_LANE_MASK]], <8 x i16> poison)
+; M85-NEXT:    [[TMP19:%.*]] = shufflevector <8 x i16> [[VECTOR_RECUR]], <8 x i16> [[WIDE_MASKED_LOAD]], <8 x i32> <i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14>
+; M85-NEXT:    [[TMP20:%.*]] = sub <8 x i16> [[WIDE_MASKED_LOAD]], [[TMP19]]
+; M85-NEXT:    [[TMP21:%.*]] = getelementptr inbounds nuw [2 x i8], ptr [[TMP0]], i32 [[INDEX]]
+; M85-NEXT:    call void @llvm.masked.store.v8i16.p0(<8 x i16> [[TMP20]], ptr align 2 [[TMP21]], <8 x i1> [[ACTIVE_LANE_MASK]])
+; M85-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 8
+; M85-NEXT:    [[TMP22:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; M85-NEXT:    br i1 [[TMP22]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP4:![0-9]+]]
+; M85:       [[MIDDLE_BLOCK]]:
+; M85-NEXT:    br label %[[DOTLOOPEXIT1:.*]]
+; M85:       [[SCALAR_PH]]:
+; M85-NEXT:    br label %[[BB16:.*]]
+; M85:       [[DOTLOOPEXIT1]]:
 ; M85-NEXT:    br label %[[BB5]]
 ; M85:       [[BB5]]:
 ; M85-NEXT:    ret void
-; M85:       [[BB6]]:
-; M85-NEXT:    [[TMP7:%.*]] = phi i16 [ [[TMP10:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
-; M85-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
+; M85:       [[BB16]]:
+; M85-NEXT:    [[TMP7:%.*]] = phi i16 [ [[TMP10:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
+; M85-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
 ; M85-NEXT:    [[TMP9:%.*]] = getelementptr inbounds nuw [2 x i8], ptr [[TMP1]], i32 [[TMP8]]
 ; M85-NEXT:    [[TMP10]] = load i16, ptr [[TMP9]], align 2
 ; M85-NEXT:    [[TMP11:%.*]] = sub i16 [[TMP10]], [[TMP7]]
@@ -111,7 +227,7 @@ define void @diff16(ptr %0, ptr %1, i32 %2) {
 ; M85-NEXT:    store i16 [[TMP11]], ptr [[TMP12]], align 2
 ; M85-NEXT:    [[TMP13]] = add nuw nsw i32 [[TMP8]], 1
 ; M85-NEXT:    [[TMP14:%.*]] = icmp eq i32 [[TMP13]], [[TMP2]]
-; M85-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT]], label %[[BB6]]
+; M85-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT1]], label %[[BB16]], !llvm.loop [[LOOP5:![0-9]+]]
 ;
   %4 = icmp sgt i32 %2, 0
   br i1 %4, label %6, label %5
@@ -134,17 +250,46 @@ define void @diff16(ptr %0, ptr %1, i32 %2) {
 define void @diff32(ptr %0, ptr %1, i32 %2) {
 ; M55-LABEL: define void @diff32(
 ; M55-SAME: ptr [[TMP0:%.*]], ptr [[TMP1:%.*]], i32 [[TMP2:%.*]]) #[[ATTR0]] {
+; M55-NEXT:    [[TMP6:%.*]] = ptrtoaddr ptr [[TMP1]] to i32
+; M55-NEXT:    [[TMP5:%.*]] = ptrtoaddr ptr [[TMP0]] to i32
 ; M55-NEXT:    [[TMP4:%.*]] = icmp sgt i32 [[TMP2]], 0
 ; M55-NEXT:    br i1 [[TMP4]], label %[[DOTPREHEADER:.*]], label %[[BB5:.*]]
 ; M55:       [[DOTPREHEADER]]:
 ; M55-NEXT:    br label %[[BB6:.*]]
-; M55:       [[DOTLOOPEXIT:.*]]:
+; M55:       [[BB6]]:
+; M55-NEXT:    [[TMP15:%.*]] = sub i32 [[TMP5]], [[TMP6]]
+; M55-NEXT:    [[TMP16:%.*]] = sub i32 [[TMP15]], 1
+; M55-NEXT:    [[DIFF_CHECK:%.*]] = icmp ult i32 [[TMP16]], 15
+; M55-NEXT:    br i1 [[DIFF_CHECK]], label %[[SCALAR_PH:.*]], label %[[DOTLOOPEXIT:.*]]
+; M55:       [[DOTLOOPEXIT]]:
+; M55-NEXT:    [[N_RND_UP:%.*]] = add i32 [[TMP2]], 3
+; M55-NEXT:    [[TMP17:%.*]] = and i32 [[N_RND_UP]], 3
+; M55-NEXT:    [[N_VEC:%.*]] = sub i32 [[N_RND_UP]], [[TMP17]]
+; M55-NEXT:    br label %[[VECTOR_BODY:.*]]
+; M55:       [[VECTOR_BODY]]:
+; M55-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[DOTLOOPEXIT]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; M55-NEXT:    [[VECTOR_RECUR:%.*]] = phi <4 x i32> [ <i32 poison, i32 poison, i32 poison, i32 0>, %[[DOTLOOPEXIT]] ], [ [[WIDE_MASKED_LOAD:%.*]], %[[VECTOR_BODY]] ]
+; M55-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = call <4 x i1> @llvm.get.active.lane.mask.v4i1.i32(i32 [[INDEX]], i32 [[TMP2]])
+; M55-NEXT:    [[TMP18:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP1]], i32 [[INDEX]]
+; M55-NEXT:    [[WIDE_MASKED_LOAD]] = call <4 x i32> @llvm.masked.load.v4i32.p0(ptr align 4 [[TMP18]], <4 x i1> [[ACTIVE_LANE_MASK]], <4 x i32> poison)
+; M55-NEXT:    [[TMP19:%.*]] = shufflevector <4 x i32> [[VECTOR_RECUR]], <4 x i32> [[WIDE_MASKED_LOAD]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
+; M55-NEXT:    [[TMP20:%.*]] = sub nsw <4 x i32> [[WIDE_MASKED_LOAD]], [[TMP19]]
+; M55-NEXT:    [[TMP21:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP0]], i32 [[INDEX]]
+; M55-NEXT:    call void @llvm.masked.store.v4i32.p0(<4 x i32> [[TMP20]], ptr align 4 [[TMP21]], <4 x i1> [[ACTIVE_LANE_MASK]])
+; M55-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
+; M55-NEXT:    [[TMP22:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; M55-NEXT:    br i1 [[TMP22]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP6:![0-9]+]]
+; M55:       [[MIDDLE_BLOCK]]:
+; M55-NEXT:    br label %[[DOTLOOPEXIT1:.*]]
+; M55:       [[SCALAR_PH]]:
+; M55-NEXT:    br label %[[BB16:.*]]
+; M55:       [[DOTLOOPEXIT1]]:
 ; M55-NEXT:    br label %[[BB5]]
 ; M55:       [[BB5]]:
 ; M55-NEXT:    ret void
-; M55:       [[BB6]]:
-; M55-NEXT:    [[TMP7:%.*]] = phi i32 [ [[TMP10:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
-; M55-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
+; M55:       [[BB16]]:
+; M55-NEXT:    [[TMP7:%.*]] = phi i32 [ [[TMP10:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
+; M55-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
 ; M55-NEXT:    [[TMP9:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP1]], i32 [[TMP8]]
 ; M55-NEXT:    [[TMP10]] = load i32, ptr [[TMP9]], align 4
 ; M55-NEXT:    [[TMP11:%.*]] = sub nsw i32 [[TMP10]], [[TMP7]]
@@ -152,21 +297,50 @@ define void @diff32(ptr %0, ptr %1, i32 %2) {
 ; M55-NEXT:    store i32 [[TMP11]], ptr [[TMP12]], align 4
 ; M55-NEXT:    [[TMP13]] = add nuw nsw i32 [[TMP8]], 1
 ; M55-NEXT:    [[TMP14:%.*]] = icmp eq i32 [[TMP13]], [[TMP2]]
-; M55-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT]], label %[[BB6]]
+; M55-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT1]], label %[[BB16]], !llvm.loop [[LOOP7:![0-9]+]]
 ;
 ; M85-LABEL: define void @diff32(
 ; M85-SAME: ptr [[TMP0:%.*]], ptr [[TMP1:%.*]], i32 [[TMP2:%.*]]) #[[ATTR0]] {
+; M85-NEXT:    [[TMP6:%.*]] = ptrtoaddr ptr [[TMP1]] to i32
+; M85-NEXT:    [[TMP5:%.*]] = ptrtoaddr ptr [[TMP0]] to i32
 ; M85-NEXT:    [[TMP4:%.*]] = icmp sgt i32 [[TMP2]], 0
 ; M85-NEXT:    br i1 [[TMP4]], label %[[DOTPREHEADER:.*]], label %[[BB5:.*]]
 ; M85:       [[DOTPREHEADER]]:
 ; M85-NEXT:    br label %[[BB6:.*]]
-; M85:       [[DOTLOOPEXIT:.*]]:
+; M85:       [[BB6]]:
+; M85-NEXT:    [[TMP15:%.*]] = sub i32 [[TMP5]], [[TMP6]]
+; M85-NEXT:    [[TMP16:%.*]] = sub i32 [[TMP15]], 1
+; M85-NEXT:    [[DIFF_CHECK:%.*]] = icmp ult i32 [[TMP16]], 15
+; M85-NEXT:    br i1 [[DIFF_CHECK]], label %[[SCALAR_PH:.*]], label %[[DOTLOOPEXIT:.*]]
+; M85:       [[DOTLOOPEXIT]]:
+; M85-NEXT:    [[N_RND_UP:%.*]] = add i32 [[TMP2]], 3
+; M85-NEXT:    [[TMP17:%.*]] = and i32 [[N_RND_UP]], 3
+; M85-NEXT:    [[N_VEC:%.*]] = sub i32 [[N_RND_UP]], [[TMP17]]
+; M85-NEXT:    br label %[[VECTOR_BODY:.*]]
+; M85:       [[VECTOR_BODY]]:
+; M85-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[DOTLOOPEXIT]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; M85-NEXT:    [[VECTOR_RECUR:%.*]] = phi <4 x i32> [ <i32 poison, i32 poison, i32 poison, i32 0>, %[[DOTLOOPEXIT]] ], [ [[WIDE_MASKED_LOAD:%.*]], %[[VECTOR_BODY]] ]
+; M85-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = call <4 x i1> @llvm.get.active.lane.mask.v4i1.i32(i32 [[INDEX]], i32 [[TMP2]])
+; M85-NEXT:    [[TMP18:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP1]], i32 [[INDEX]]
+; M85-NEXT:    [[WIDE_MASKED_LOAD]] = call <4 x i32> @llvm.masked.load.v4i32.p0(ptr align 4 [[TMP18]], <4 x i1> [[ACTIVE_LANE_MASK]], <4 x i32> poison)
+; M85-NEXT:    [[TMP19:%.*]] = shufflevector <4 x i32> [[VECTOR_RECUR]], <4 x i32> [[WIDE_MASKED_LOAD]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
+; M85-NEXT:    [[TMP20:%.*]] = sub nsw <4 x i32> [[WIDE_MASKED_LOAD]], [[TMP19]]
+; M85-NEXT:    [[TMP21:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP0]], i32 [[INDEX]]
+; M85-NEXT:    call void @llvm.masked.store.v4i32.p0(<4 x i32> [[TMP20]], ptr align 4 [[TMP21]], <4 x i1> [[ACTIVE_LANE_MASK]])
+; M85-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
+; M85-NEXT:    [[TMP22:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; M85-NEXT:    br i1 [[TMP22]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP6:![0-9]+]]
+; M85:       [[MIDDLE_BLOCK]]:
+; M85-NEXT:    br label %[[DOTLOOPEXIT1:.*]]
+; M85:       [[SCALAR_PH]]:
+; M85-NEXT:    br label %[[BB16:.*]]
+; M85:       [[DOTLOOPEXIT1]]:
 ; M85-NEXT:    br label %[[BB5]]
 ; M85:       [[BB5]]:
 ; M85-NEXT:    ret void
-; M85:       [[BB6]]:
-; M85-NEXT:    [[TMP7:%.*]] = phi i32 [ [[TMP10:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
-; M85-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
+; M85:       [[BB16]]:
+; M85-NEXT:    [[TMP7:%.*]] = phi i32 [ [[TMP10:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
+; M85-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP13:%.*]], %[[BB16]] ], [ 0, %[[SCALAR_PH]] ]
 ; M85-NEXT:    [[TMP9:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP1]], i32 [[TMP8]]
 ; M85-NEXT:    [[TMP10]] = load i32, ptr [[TMP9]], align 4
 ; M85-NEXT:    [[TMP11:%.*]] = sub nsw i32 [[TMP10]], [[TMP7]]
@@ -174,7 +348,7 @@ define void @diff32(ptr %0, ptr %1, i32 %2) {
 ; M85-NEXT:    store i32 [[TMP11]], ptr [[TMP12]], align 4
 ; M85-NEXT:    [[TMP13]] = add nuw nsw i32 [[TMP8]], 1
 ; M85-NEXT:    [[TMP14:%.*]] = icmp eq i32 [[TMP13]], [[TMP2]]
-; M85-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT]], label %[[BB6]]
+; M85-NEXT:    br i1 [[TMP14]], label %[[DOTLOOPEXIT1]], label %[[BB16]], !llvm.loop [[LOOP7:![0-9]+]]
 ;
   %4 = icmp sgt i32 %2, 0
   br i1 %4, label %6, label %5
@@ -197,17 +371,54 @@ define void @diff32(ptr %0, ptr %1, i32 %2) {
 define void @avg2_u8(ptr %0, ptr %1, i32 %2) {
 ; M55-LABEL: define void @avg2_u8(
 ; M55-SAME: ptr [[TMP0:%.*]], ptr [[TMP1:%.*]], i32 [[TMP2:%.*]]) #[[ATTR0]] {
+; M55-NEXT:    [[TMP6:%.*]] = ptrtoaddr ptr [[TMP1]] to i32
+; M55-NEXT:    [[TMP5:%.*]] = ptrtoaddr ptr [[TMP0]] to i32
 ; M55-NEXT:    [[TMP4:%.*]] = icmp sgt i32 [[TMP2]], 0
 ; M55-NEXT:    br i1 [[TMP4]], label %[[DOTPREHEADER:.*]], label %[[BB5:.*]]
 ; M55:       [[DOTPREHEADER]]:
+; M55-NEXT:    [[MIN_ITERS_CHECK:%.*]] = icmp ult i32 [[TMP2]], 8
+; M55-NEXT:    br i1 [[MIN_ITERS_CHECK]], label %[[SCALAR_PH:.*]], label %[[VECTOR_MEMCHECK:.*]]
+; M55:       [[VECTOR_MEMCHECK]]:
+; M55-NEXT:    [[TMP20:%.*]] = sub i32 [[TMP5]], [[TMP6]]
+; M55-NEXT:    [[TMP21:%.*]] = sub i32 [[TMP20]], 1
+; M55-NEXT:    [[DIFF_CHECK:%.*]] = icmp ult i32 [[TMP21]], 7
+; M55-NEXT:    br i1 [[DIFF_CHECK]], label %[[SCALAR_PH]], label %[[VECTOR_PH:.*]]
+; M55:       [[VECTOR_PH]]:
+; M55-NEXT:    [[TMP22:%.*]] = and i32 [[TMP2]], 7
+; M55-NEXT:    [[N_VEC:%.*]] = sub i32 [[TMP2]], [[TMP22]]
 ; M55-NEXT:    br label %[[BB6:.*]]
-; M55:       [[DOTLOOPEXIT:.*]]:
+; M55:       [[BB6]]:
+; M55-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[BB6]] ]
+; M55-NEXT:    [[VECTOR_RECUR:%.*]] = phi <8 x i8> [ <i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 0>, %[[VECTOR_PH]] ], [ [[WIDE_LOAD:%.*]], %[[BB6]] ]
+; M55-NEXT:    [[TMP23:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i32 [[INDEX]]
+; M55-NEXT:    [[WIDE_LOAD]] = load <8 x i8>, ptr [[TMP23]], align 1
+; M55-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[VECTOR_RECUR]], <8 x i8> [[WIDE_LOAD]], <8 x i32> <i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14>
+; M55-NEXT:    [[TMP25:%.*]] = zext <8 x i8> [[WIDE_LOAD]] to <8 x i16>
+; M55-NEXT:    [[TMP26:%.*]] = zext <8 x i8> [[TMP24]] to <8 x i16>
+; M55-NEXT:    [[TMP27:%.*]] = add nuw nsw <8 x i16> [[TMP26]], splat (i16 1)
+; M55-NEXT:    [[TMP28:%.*]] = add nuw nsw <8 x i16> [[TMP27]], [[TMP25]]
+; M55-NEXT:    [[TMP29:%.*]] = lshr <8 x i16> [[TMP28]], splat (i16 1)
+; M55-NEXT:    [[TMP30:%.*]] = trunc nuw <8 x i16> [[TMP29]] to <8 x i8>
+; M55-NEXT:    [[TMP31:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i32 [[INDEX]]
+; M55-NEXT:    store <8 x i8> [[TMP30]], ptr [[TMP31]], align 1
+; M55-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 8
+; M55-NEXT:    [[TMP32:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; M55-NEXT:    br i1 [[TMP32]], label %[[DOTLOOPEXIT:.*]], label %[[BB6]], !llvm.loop [[LOOP8:![0-9]+]]
+; M55:       [[DOTLOOPEXIT]]:
+; M55-NEXT:    [[VECTOR_RECUR_EXTRACT:%.*]] = extractelement <8 x i8> [[WIDE_LOAD]], i64 7
+; M55-NEXT:    [[CMP_N:%.*]] = icmp eq i32 [[TMP2]], [[N_VEC]]
+; M55-NEXT:    br i1 [[CMP_N]], label %[[DOTLOOPEXIT1:.*]], label %[[SCALAR_PH]]
+; M55:       [[SCALAR_PH]]:
+; M55-NEXT:    [[SCALAR_RECUR_INIT:%.*]] = phi i8 [ [[VECTOR_RECUR_EXTRACT]], %[[DOTLOOPEXIT]] ], [ 0, %[[DOTPREHEADER]] ], [ 0, %[[VECTOR_MEMCHECK]] ]
+; M55-NEXT:    [[BC_RESUME_VAL:%.*]] = phi i32 [ [[N_VEC]], %[[DOTLOOPEXIT]] ], [ 0, %[[DOTPREHEADER]] ], [ 0, %[[VECTOR_MEMCHECK]] ]
+; M55-NEXT:    br label %[[BB21:.*]]
+; M55:       [[DOTLOOPEXIT1]]:
 ; M55-NEXT:    br label %[[BB5]]
 ; M55:       [[BB5]]:
 ; M55-NEXT:    ret void
-; M55:       [[BB6]]:
-; M55-NEXT:    [[TMP7:%.*]] = phi i8 [ [[TMP10:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
-; M55-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP18:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
+; M55:       [[BB21]]:
+; M55-NEXT:    [[TMP7:%.*]] = phi i8 [ [[TMP10:%.*]], %[[BB21]] ], [ [[SCALAR_RECUR_INIT]], %[[SCALAR_PH]] ]
+; M55-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP18:%.*]], %[[BB21]] ], [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ]
 ; M55-NEXT:    [[TMP9:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i32 [[TMP8]]
 ; M55-NEXT:    [[TMP10]] = load i8, ptr [[TMP9]], align 1
 ; M55-NEXT:    [[TMP11:%.*]] = zext i8 [[TMP10]] to i16
@@ -220,21 +431,58 @@ define void @avg2_u8(ptr %0, ptr %1, i32 %2) {
 ; M55-NEXT:    store i8 [[TMP16]], ptr [[TMP17]], align 1
 ; M55-NEXT:    [[TMP18]] = add nuw nsw i32 [[TMP8]], 1
 ; M55-NEXT:    [[TMP19:%.*]] = icmp eq i32 [[TMP18]], [[TMP2]]
-; M55-NEXT:    br i1 [[TMP19]], label %[[DOTLOOPEXIT]], label %[[BB6]]
+; M55-NEXT:    br i1 [[TMP19]], label %[[DOTLOOPEXIT1]], label %[[BB21]], !llvm.loop [[LOOP9:![0-9]+]]
 ;
 ; M85-LABEL: define void @avg2_u8(
 ; M85-SAME: ptr [[TMP0:%.*]], ptr [[TMP1:%.*]], i32 [[TMP2:%.*]]) #[[ATTR0]] {
+; M85-NEXT:    [[TMP6:%.*]] = ptrtoaddr ptr [[TMP1]] to i32
+; M85-NEXT:    [[TMP5:%.*]] = ptrtoaddr ptr [[TMP0]] to i32
 ; M85-NEXT:    [[TMP4:%.*]] = icmp sgt i32 [[TMP2]], 0
 ; M85-NEXT:    br i1 [[TMP4]], label %[[DOTPREHEADER:.*]], label %[[BB5:.*]]
 ; M85:       [[DOTPREHEADER]]:
+; M85-NEXT:    [[MIN_ITERS_CHECK:%.*]] = icmp ult i32 [[TMP2]], 8
+; M85-NEXT:    br i1 [[MIN_ITERS_CHECK]], label %[[SCALAR_PH:.*]], label %[[VECTOR_MEMCHECK:.*]]
+; M85:       [[VECTOR_MEMCHECK]]:
+; M85-NEXT:    [[TMP20:%.*]] = sub i32 [[TMP5]], [[TMP6]]
+; M85-NEXT:    [[TMP21:%.*]] = sub i32 [[TMP20]], 1
+; M85-NEXT:    [[DIFF_CHECK:%.*]] = icmp ult i32 [[TMP21]], 7
+; M85-NEXT:    br i1 [[DIFF_CHECK]], label %[[SCALAR_PH]], label %[[VECTOR_PH:.*]]
+; M85:       [[VECTOR_PH]]:
+; M85-NEXT:    [[TMP22:%.*]] = and i32 [[TMP2]], 7
+; M85-NEXT:    [[N_VEC:%.*]] = sub i32 [[TMP2]], [[TMP22]]
 ; M85-NEXT:    br label %[[BB6:.*]]
-; M85:       [[DOTLOOPEXIT:.*]]:
+; M85:       [[BB6]]:
+; M85-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[BB6]] ]
+; M85-NEXT:    [[VECTOR_RECUR:%.*]] = phi <8 x i8> [ <i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 poison, i8 0>, %[[VECTOR_PH]] ], [ [[WIDE_LOAD:%.*]], %[[BB6]] ]
+; M85-NEXT:    [[TMP23:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i32 [[INDEX]]
+; M85-NEXT:    [[WIDE_LOAD]] = load <8 x i8>, ptr [[TMP23]], align 1
+; M85-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[VECTOR_RECUR]], <8 x i8> [[WIDE_LOAD]], <8 x i32> <i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14>
+; M85-NEXT:    [[TMP25:%.*]] = zext <8 x i8> [[WIDE_LOAD]] to <8 x i16>
+; M85-NEXT:    [[TMP26:%.*]] = zext <8 x i8> [[TMP24]] to <8 x i16>
+; M85-NEXT:    [[TMP27:%.*]] = add nuw nsw <8 x i16> [[TMP26]], splat (i16 1)
+; M85-NEXT:    [[TMP28:%.*]] = add nuw nsw <8 x i16> [[TMP27]], [[TMP25]]
+; M85-NEXT:    [[TMP29:%.*]] = lshr <8 x i16> [[TMP28]], splat (i16 1)
+; M85-NEXT:    [[TMP30:%.*]] = trunc nuw <8 x i16> [[TMP29]] to <8 x i8>
+; M85-NEXT:    [[TMP31:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i32 [[INDEX]]
+; M85-NEXT:    store <8 x i8> [[TMP30]], ptr [[TMP31]], align 1
+; M85-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 8
+; M85-NEXT:    [[TMP32:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; M85-NEXT:    br i1 [[TMP32]], label %[[DOTLOOPEXIT:.*]], label %[[BB6]], !llvm.loop [[LOOP8:![0-9]+]]
+; M85:       [[DOTLOOPEXIT]]:
+; M85-NEXT:    [[VECTOR_RECUR_EXTRACT:%.*]] = extractelement <8 x i8> [[WIDE_LOAD]], i64 7
+; M85-NEXT:    [[CMP_N:%.*]] = icmp eq i32 [[TMP2]], [[N_VEC]]
+; M85-NEXT:    br i1 [[CMP_N]], label %[[DOTLOOPEXIT1:.*]], label %[[SCALAR_PH]]
+; M85:       [[SCALAR_PH]]:
+; M85-NEXT:    [[SCALAR_RECUR_INIT:%.*]] = phi i8 [ [[VECTOR_RECUR_EXTRACT]], %[[DOTLOOPEXIT]] ], [ 0, %[[DOTPREHEADER]] ], [ 0, %[[VECTOR_MEMCHECK]] ]
+; M85-NEXT:    [[BC_RESUME_VAL:%.*]] = phi i32 [ [[N_VEC]], %[[DOTLOOPEXIT]] ], [ 0, %[[DOTPREHEADER]] ], [ 0, %[[VECTOR_MEMCHECK]] ]
+; M85-NEXT:    br label %[[BB21:.*]]
+; M85:       [[DOTLOOPEXIT1]]:
 ; M85-NEXT:    br label %[[BB5]]
 ; M85:       [[BB5]]:
 ; M85-NEXT:    ret void
-; M85:       [[BB6]]:
-; M85-NEXT:    [[TMP7:%.*]] = phi i8 [ [[TMP10:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
-; M85-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP18:%.*]], %[[BB6]] ], [ 0, %[[DOTPREHEADER]] ]
+; M85:       [[BB21]]:
+; M85-NEXT:    [[TMP7:%.*]] = phi i8 [ [[TMP10:%.*]], %[[BB21]] ], [ [[SCALAR_RECUR_INIT]], %[[SCALAR_PH]] ]
+; M85-NEXT:    [[TMP8:%.*]] = phi i32 [ [[TMP18:%.*]], %[[BB21]] ], [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ]
 ; M85-NEXT:    [[TMP9:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i32 [[TMP8]]
 ; M85-NEXT:    [[TMP10]] = load i8, ptr [[TMP9]], align 1
 ; M85-NEXT:    [[TMP11:%.*]] = zext i8 [[TMP10]] to i16
@@ -247,7 +495,7 @@ define void @avg2_u8(ptr %0, ptr %1, i32 %2) {
 ; M85-NEXT:    store i8 [[TMP16]], ptr [[TMP17]], align 1
 ; M85-NEXT:    [[TMP18]] = add nuw nsw i32 [[TMP8]], 1
 ; M85-NEXT:    [[TMP19:%.*]] = icmp eq i32 [[TMP18]], [[TMP2]]
-; M85-NEXT:    br i1 [[TMP19]], label %[[DOTLOOPEXIT]], label %[[BB6]]
+; M85-NEXT:    br i1 [[TMP19]], label %[[DOTLOOPEXIT1]], label %[[BB21]], !llvm.loop [[LOOP9:![0-9]+]]
 ;
   %4 = icmp sgt i32 %2, 0
   br i1 %4, label %6, label %5
@@ -272,3 +520,26 @@ define void @avg2_u8(ptr %0, ptr %1, i32 %2) {
   %19 = icmp eq i32 %18, %2
   br i1 %19, label %5, label %6
 }
+;.
+; M55: [[LOOP0]] = distinct !{[[LOOP0]], [[META1:![0-9]+]], [[META2:![0-9]+]]}
+; M55: [[META1]] = !{!"llvm.loop.isvectorized", i32 1}
+; M55: [[META2]] = !{!"llvm.loop.unroll.runtime.disable"}
+; M55: [[LOOP3]] = distinct !{[[LOOP3]], [[META1]]}
+; M55: [[LOOP4]] = distinct !{[[LOOP4]], [[META1]], [[META2]]}
+; M55: [[LOOP5]] = distinct !{[[LOOP5]], [[META1]]}
+; M55: [[LOOP6]] = distinct !{[[LOOP6]], [[META1]], [[META2]]}
+; M55: [[LOOP7]] = distinct !{[[LOOP7]], [[META1]]}
+; M55: [[LOOP8]] = distinct !{[[LOOP8]], [[META1]], [[META2]]}
+; M55: [[LOOP9]] = distinct !{[[LOOP9]], [[META1]]}
+;.
+; M85: [[LOOP0]] = distinct !{[[LOOP0]], [[META1:![0-9]+]], [[META2:![0-9]+]]}
+; M85: [[META1]] = !{!"llvm.loop.isvectorized", i32 1}
+; M85: [[META2]] = !{!"llvm.loop.unroll.runtime.disable"}
+; M85: [[LOOP3]] = distinct !{[[LOOP3]], [[META1]]}
+; M85: [[LOOP4]] = distinct !{[[LOOP4]], [[META1]], [[META2]]}
+; M85: [[LOOP5]] = distinct !{[[LOOP5]], [[META1]]}
+; M85: [[LOOP6]] = distinct !{[[LOOP6]], [[META1]], [[META2]]}
+; M85: [[LOOP7]] = distinct !{[[LOOP7]], [[META1]]}
+; M85: [[LOOP8]] = distinct !{[[LOOP8]], [[META1]], [[META2]]}
+; M85: [[LOOP9]] = distinct !{[[LOOP9]], [[META1]]}
+;.

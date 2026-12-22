@@ -1359,6 +1359,33 @@ InstructionCost ARMTTIImpl::getShuffleCost(
         return LT.first * Entry->Cost * ST->getMVEVectorCostFactor(CostKind);
     }
 
+    // MVE has no VEXT, so a splice of two vectors is built from lane moves:
+    // VMOV of 32-bit lanes, VMOVX/VINS pairs of 16-bit lanes with MVE float
+    // (two core-register moves without), and two core-register moves per
+    // 8-bit lane. Vectors with a number of elements that isn't a power of
+    // two are widened instead.
+    auto *FixedSrcTy = dyn_cast<FixedVectorType>(SrcTy);
+    if (Kind == TTI::SK_Splice && FixedSrcTy &&
+        isPowerOf2_32(FixedSrcTy->getNumElements())) {
+      std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(SrcTy);
+      if (LT.second.isVector() && LT.second.getSizeInBits() == 128) {
+        unsigned Moves = 0;
+        switch (LT.second.getScalarSizeInBits()) {
+        case 32:
+          Moves = 4;
+          break;
+        case 16:
+          Moves = ST->hasMVEFloatOps() ? 8 : 16;
+          break;
+        case 8:
+          Moves = 32;
+          break;
+        }
+        if (Moves)
+          return LT.first * Moves * ST->getMVEVectorCostFactor(CostKind);
+      }
+    }
+
     if (!Mask.empty()) {
       std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(SrcTy);
       // Check for LD2/LD4 instructions, which are represented in llvm IR as

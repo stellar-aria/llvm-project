@@ -12,14 +12,14 @@ target triple = "thumbv8.1m.main-unknown-none-eabihf"
 define void @spills_not_profitable(ptr %in1, ptr %in2, ptr %out, i32 %n) {
 ; CHECK-NOPRESSURE-LABEL: 'spills_not_profitable'
 ; CHECK-NOPRESSURE:  Cost for VF 2: 394 (Estimated cost per lane: 197)
-; CHECK-NOPRESSURE:  Cost for VF 4: 338 (Estimated cost per lane: 84.5)
+; CHECK-NOPRESSURE:  Cost for VF 4: 298 (Estimated cost per lane: 74.5)
 ; CHECK-NOPRESSURE:  LV: Selecting VF: 4.
 ;
 ; CHECK-PRESSURE-LABEL: 'spills_not_profitable'
 ; CHECK-PRESSURE:  LV(REG): Cost of 50 from 25 spills of Generic::VectorRC
 ; CHECK-PRESSURE:  Cost for VF 2: 444 (Estimated cost per lane: 222)
 ; CHECK-PRESSURE:  LV(REG): Cost of 50 from 25 spills of Generic::VectorRC
-; CHECK-PRESSURE:  Cost for VF 4: 388 (Estimated cost per lane: 97)
+; CHECK-PRESSURE:  Cost for VF 4: 348 (Estimated cost per lane: 87)
 ; CHECK-PRESSURE:  LV: Selecting VF: 1.
 ;
 entry:
