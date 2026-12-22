@@ -562,17 +562,12 @@ entry:
 define <16 x i8> @uqxtn_i32_i8(<16 x i32> %0) {
 ; CHECK-LABEL: uqxtn_i32_i8:
 ; CHECK:       @ %bb.0: @ %entry
-; CHECK-NEXT:    vmov.i32 q8, #0xff
-; CHECK-NEXT:    vmin.u32 q9, q0, q8
-; CHECK-NEXT:    vmin.u32 q10, q1, q8
-; CHECK-NEXT:    vmin.u32 q11, q2, q8
-; CHECK-NEXT:    vmin.u32 q8, q3, q8
-; CHECK-NEXT:    vmovn.i32 d18, q9
-; CHECK-NEXT:    vmovn.i32 d19, q10
-; CHECK-NEXT:    vmovn.i32 d20, q11
-; CHECK-NEXT:    vmovn.i32 d21, q8
-; CHECK-NEXT:    vmovn.i16 d0, q9
-; CHECK-NEXT:    vmovn.i16 d1, q10
+; CHECK-NEXT:    vqmovn.u32 d16, q0
+; CHECK-NEXT:    vqmovn.u32 d18, q2
+; CHECK-NEXT:    vqmovn.u32 d17, q1
+; CHECK-NEXT:    vqmovn.u32 d19, q3
+; CHECK-NEXT:    vqmovn.u16 d0, q8
+; CHECK-NEXT:    vqmovn.u16 d1, q9
 ; CHECK-NEXT:    bx lr
 entry:
   %1 = tail call <16 x i32> @llvm.umin.v16i32(<16 x i32> %0, <16 x i32> splat (i32 255))

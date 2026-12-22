@@ -826,7 +826,9 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
     }
 
     setTargetDAGCombine({ISD::SHL, ISD::SRL, ISD::SRA, ISD::FP_TO_SINT,
-                         ISD::FP_TO_UINT, ISD::FMUL, ISD::LOAD});
+                         ISD::FP_TO_UINT, ISD::FMUL, ISD::LOAD, ISD::TRUNCATE,
+                         ISD::TRUNCATE_SSAT_S, ISD::TRUNCATE_SSAT_U,
+                         ISD::TRUNCATE_USAT_U});
 
     // It is legal to extload from v4i8 to v4i16 or v4i32.
     for (MVT Ty : {MVT::v8i8, MVT::v4i8, MVT::v2i8, MVT::v4i16, MVT::v2i16,
@@ -18309,6 +18311,178 @@ bool ARMTargetLowering::hasAndNot(SDValue Y) const {
   return false;
 }
 
+// Read a constant splat of a NEON vector with EltBits-wide elements, looking
+// through bitcasts such as the v4i32 build_vector behind a v2i64 constant.
+static bool getNEONConstantSplat(SDValue Op, unsigned EltBits, bool IsBigEndian,
+                                 uint64_t &Val) {
+  auto *BVN = dyn_cast<BuildVectorSDNode>(peekThroughBitcasts(Op));
+  APInt SplatBits, SplatUndef;
+  unsigned SplatBitSize;
+  bool HasAnyUndefs;
+  if (!BVN ||
+      !BVN->isConstantSplat(SplatBits, SplatUndef, SplatBitSize, HasAnyUndefs,
+                            EltBits, IsBigEndian) ||
+      SplatBitSize != EltBits || HasAnyUndefs)
+    return false;
+  Val = SplatBits.getZExtValue();
+  return true;
+}
+
+// If Add is add(x, splat(1 << (Cnt - 1))) and cannot overflow (signed or
+// unsigned, as IsSigned says), return x. A rounding shift of x by Cnt then
+// computes the same value as shifting Add, since the instruction rounds at
+// full precision.
+static SDValue getRoundingAddOperand(SDValue Add, unsigned Cnt, bool IsSigned,
+                                     SelectionDAG &DAG) {
+  if (Add.getOpcode() != ISD::ADD || Cnt < 1)
+    return SDValue();
+  unsigned EltBits = Add.getValueType().getScalarSizeInBits();
+  bool IsBigEndian = DAG.getDataLayout().isBigEndian();
+  for (unsigned I = 0; I < 2; ++I) {
+    uint64_t Round;
+    if (!getNEONConstantSplat(Add.getOperand(I), EltBits, IsBigEndian, Round) ||
+        Round != (uint64_t(1) << (Cnt - 1)))
+      continue;
+    SDValue X = Add.getOperand(1 - I);
+    SDNodeFlags Flags = Add->getFlags();
+    if ((IsSigned ? Flags.hasNoSignedWrap() : Flags.hasNoUnsignedWrap()) ||
+        DAG.willNotOverflowAdd(IsSigned, X, Add.getOperand(I)))
+      return X;
+    return SDValue();
+  }
+  return SDValue();
+}
+
+// Fold a saturating truncate of a right shift by an immediate into a
+// saturating narrowing shift: VQSHRN, VQSHRUN, or their rounding forms
+// VQRSHRN and VQRSHRUN. The truncate saturates the shifted value from the
+// signedness of the source (S) to that of the result (S or U), so the shift
+// must be arithmetic for a signed source and logical for an unsigned one.
+static SDValue PerformSatTruncShiftCombine(SDNode *N, SelectionDAG &DAG,
+                                           const ARMSubtarget *ST) {
+  EVT VT = N->getValueType(0);
+  if (!ST->hasNEON() || ST->hasMVEIntegerOps() ||
+      (VT != MVT::v8i8 && VT != MVT::v4i16 && VT != MVT::v2i32))
+    return SDValue();
+  SDValue Shift = N->getOperand(0);
+  EVT SrcVT = Shift.getValueType();
+  unsigned EltBits = SrcVT.getScalarSizeInBits();
+  if (EltBits != 2 * VT.getScalarSizeInBits())
+    return SDValue();
+
+  bool SignedSrc = N->getOpcode() != ISD::TRUNCATE_USAT_U;
+  bool IsBigEndian = DAG.getDataLayout().isBigEndian();
+  unsigned Opc = Shift.getOpcode();
+  uint64_t Cnt;
+  bool Rounding = false;
+  SDValue X;
+  if (Opc == (SignedSrc ? ISD::SRA : ISD::SRL)) {
+    if (!getNEONConstantSplat(Shift.getOperand(1), EltBits, IsBigEndian, Cnt))
+      return SDValue();
+  } else if (Opc == (SignedSrc ? ARMISD::VSHRsIMM : ARMISD::VSHRuIMM)) {
+    Cnt = Shift.getConstantOperandVal(1);
+  } else if (Opc == (SignedSrc ? ARMISD::VRSHRsIMM : ARMISD::VRSHRuIMM)) {
+    Cnt = Shift.getConstantOperandVal(1);
+    Rounding = true;
+    X = Shift.getOperand(0);
+  } else {
+    return SDValue();
+  }
+  if (Cnt < 1 || Cnt > EltBits / 2)
+    return SDValue();
+  if (!Rounding) {
+    X = getRoundingAddOperand(Shift.getOperand(0), Cnt, SignedSrc, DAG);
+    Rounding = X.getNode() != nullptr;
+    if (!Rounding)
+      X = Shift.getOperand(0);
+  }
+
+  unsigned NewOpc;
+  switch (N->getOpcode()) {
+  case ISD::TRUNCATE_SSAT_S:
+    NewOpc = Rounding ? ARMISD::VQRSHRNsIMM : ARMISD::VQSHRNsIMM;
+    break;
+  case ISD::TRUNCATE_SSAT_U:
+    NewOpc = Rounding ? ARMISD::VQRSHRNsuIMM : ARMISD::VQSHRNsuIMM;
+    break;
+  default:
+    NewOpc = Rounding ? ARMISD::VQRSHRNuIMM : ARMISD::VQSHRNuIMM;
+    break;
+  }
+  SDLoc DL(N);
+  return DAG.getNode(NewOpc, DL, VT, X, DAG.getConstant(Cnt, DL, MVT::i32));
+}
+
+// Match a clamp of V to the range of i8 or u8 elements: smin(smax(x, lo), hi)
+// in either order, or umin(x, 255). Returns x and the two saturating
+// truncates (to i16 and then to i8 elements) that implement the clamp
+// followed by a truncate.
+static SDValue matchI8Clamp(SDValue V, unsigned &FirstOpc,
+                            unsigned &SecondOpc) {
+  APInt C;
+  if (V.getOpcode() == ISD::UMIN) {
+    if (!ISD::isConstantSplatVector(V.getOperand(1), C) || C != 255)
+      return SDValue();
+    FirstOpc = SecondOpc = ISD::TRUNCATE_USAT_U;
+    return V.getOperand(0);
+  }
+  unsigned Outer = V.getOpcode();
+  if (Outer != ISD::SMIN && Outer != ISD::SMAX)
+    return SDValue();
+  unsigned Inner = Outer == ISD::SMIN ? ISD::SMAX : ISD::SMIN;
+  SDValue In = V.getOperand(0);
+  APInt C2;
+  if (In.getOpcode() != Inner ||
+      !ISD::isConstantSplatVector(V.getOperand(1), C) ||
+      !ISD::isConstantSplatVector(In.getOperand(1), C2))
+    return SDValue();
+  int64_t Lo = (Outer == ISD::SMAX ? C : C2).getSExtValue();
+  int64_t Hi = (Outer == ISD::SMIN ? C : C2).getSExtValue();
+  if (Lo == -128 && Hi == 127) {
+    FirstOpc = SecondOpc = ISD::TRUNCATE_SSAT_S;
+  } else if (Lo == 0 && Hi == 255) {
+    FirstOpc = ISD::TRUNCATE_SSAT_U;
+    SecondOpc = ISD::TRUNCATE_USAT_U;
+  } else {
+    return SDValue();
+  }
+  return In.getOperand(0);
+}
+
+// Split a truncate from i32 to i8 elements of a value clamped to the i8 or u8
+// range into two saturating narrows, VQMOVN/VQMOVUN to i16 and then VQMOVN
+// to i8. Only legal types are created, since the saturating truncates cannot
+// be type-legalized.
+static SDValue PerformTruncateCombine(SDNode *N, SelectionDAG &DAG,
+                                      const ARMSubtarget *ST) {
+  EVT VT = N->getValueType(0);
+  if (!ST->hasNEON() || ST->hasMVEIntegerOps() || !VT.isVector() ||
+      VT.getScalarType() != MVT::i8 || VT.getVectorNumElements() % 8 != 0 ||
+      VT.getSizeInBits() > 128)
+    return SDValue();
+  SDValue Src = N->getOperand(0);
+  if (Src.getScalarValueSizeInBits() != 32)
+    return SDValue();
+  unsigned FirstOpc, SecondOpc;
+  SDValue X = matchI8Clamp(Src, FirstOpc, SecondOpc);
+  if (!X)
+    return SDValue();
+
+  SDLoc DL(N);
+  SmallVector<SDValue, 2> Bytes;
+  for (unsigned I = 0, E = VT.getVectorNumElements(); I < E; I += 8) {
+    SDValue Lo = DAG.getNode(ISD::EXTRACT_SUBVECTOR, DL, MVT::v4i32, X,
+                             DAG.getVectorIdxConstant(I, DL));
+    SDValue Hi = DAG.getNode(ISD::EXTRACT_SUBVECTOR, DL, MVT::v4i32, X,
+                             DAG.getVectorIdxConstant(I + 4, DL));
+    SDValue Halves = DAG.getNode(ISD::CONCAT_VECTORS, DL, MVT::v8i16,
+                                 DAG.getNode(FirstOpc, DL, MVT::v4i16, Lo),
+                                 DAG.getNode(FirstOpc, DL, MVT::v4i16, Hi));
+    Bytes.push_back(DAG.getNode(SecondOpc, DL, MVT::v8i8, Halves));
+  }
+  return DAG.getNode(ISD::CONCAT_VECTORS, DL, VT, Bytes);
+}
+
 /// PerformShiftCombine - Checks for immediate versions of vector shifts and
 /// lowers them.  As with the vector shift intrinsics, this is done during DAG
 /// combining instead of DAG legalizing because the build_vectors for 64-bit
@@ -18377,9 +18551,14 @@ static SDValue PerformShiftCombine(SDNode *N,
   case ISD::SRA:
   case ISD::SRL:
     if (isVShiftRImm(N->getOperand(1), VT, false, false, Cnt)) {
-      unsigned VShiftOpc =
-          (N->getOpcode() == ISD::SRA ? ARMISD::VSHRsIMM : ARMISD::VSHRuIMM);
+      bool IsSigned = N->getOpcode() == ISD::SRA;
       SDLoc dl(N);
+      // A right shift of a rounding add that cannot overflow is VRSHR.
+      if (SDValue X =
+              getRoundingAddOperand(N->getOperand(0), Cnt, IsSigned, DAG))
+        return DAG.getNode(IsSigned ? ARMISD::VRSHRsIMM : ARMISD::VRSHRuIMM, dl,
+                           VT, X, DAG.getConstant(Cnt, dl, MVT::i32));
+      unsigned VShiftOpc = IsSigned ? ARMISD::VSHRsIMM : ARMISD::VSHRuIMM;
       return DAG.getNode(VShiftOpc, dl, VT, N->getOperand(0),
                          DAG.getConstant(Cnt, dl, MVT::i32));
     }
@@ -19591,6 +19770,12 @@ SDValue ARMTargetLowering::PerformDAGCombine(SDNode *N,
   case ISD::SRA:
   case ISD::SRL:
     return PerformShiftCombine(N, DCI, Subtarget);
+  case ISD::TRUNCATE:
+    return PerformTruncateCombine(N, DCI.DAG, Subtarget);
+  case ISD::TRUNCATE_SSAT_S:
+  case ISD::TRUNCATE_SSAT_U:
+  case ISD::TRUNCATE_USAT_U:
+    return PerformSatTruncShiftCombine(N, DCI.DAG, Subtarget);
   case ISD::SIGN_EXTEND:
   case ISD::ZERO_EXTEND:
   case ISD::ANY_EXTEND:
