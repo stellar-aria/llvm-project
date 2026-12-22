@@ -1072,8 +1072,8 @@ bool LoopVectorizationLegality::canVectorizeInstr(Instruction &I) {
     // don't change precision or semantics. Neither do fabs and copysign, which
     // only change the sign bit.
   } else if (((I.getType()->isFloatingPointTy() && (CI || I.isBinaryOp()) &&
-               !match(&I, m_FAbs(m_Value())) &&
-               !match(&I, m_CopySign(m_Value(), m_Value()))) ||
+               !(CI && is_contained({Intrinsic::fabs, Intrinsic::copysign},
+                                    getVectorIntrinsicIDForCall(CI, TLI)))) ||
               (isa<FCmpInst>(I) &&
                !is_contained({FCmpInst::FCMP_ORD, FCmpInst::FCMP_UNO},
                              cast<FCmpInst>(I).getPredicate()))) &&

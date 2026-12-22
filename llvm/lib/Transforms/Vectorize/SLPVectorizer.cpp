@@ -10204,8 +10204,9 @@ BoUpSLP::TreeEntry::EntryState BoUpSLP::getScalarsVectorizationState(
     // SIMD unit.
     if (S.getMainOp()->getType()->isFloatingPointTy() &&
         TTI->isFPVectorizationPotentiallyUnsafe() &&
-        !match(S.getMainOp(), m_FAbs(m_Value())) &&
-        !match(S.getMainOp(), m_CopySign(m_Value(), m_Value())) &&
+        !is_contained(
+            {Intrinsic::fabs, Intrinsic::copysign},
+            getVectorIntrinsicIDForCall(cast<CallInst>(S.getMainOp()), TLI)) &&
         any_of(make_isa_range<FPMathOperator>(VL),
                [](FPMathOperator *FPOp) { return !FPOp->isFast(); }))
       return TreeEntry::NeedToGather;
