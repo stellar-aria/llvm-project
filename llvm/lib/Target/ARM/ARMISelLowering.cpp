@@ -1031,7 +1031,7 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
 
   // MVE lowers 64 bit shifts to lsll and lsrl
   // assuming that ISD::SRL and SRA of i64 are already marked custom
-  if (Subtarget->hasMVEIntegerOps())
+  if (Subtarget->hasMVEScalarShifts())
     setOperationAction(ISD::SHL, MVT::i64, Custom);
 
   // Expand to __aeabi_l{lsl,lsr,asr} calls for Thumb1.
@@ -6723,7 +6723,7 @@ static SDValue Expand64BitShift(SDNode *N, SelectionDAG &DAG,
          "Unknown shift to lower!");
 
   unsigned ShOpc = N->getOpcode();
-  if (ST->hasMVEIntegerOps()) {
+  if (ST->hasMVEScalarShifts()) {
     SDValue ShAmt = N->getOperand(1);
     unsigned ShPartsOpc = ARMISD::LSLL;
     ConstantSDNode *Con = dyn_cast<ConstantSDNode>(ShAmt);

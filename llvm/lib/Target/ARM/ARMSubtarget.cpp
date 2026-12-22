@@ -293,11 +293,15 @@ void ARMSubtarget::initSubtargetFeatures(StringRef CPU, StringRef FS) {
   ParseSubtargetFeatures(CPUString, /*TuneCPU*/ CPUString, ArchFS);
 
   // With soft-float, code generation uses no floating-point registers. NEON
-  // lives entirely in those registers, so don't generate NEON code either. The
-  // feature bits, which the assembler and the build attributes use, are
-  // unchanged.
-  if (UseSoftFloat)
+  // and MVE vectors live in those registers, so don't generate NEON or MVE
+  // code either. The MVE scalar shifts, which only use core registers, are
+  // still available through hasMVEScalarShifts(). The feature bits, which the
+  // assembler and the build attributes use, are unchanged.
+  if (UseSoftFloat) {
     HasNEON = false;
+    HasMVEIntegerOps = false;
+    HasMVEFloatOps = false;
+  }
 
   // FIXME: This used enable V6T2 support implicitly for Thumb2 mode.
   // Assert this for now to make the change obvious.

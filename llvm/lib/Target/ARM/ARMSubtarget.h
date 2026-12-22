@@ -319,6 +319,11 @@ public:
   /// @}
 
   bool hasARMOps() const { return !NoARM; }
+  /// The MVE scalar shifts (LSLL, UQSHL, ...), which use only core registers
+  /// and so remain available with soft-float, unlike hasMVEIntegerOps().
+  bool hasMVEScalarShifts() const {
+    return getFeatureBits()[ARM::HasMVEIntegerOps];
+  }
 
   bool useNEONForSinglePrecisionFP() const {
     return hasNEON() && hasNEONForFP();

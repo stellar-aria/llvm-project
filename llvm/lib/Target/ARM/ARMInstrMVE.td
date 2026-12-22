@@ -482,6 +482,9 @@ class MVE_ScalarShift<string iname, dag oops, dag iops, string asm, string cstr,
   let Inst{31-20} = 0b111010100101;
   let Inst{8} = 0b1;
   let validForTailPredication=1;
+  // These use only core registers, so they don't need hasMVEIntegerOps(),
+  // which is false with soft-float.
+  let Predicates = [HasV8_1MMainline, HasMVEScalarShift];
 }
 
 class MVE_ScalarShiftSingleReg<string iname, dag iops, string asm, string cstr,

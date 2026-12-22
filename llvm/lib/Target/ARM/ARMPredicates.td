@@ -32,6 +32,9 @@ def HasV8_1MMainline : Predicate<"Subtarget->hasV8_1MMainlineOps()">,
 def HasMVEInt        : Predicate<"Subtarget->hasMVEIntegerOps()">,
                                  AssemblerPredicate<(all_of HasMVEIntegerOps),
                                                     "mve">;
+def HasMVEScalarShift : Predicate<"Subtarget->hasMVEScalarShifts()">,
+                         AssemblerPredicate<(all_of HasMVEIntegerOps),
+                                            "mve">;
 def HasMVEFloat      : Predicate<"Subtarget->hasMVEFloatOps()">,
                                  AssemblerPredicate<(all_of HasMVEFloatOps),
                                                     "mve.fp">;
