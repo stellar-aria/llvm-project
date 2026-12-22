@@ -54,36 +54,11 @@ define void @add_i32(ptr noalias %o, ptr noalias %a, ptr noalias %b, i32 %n) {
 ;
 ; SOFTFLOAT-LABEL: define void @add_i32(
 ; SOFTFLOAT-SAME: ptr noalias [[O:%.*]], ptr noalias [[A:%.*]], ptr noalias [[B:%.*]], i32 [[N:%.*]]) #[[ATTR0:[0-9]+]] {
-; SOFTFLOAT-NEXT:  [[ENTRY:.*:]]
+; SOFTFLOAT-NEXT:  [[ENTRY:.*]]:
 ; SOFTFLOAT-NEXT:    [[CMP:%.*]] = icmp sgt i32 [[N]], 0
-; SOFTFLOAT-NEXT:    br i1 [[CMP]], label %[[LOOP_PREHEADER:.*]], label %[[EXIT:.*]]
-; SOFTFLOAT:       [[LOOP_PREHEADER]]:
-; SOFTFLOAT-NEXT:    [[MIN_ITERS_CHECK:%.*]] = icmp ult i32 [[N]], 4
-; SOFTFLOAT-NEXT:    br i1 [[MIN_ITERS_CHECK]], label %[[SCALAR_PH:.*]], label %[[VECTOR_PH:.*]]
-; SOFTFLOAT:       [[VECTOR_PH]]:
-; SOFTFLOAT-NEXT:    [[TMP0:%.*]] = and i32 [[N]], 3
-; SOFTFLOAT-NEXT:    [[N_VEC:%.*]] = sub i32 [[N]], [[TMP0]]
-; SOFTFLOAT-NEXT:    br label %[[VECTOR_BODY:.*]]
-; SOFTFLOAT:       [[VECTOR_BODY]]:
-; SOFTFLOAT-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; SOFTFLOAT-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[INDEX]]
-; SOFTFLOAT-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[INDEX]]
-; SOFTFLOAT-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i32, ptr [[O]], i32 [[INDEX]]
-; SOFTFLOAT-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i32>, ptr [[TMP1]], align 4
-; SOFTFLOAT-NEXT:    [[WIDE_LOAD1:%.*]] = load <4 x i32>, ptr [[TMP2]], align 4
-; SOFTFLOAT-NEXT:    [[TMP4:%.*]] = add <4 x i32> [[WIDE_LOAD]], [[WIDE_LOAD1]]
-; SOFTFLOAT-NEXT:    store <4 x i32> [[TMP4]], ptr [[TMP3]], align 4
-; SOFTFLOAT-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
-; SOFTFLOAT-NEXT:    [[TMP5:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
-; SOFTFLOAT-NEXT:    br i1 [[TMP5]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP0:![0-9]+]]
-; SOFTFLOAT:       [[MIDDLE_BLOCK]]:
-; SOFTFLOAT-NEXT:    [[CMP_N:%.*]] = icmp eq i32 [[N]], [[N_VEC]]
-; SOFTFLOAT-NEXT:    br i1 [[CMP_N]], label %[[EXIT_LOOPEXIT:.*]], label %[[SCALAR_PH]]
-; SOFTFLOAT:       [[SCALAR_PH]]:
-; SOFTFLOAT-NEXT:    [[BC_RESUME_VAL:%.*]] = phi i32 [ [[N_VEC]], %[[MIDDLE_BLOCK]] ], [ 0, %[[LOOP_PREHEADER]] ]
-; SOFTFLOAT-NEXT:    br label %[[LOOP:.*]]
+; SOFTFLOAT-NEXT:    br i1 [[CMP]], label %[[LOOP:.*]], label %[[EXIT:.*]]
 ; SOFTFLOAT:       [[LOOP]]:
-; SOFTFLOAT-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP]] ], [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ]
+; SOFTFLOAT-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[LOOP]] ]
 ; SOFTFLOAT-NEXT:    [[PA:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
 ; SOFTFLOAT-NEXT:    [[PB:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
 ; SOFTFLOAT-NEXT:    [[PO:%.*]] = getelementptr inbounds i32, ptr [[O]], i32 [[I]]
@@ -93,9 +68,7 @@ define void @add_i32(ptr noalias %o, ptr noalias %a, ptr noalias %b, i32 %n) {
 ; SOFTFLOAT-NEXT:    store i32 [[S]], ptr [[PO]], align 4
 ; SOFTFLOAT-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
 ; SOFTFLOAT-NEXT:    [[DONE:%.*]] = icmp eq i32 [[I_NEXT]], [[N]]
-; SOFTFLOAT-NEXT:    br i1 [[DONE]], label %[[EXIT_LOOPEXIT]], label %[[LOOP]], !llvm.loop [[LOOP3:![0-9]+]]
-; SOFTFLOAT:       [[EXIT_LOOPEXIT]]:
-; SOFTFLOAT-NEXT:    br label %[[EXIT]]
+; SOFTFLOAT-NEXT:    br i1 [[DONE]], label %[[EXIT]], label %[[LOOP]]
 ; SOFTFLOAT:       [[EXIT]]:
 ; SOFTFLOAT-NEXT:    ret void
 ;
@@ -124,9 +97,4 @@ exit:
 ; NEON: [[META1]] = !{!"llvm.loop.isvectorized", i32 1}
 ; NEON: [[META2]] = !{!"llvm.loop.unroll.runtime.disable"}
 ; NEON: [[LOOP3]] = distinct !{[[LOOP3]], [[META2]], [[META1]]}
-;.
-; SOFTFLOAT: [[LOOP0]] = distinct !{[[LOOP0]], [[META1:![0-9]+]], [[META2:![0-9]+]]}
-; SOFTFLOAT: [[META1]] = !{!"llvm.loop.isvectorized", i32 1}
-; SOFTFLOAT: [[META2]] = !{!"llvm.loop.unroll.runtime.disable"}
-; SOFTFLOAT: [[LOOP3]] = distinct !{[[LOOP3]], [[META2]], [[META1]]}
 ;.

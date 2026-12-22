@@ -11,9 +11,7 @@ define double @vector_ex() nounwind #0 {
 ; CHECK:       @ %bb.0:
 ; CHECK-NEXT:    movw r0, :lower16:m
 ; CHECK-NEXT:    movt r0, :upper16:m
-; CHECK-NEXT:    vld1.64 {d16, d17}, [r0]
-; CHECK-NEXT:    vmov.32 r0, d17[0]
-; CHECK-NEXT:    vmov.32 r1, d17[1]
+; CHECK-NEXT:    ldrd r0, r1, [r0, #8]
 ; CHECK-NEXT:    bx lr
        %v = load <2 x double>, ptr @m
        %x = extractelement <2 x double> %v, i32 1
