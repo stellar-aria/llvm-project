@@ -2058,6 +2058,18 @@ ARMTTIImpl::getMinMaxReductionCost(Intrinsic::ID IID, VectorType *Ty,
   return BaseT::getMinMaxReductionCost(IID, Ty, FMF, CostKind);
 }
 
+bool ARMTTIImpl::shouldMaximizeVectorBandwidth(
+    TargetTransformInfo::VectorKind K, Type *ElementTy) const {
+  // As on AArch64, let NEON loops that mix narrow and wide elements use the
+  // VF of the narrowest type, so loads of narrow data fill a register. The
+  // vectorizer weighs register pressure for those wider VFs. Not for i1, whose
+  // vectors only follow the data they mask. MVE, never alongside NEON, keeps
+  // its own tail-predicated VFs.
+  if (ElementTy && ElementTy->isIntegerTy(1))
+    return false;
+  return K != TargetTransformInfo::VectorKind::Scalable && ST->hasNEON();
+}
+
 InstructionCost
 ARMTTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
                                   TTI::TargetCostKind CostKind) const {
