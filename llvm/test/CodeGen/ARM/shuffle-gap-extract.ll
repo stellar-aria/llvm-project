@@ -8,49 +8,26 @@
 define <8 x i16> @even15(ptr %p) {
 ; LE-LABEL: even15:
 ; LE:       @ %bb.0:
-; LE-NEXT:    mov r1, r0
-; LE-NEXT:    vld1.16 {d16, d17}, [r1]!
-; LE-NEXT:    ldrsh r0, [r0, #28]
-; LE-NEXT:    vld1.16 {d18}, [r1]!
-; LE-NEXT:    vmov.u16 r2, d18[0]
-; LE-NEXT:    ldr r1, [r1]
-; LE-NEXT:    vmov.16 d1[0], r2
-; LE-NEXT:    vmov.u16 r2, d16[0]
-; LE-NEXT:    vmov.16 d0[0], r2
-; LE-NEXT:    vmov.u16 r2, d18[2]
-; LE-NEXT:    vmov.16 d1[1], r2
-; LE-NEXT:    vmov.u16 r2, d16[2]
-; LE-NEXT:    vmov.16 d0[1], r2
-; LE-NEXT:    vmov.16 d1[2], r1
-; LE-NEXT:    vmov.u16 r1, d17[0]
-; LE-NEXT:    vmov.16 d0[2], r1
-; LE-NEXT:    vmov.16 d1[3], r0
-; LE-NEXT:    vmov.u16 r0, d17[2]
-; LE-NEXT:    vmov.16 d0[3], r0
+; LE-NEXT:    add r1, r0, #28
+; LE-NEXT:    vld1.16 {d0, d1}, [r0]!
+; LE-NEXT:    vld1.16 {d16}, [r0]!
+; LE-NEXT:    ldr r0, [r0]
+; LE-NEXT:    vmov.32 d17[0], r0
+; LE-NEXT:    vld1.16 {d17[2]}, [r1:16]
+; LE-NEXT:    vuzp.16 q0, q8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: even15:
 ; BE:       @ %bb.0:
-; BE-NEXT:    mov r1, r0
-; BE-NEXT:    vld1.16 {d16, d17}, [r1]!
-; BE-NEXT:    ldrsh r0, [r0, #28]
-; BE-NEXT:    vld1.16 {d18}, [r1]!
-; BE-NEXT:    vmov.u16 r2, d18[0]
-; BE-NEXT:    ldrh r1, [r1]
-; BE-NEXT:    vmov.16 d21[0], r2
-; BE-NEXT:    vmov.u16 r2, d16[0]
-; BE-NEXT:    vmov.16 d20[0], r2
-; BE-NEXT:    vmov.u16 r2, d18[2]
-; BE-NEXT:    vmov.16 d21[1], r2
-; BE-NEXT:    vmov.u16 r2, d16[2]
-; BE-NEXT:    vmov.16 d20[1], r2
-; BE-NEXT:    vmov.16 d21[2], r1
-; BE-NEXT:    vmov.u16 r1, d17[0]
-; BE-NEXT:    vmov.16 d20[2], r1
-; BE-NEXT:    vmov.16 d21[3], r0
-; BE-NEXT:    vmov.u16 r0, d17[2]
-; BE-NEXT:    vmov.16 d20[3], r0
-; BE-NEXT:    vrev64.16 q0, q10
+; BE-NEXT:    add r1, r0, #28
+; BE-NEXT:    vld1.16 {d16, d17}, [r0]!
+; BE-NEXT:    vld1.16 {d18}, [r0]!
+; BE-NEXT:    ldr r0, [r0]
+; BE-NEXT:    vmov.32 d20[0], r0
+; BE-NEXT:    vrev32.16 d19, d20
+; BE-NEXT:    vld1.16 {d19[2]}, [r1:16]
+; BE-NEXT:    vuzp.16 q8, q9
+; BE-NEXT:    vrev64.16 q0, q8
 ; BE-NEXT:    bx lr
   %v = load <15 x i16>, ptr %p, align 2
   %s = shufflevector <15 x i16> %v, <15 x i16> poison, <8 x i32> <i32 0, i32 2, i32 4, i32 6, i32 8, i32 10, i32 12, i32 14>
@@ -61,43 +38,21 @@ define <8 x i16> @odd15(ptr %p) {
 ; LE-LABEL: odd15:
 ; LE:       @ %bb.0:
 ; LE-NEXT:    vld1.16 {d16, d17}, [r0]!
-; LE-NEXT:    mov r1, #10
-; LE-NEXT:    vld1.16 {d18}, [r0], r1
-; LE-NEXT:    vmov.u16 r1, d16[1]
-; LE-NEXT:    ldrh r0, [r0]
-; LE-NEXT:    vmov.16 d0[0], r1
-; LE-NEXT:    vmov.u16 r1, d18[1]
-; LE-NEXT:    vmov.16 d1[0], r1
-; LE-NEXT:    vmov.u16 r1, d16[3]
-; LE-NEXT:    vmov.16 d0[1], r1
-; LE-NEXT:    vmov.u16 r1, d18[3]
-; LE-NEXT:    vmov.16 d1[1], r1
-; LE-NEXT:    vmov.u16 r1, d17[1]
-; LE-NEXT:    vmov.16 d0[2], r1
-; LE-NEXT:    vmov.16 d1[2], r0
-; LE-NEXT:    vmov.u16 r0, d17[3]
-; LE-NEXT:    vmov.16 d0[3], r0
+; LE-NEXT:    vld1.16 {d0}, [r0]!
+; LE-NEXT:    ldr r0, [r0]
+; LE-NEXT:    vmov.32 d1[0], r0
+; LE-NEXT:    vuzp.16 q8, q0
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: odd15:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vld1.16 {d16, d17}, [r0]!
-; BE-NEXT:    vmov.u16 r1, d16[1]
 ; BE-NEXT:    vld1.16 {d18}, [r0]!
-; BE-NEXT:    vmov.16 d20[0], r1
 ; BE-NEXT:    ldr r0, [r0]
-; BE-NEXT:    vmov.u16 r1, d18[1]
-; BE-NEXT:    vmov.16 d21[0], r1
-; BE-NEXT:    vmov.u16 r1, d16[3]
-; BE-NEXT:    vmov.16 d20[1], r1
-; BE-NEXT:    vmov.u16 r1, d18[3]
-; BE-NEXT:    vmov.16 d21[1], r1
-; BE-NEXT:    vmov.u16 r1, d17[1]
-; BE-NEXT:    vmov.16 d20[2], r1
-; BE-NEXT:    vmov.16 d21[2], r0
-; BE-NEXT:    vmov.u16 r0, d17[3]
-; BE-NEXT:    vmov.16 d20[3], r0
-; BE-NEXT:    vrev64.16 q0, q10
+; BE-NEXT:    vmov.32 d20[0], r0
+; BE-NEXT:    vrev32.16 d19, d20
+; BE-NEXT:    vuzp.16 q8, q9
+; BE-NEXT:    vrev64.16 q0, q9
 ; BE-NEXT:    bx lr
   %v = load <15 x i16>, ptr %p, align 2
   %s = shufflevector <15 x i16> %v, <15 x i16> poison, <8 x i32> <i32 1, i32 3, i32 5, i32 7, i32 9, i32 11, i32 13, i32 poison>
@@ -150,29 +105,21 @@ define <8 x i16> @two_inputs(ptr %p, ptr %q) {
 define <4 x i32> @v7i32_even(ptr %p) {
 ; LE-LABEL: v7i32_even:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vld1.32 {d16, d17}, [r0]!
-; LE-NEXT:    vld1.32 {d18}, [r0]!
-; LE-NEXT:    vmov.32 r1, d18[0]
-; LE-NEXT:    vmov.32 d1[0], r1
-; LE-NEXT:    vld1.32 {d1[1]}, [r0:32]
-; LE-NEXT:    vmov.32 r0, d16[0]
-; LE-NEXT:    vmov.32 d0[0], r0
-; LE-NEXT:    vmov.32 r0, d17[0]
-; LE-NEXT:    vmov.32 d0[1], r0
+; LE-NEXT:    vld1.32 {d0, d1}, [r0]!
+; LE-NEXT:    vld1.32 {d16}, [r0]!
+; LE-NEXT:    ldr r0, [r0]
+; LE-NEXT:    vmov.32 d17[0], r0
+; LE-NEXT:    vuzp.32 q0, q8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: v7i32_even:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vld1.32 {d16, d17}, [r0]!
 ; BE-NEXT:    vld1.32 {d18}, [r0]!
-; BE-NEXT:    vmov.32 r1, d18[0]
-; BE-NEXT:    vmov.32 d19[0], r1
-; BE-NEXT:    vld1.32 {d19[1]}, [r0:32]
-; BE-NEXT:    vmov.32 r0, d16[0]
-; BE-NEXT:    vmov.32 d18[0], r0
-; BE-NEXT:    vmov.32 r0, d17[0]
-; BE-NEXT:    vmov.32 d18[1], r0
-; BE-NEXT:    vrev64.32 q0, q9
+; BE-NEXT:    ldr r0, [r0]
+; BE-NEXT:    vmov.32 d19[0], r0
+; BE-NEXT:    vuzp.32 q8, q9
+; BE-NEXT:    vrev64.32 q0, q8
 ; BE-NEXT:    bx lr
   %v = load <7 x i32>, ptr %p, align 4
   %s = shufflevector <7 x i32> %v, <7 x i32> poison, <4 x i32> <i32 0, i32 2, i32 4, i32 6>

@@ -8192,6 +8192,11 @@ static bool isLegalMVEShuffleOp(unsigned PFEntry) {
 /// support *some* VECTOR_SHUFFLE operations, those with specific masks.
 /// By default, if a target supports the VECTOR_SHUFFLE node, all mask values
 /// are assumed to be legal.
+bool ARMTargetLowering::shouldShufflePaddedSubvectors(EVT VT, EVT SrcVT) const {
+  // VUZP, VZIP, VTRN and VEXT shuffle two whole NEON registers.
+  return Subtarget->hasNEON() && isTypeLegal(VT);
+}
+
 bool ARMTargetLowering::isShuffleMaskLegal(ArrayRef<int> M, EVT VT) const {
   if (VT.getVectorNumElements() == 4 &&
       (VT.is128BitVector() || VT.is64BitVector())) {

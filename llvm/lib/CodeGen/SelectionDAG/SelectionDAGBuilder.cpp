@@ -4605,6 +4605,66 @@ void SelectionDAGBuilder::visitShuffleVector(const User &I) {
     return;
   }
 
+  // Otherwise, if the sources aren't a multiple of MaskNumElts long and the
+  // mask uses at most two MaskNumElts-sized portions of them, both possibly
+  // from the same source or past its end, pad the sources with undef to a
+  // multiple of MaskNumElts and shuffle those two portions. This is the shape
+  // of an interleave group with a trailing gap, such as the even elements of
+  // a <15 x i16> load. Sources that are a multiple long are left to the
+  // element-wise form below, which targets match (e.g. X86 PMADDWD).
+  if (SrcNumElts % MaskNumElts != 0 &&
+      TLI.shouldShufflePaddedSubvectors(VT, SrcVT)) {
+    std::pair<unsigned, int> Chunks[2];
+    unsigned NumChunks = 0;
+    bool TooMany = false;
+    for (int Idx : Mask) {
+      if (Idx < 0)
+        continue;
+      std::pair<unsigned, int> Chunk = {Idx >= (int)SrcNumElts ? 1 : 0, 0};
+      Chunk.second = alignDown(Idx % (int)SrcNumElts, MaskNumElts);
+      if (llvm::is_contained(ArrayRef(Chunks, NumChunks), Chunk))
+        continue;
+      if (NumChunks == 2) {
+        TooMany = true;
+        break;
+      }
+      Chunks[NumChunks++] = Chunk;
+    }
+    // The shuffle of the two portions must be one the target can do
+    // directly; otherwise the element-wise form is better.
+    SmallVector<int, 8> MappedOps(Mask);
+    for (int &Idx : MappedOps) {
+      if (Idx < 0)
+        continue;
+      std::pair<unsigned, int> Chunk = {
+          Idx >= (int)SrcNumElts ? 1 : 0,
+          alignDown(Idx % (int)SrcNumElts, MaskNumElts)};
+      unsigned C = Chunks[0] == Chunk ? 0 : 1;
+      Idx = C * MaskNumElts + Idx % SrcNumElts - Chunk.second;
+    }
+    if (!TooMany && TLI.isShuffleMaskLegal(MappedOps, VT)) {
+      unsigned PaddedNumElts = alignTo(SrcNumElts, MaskNumElts);
+      EVT PaddedVT = EVT::getVectorVT(*DAG.getContext(),
+                                      VT.getVectorElementType(), PaddedNumElts);
+      SDValue Ops[2];
+      for (unsigned C = 0; C < 2; ++C) {
+        if (C >= NumChunks) {
+          Ops[C] = DAG.getUNDEF(VT);
+          continue;
+        }
+        SDValue Src = Chunks[C].first == 0 ? Src1 : Src2;
+        if (PaddedNumElts != SrcNumElts)
+          Src = DAG.getNode(ISD::INSERT_SUBVECTOR, DL, PaddedVT,
+                            DAG.getUNDEF(PaddedVT), Src,
+                            DAG.getVectorIdxConstant(0, DL));
+        Ops[C] = DAG.getNode(ISD::EXTRACT_SUBVECTOR, DL, VT, Src,
+                             DAG.getVectorIdxConstant(Chunks[C].second, DL));
+      }
+      setValue(&I, DAG.getVectorShuffle(VT, DL, Ops[0], Ops[1], MappedOps));
+      return;
+    }
+  }
+
   // We can't use either concat vectors or extract subvectors so fall back to
   // replacing the shuffle with extract and build vector.
   // to insert and build vector.

@@ -311,6 +311,7 @@ class VectorType;
 
     bool
     isShuffleMaskLegal(ArrayRef<int> M, EVT VT) const override;
+    bool shouldShufflePaddedSubvectors(EVT VT, EVT SrcVT) const override;
     bool isOffsetFoldingLegal(const GlobalAddressSDNode *GA) const override;
 
     /// Returns how to materialize the specified FP immediate.

@@ -1360,6 +1360,14 @@ public:
     return true;
   }
 
+  /// Return true if a shuffle of a source vector of type SrcVT into VT, where
+  /// SrcVT isn't a multiple of VT long, should be built as a VT shuffle of two
+  /// VT-sized subvectors of the sources padded with undef, rather than element
+  /// by element.
+  virtual bool shouldShufflePaddedSubvectors(EVT /*VT*/, EVT /*SrcVT*/) const {
+    return false;
+  }
+
   /// Similar to isShuffleMaskLegal. Targets can use this to indicate if there
   /// is a suitable VECTOR_SHUFFLE that can be used to replace a VAND with a
   /// constant pool entry.
