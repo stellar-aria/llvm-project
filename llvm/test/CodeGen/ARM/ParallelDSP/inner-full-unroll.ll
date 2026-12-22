@@ -103,7 +103,7 @@ define void @full_unroll_sub(ptr noalias nocapture %a, ptr noalias nocapture rea
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i16, ptr [[ARRAYIDX8_1]], align 2
 ; CHECK-NEXT:    [[CONV9_1:%.*]] = sext i16 [[TMP5]] to i32
 ; CHECK-NEXT:    [[MUL_1:%.*]] = mul nsw i32 [[CONV9_1]], [[CONV_1]]
-; CHECK-NEXT:    [[ADD_1:%.*]] = add nsw i32 [[MUL_1]], [[SUB]]
+; CHECK-NEXT:    [[ADD_1:%.*]] = add i32 [[MUL_1]], [[SUB]]
 ; CHECK-NEXT:    [[ARRAYIDX6_2:%.*]] = getelementptr inbounds i16, ptr [[TMP0]], i32 2
 ; CHECK-NEXT:    [[TMP7:%.*]] = load i32, ptr [[ARRAYIDX6_2]], align 2
 ; CHECK-NEXT:    [[ARRAYIDX8_2:%.*]] = getelementptr inbounds i16, ptr [[TMP1]], i32 2

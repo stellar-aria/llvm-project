@@ -522,25 +522,33 @@ define i32 @exchange_multi_use_3(ptr %a, ptr %b, i32 %acc) {
 ; CHECK-NEXT:    [[ADDR_A_1:%.*]] = getelementptr i16, ptr [[A:%.*]], i32 1
 ; CHECK-NEXT:    [[ADDR_B_1:%.*]] = getelementptr i16, ptr [[B:%.*]], i32 1
 ; CHECK-NEXT:    [[LD_A_0:%.*]] = load i16, ptr [[A]], align 2
-; CHECK-NEXT:    [[SEXT_A_0:%.*]] = sext i16 [[LD_A_0]] to i32
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[SEXT_A_0:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP16:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP17:%.*]] = trunc i32 [[TMP16]] to i16
+; CHECK-NEXT:    [[SEXT_A_1:%.*]] = sext i16 [[TMP17]] to i32
+; CHECK-NEXT:    [[SEXT_A_4:%.*]] = sext i16 [[LD_A_0]] to i32
 ; CHECK-NEXT:    [[LD_B_0:%.*]] = load i16, ptr [[B]], align 2
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i32, ptr [[B]], align 2
 ; CHECK-NEXT:    [[TMP2:%.*]] = trunc i32 [[TMP1]] to i16
+; CHECK-NEXT:    [[TMP18:%.*]] = call i32 @llvm.arm.smlad(i32 [[TMP0]], i32 [[TMP1]], i32 [[ACC:%.*]])
 ; CHECK-NEXT:    [[TMP3:%.*]] = sext i16 [[TMP2]] to i32
 ; CHECK-NEXT:    [[TMP4:%.*]] = lshr i32 [[TMP1]], 16
 ; CHECK-NEXT:    [[TMP5:%.*]] = trunc i32 [[TMP4]] to i16
 ; CHECK-NEXT:    [[TMP6:%.*]] = sext i16 [[TMP5]] to i32
 ; CHECK-NEXT:    [[LD_A_1:%.*]] = load i16, ptr [[ADDR_A_1]], align 2
 ; CHECK-NEXT:    [[LD_B_1:%.*]] = load i16, ptr [[ADDR_B_1]], align 2
-; CHECK-NEXT:    [[SEXT_A_1:%.*]] = sext i16 [[LD_A_1]] to i32
+; CHECK-NEXT:    [[SEXT_A_5:%.*]] = sext i16 [[LD_A_1]] to i32
 ; CHECK-NEXT:    [[SEXT_B_1:%.*]] = sext i16 [[LD_B_1]] to i32
 ; CHECK-NEXT:    [[SEXT_B_0:%.*]] = sext i16 [[LD_B_0]] to i32
 ; CHECK-NEXT:    [[ADDR_A_2:%.*]] = getelementptr i16, ptr [[A]], i32 2
 ; CHECK-NEXT:    [[ADDR_A_3:%.*]] = getelementptr i16, ptr [[A]], i32 3
 ; CHECK-NEXT:    [[LD_A_2:%.*]] = load i16, ptr [[ADDR_A_2]], align 2
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i32, ptr [[ADDR_A_2]], align 2
-; CHECK-NEXT:    [[TMP9:%.*]] = trunc i32 [[TMP8]] to i16
 ; CHECK-NEXT:    [[TMP10:%.*]] = call i32 @llvm.arm.smladx(i32 [[TMP1]], i32 [[TMP8]], i32 0)
+; CHECK-NEXT:    [[TMP15:%.*]] = sub i32 [[TMP18]], [[TMP10]]
+; CHECK-NEXT:    [[TMP9:%.*]] = trunc i32 [[TMP8]] to i16
 ; CHECK-NEXT:    [[TMP11:%.*]] = sext i16 [[TMP9]] to i32
 ; CHECK-NEXT:    [[TMP12:%.*]] = lshr i32 [[TMP8]], 16
 ; CHECK-NEXT:    [[TMP13:%.*]] = trunc i32 [[TMP12]] to i16
@@ -554,9 +562,9 @@ define i32 @exchange_multi_use_3(ptr %a, ptr %b, i32 %acc) {
 ; CHECK-NEXT:    [[MUL_1:%.*]] = mul i32 [[SEXT_A_1]], [[TMP6]]
 ; CHECK-NEXT:    [[ADD:%.*]] = add i32 [[MUL_0]], [[MUL_1]]
 ; CHECK-NEXT:    [[ADD_1:%.*]] = add i32 [[MUL_2]], [[MUL_3]]
-; CHECK-NEXT:    [[SUB:%.*]] = sub i32 [[ADD]], [[TMP10]]
-; CHECK-NEXT:    [[RES:%.*]] = add i32 [[ACC:%.*]], [[SUB]]
-; CHECK-NEXT:    ret i32 [[RES]]
+; CHECK-NEXT:    [[SUB:%.*]] = sub i32 [[ADD]], [[ADD_1]]
+; CHECK-NEXT:    [[RES:%.*]] = add i32 [[ACC]], [[SUB]]
+; CHECK-NEXT:    ret i32 [[TMP15]]
 ;
 entry:
   %addr.a.1 = getelementptr i16, ptr %a, i32 1
@@ -616,9 +624,10 @@ define i64 @exchange_multi_use_64_3(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[ADDR_A_3:%.*]] = getelementptr i16, ptr [[A]], i32 3
 ; CHECK-NEXT:    [[LD_A_2:%.*]] = load i16, ptr [[ADDR_A_2]], align 2
 ; CHECK-NEXT:    [[TMP15:%.*]] = load i32, ptr [[ADDR_A_2]], align 2
-; CHECK-NEXT:    [[TMP16:%.*]] = trunc i32 [[TMP15]] to i16
 ; CHECK-NEXT:    [[TMP17:%.*]] = call i64 @llvm.arm.smlaldx(i32 [[TMP8]], i32 [[TMP15]], i64 0)
 ; CHECK-NEXT:    [[TMP18:%.*]] = call i64 @llvm.arm.smlald(i32 [[TMP1]], i32 [[TMP8]], i64 [[TMP17]])
+; CHECK-NEXT:    [[RES:%.*]] = sub i64 [[ACC:%.*]], [[TMP18]]
+; CHECK-NEXT:    [[TMP16:%.*]] = trunc i32 [[TMP15]] to i16
 ; CHECK-NEXT:    [[TMP19:%.*]] = sext i16 [[TMP16]] to i32
 ; CHECK-NEXT:    [[TMP20:%.*]] = lshr i32 [[TMP15]], 16
 ; CHECK-NEXT:    [[TMP21:%.*]] = trunc i32 [[TMP20]] to i16
@@ -635,7 +644,7 @@ define i64 @exchange_multi_use_64_3(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[SEXT_ADD:%.*]] = sext i32 [[ADD]] to i64
 ; CHECK-NEXT:    [[SEXT_ADD_1:%.*]] = sext i32 [[ADD_1]] to i64
 ; CHECK-NEXT:    [[ADD_2:%.*]] = add i64 [[SEXT_ADD]], [[SEXT_ADD_1]]
-; CHECK-NEXT:    [[RES:%.*]] = sub i64 [[ACC:%.*]], [[TMP18]]
+; CHECK-NEXT:    [[RES1:%.*]] = sub i64 [[ACC]], [[ADD_2]]
 ; CHECK-NEXT:    ret i64 [[RES]]
 ;
 entry:
@@ -685,7 +694,7 @@ define i32 @exchange_multi_use_4(ptr %a, ptr %b, i32 %acc) {
 ; CHECK-NEXT:    [[LD_B_0:%.*]] = load i16, ptr [[B]], align 2
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i32, ptr [[B]], align 2
 ; CHECK-NEXT:    [[TMP9:%.*]] = trunc i32 [[TMP8]] to i16
-; CHECK-NEXT:    [[TMP10:%.*]] = call i32 @llvm.arm.smlad(i32 [[TMP1]], i32 [[TMP8]], i32 0)
+; CHECK-NEXT:    [[TMP10:%.*]] = call i32 @llvm.arm.smlad(i32 [[TMP1]], i32 [[TMP8]], i32 [[ACC:%.*]])
 ; CHECK-NEXT:    [[TMP11:%.*]] = sext i16 [[TMP9]] to i32
 ; CHECK-NEXT:    [[TMP12:%.*]] = lshr i32 [[TMP8]], 16
 ; CHECK-NEXT:    [[TMP13:%.*]] = trunc i32 [[TMP12]] to i16
@@ -698,18 +707,26 @@ define i32 @exchange_multi_use_4(ptr %a, ptr %b, i32 %acc) {
 ; CHECK-NEXT:    [[ADDR_A_2:%.*]] = getelementptr i16, ptr [[A]], i32 2
 ; CHECK-NEXT:    [[ADDR_A_3:%.*]] = getelementptr i16, ptr [[A]], i32 3
 ; CHECK-NEXT:    [[LD_A_2:%.*]] = load i16, ptr [[ADDR_A_2]], align 2
+; CHECK-NEXT:    [[TMP17:%.*]] = load i32, ptr [[ADDR_A_2]], align 2
+; CHECK-NEXT:    [[TMP20:%.*]] = call i32 @llvm.arm.smladx(i32 [[TMP8]], i32 [[TMP17]], i32 0)
+; CHECK-NEXT:    [[TMP15:%.*]] = sub i32 [[TMP10]], [[TMP20]]
+; CHECK-NEXT:    [[TMP16:%.*]] = trunc i32 [[TMP17]] to i16
+; CHECK-NEXT:    [[SEXT_A_2:%.*]] = sext i16 [[TMP16]] to i32
+; CHECK-NEXT:    [[TMP18:%.*]] = lshr i32 [[TMP17]], 16
+; CHECK-NEXT:    [[TMP19:%.*]] = trunc i32 [[TMP18]] to i16
+; CHECK-NEXT:    [[SEXT_A_3:%.*]] = sext i16 [[TMP19]] to i32
 ; CHECK-NEXT:    [[LD_A_3:%.*]] = load i16, ptr [[ADDR_A_3]], align 2
-; CHECK-NEXT:    [[SEXT_A_2:%.*]] = sext i16 [[LD_A_2]] to i32
-; CHECK-NEXT:    [[SEXT_A_3:%.*]] = sext i16 [[LD_A_3]] to i32
+; CHECK-NEXT:    [[SEXT_A_4:%.*]] = sext i16 [[LD_A_2]] to i32
+; CHECK-NEXT:    [[SEXT_A_5:%.*]] = sext i16 [[LD_A_3]] to i32
 ; CHECK-NEXT:    [[MUL_2:%.*]] = mul i32 [[TMP11]], [[SEXT_A_3]]
 ; CHECK-NEXT:    [[MUL_3:%.*]] = mul i32 [[TMP14]], [[SEXT_A_2]]
 ; CHECK-NEXT:    [[MUL_0:%.*]] = mul i32 [[TMP3]], [[TMP11]]
 ; CHECK-NEXT:    [[MUL_1:%.*]] = mul i32 [[TMP6]], [[TMP14]]
 ; CHECK-NEXT:    [[ADD_1:%.*]] = add i32 [[MUL_2]], [[MUL_3]]
 ; CHECK-NEXT:    [[ADD:%.*]] = add i32 [[MUL_0]], [[MUL_1]]
-; CHECK-NEXT:    [[SUB:%.*]] = sub i32 [[TMP10]], [[ADD_1]]
-; CHECK-NEXT:    [[RES:%.*]] = add i32 [[ACC:%.*]], [[SUB]]
-; CHECK-NEXT:    ret i32 [[RES]]
+; CHECK-NEXT:    [[SUB:%.*]] = sub i32 [[ADD]], [[ADD_1]]
+; CHECK-NEXT:    [[RES:%.*]] = add i32 [[ACC]], [[SUB]]
+; CHECK-NEXT:    ret i32 [[TMP15]]
 ;
 entry:
   %addr.a.1 = getelementptr i16, ptr %a, i32 1

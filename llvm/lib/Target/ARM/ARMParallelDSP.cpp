@@ -47,7 +47,8 @@ namespace {
 
   using MulCandList = SmallVector<std::unique_ptr<MulCandidate>, 8>;
   using MemInstList = SmallVectorImpl<LoadInst*>;
-  using MulPairList = SmallVector<std::pair<MulCandidate*, MulCandidate*>, 8>;
+  struct MulPair;
+  using MulPairList = SmallVector<MulPair, 8>;
 
   // 'MulCandidate' holds the multiplication instructions that are candidates
   // for parallel execution.
@@ -55,9 +56,8 @@ namespace {
     Instruction   *Root;
     Value*        LHS;
     Value*        RHS;
-    bool          Exchange = false;
+    bool Negated = false; // The product is subtracted.
     bool          Paired = false;
-    SmallVector<LoadInst*, 2> VecLd;    // Container for loads to widen.
 
     MulCandidate(Instruction *I, Value *lhs, Value *rhs) :
       Root(I), LHS(lhs), RHS(rhs) { }
@@ -65,10 +65,22 @@ namespace {
     bool HasTwoLoadInputs() const {
       return isa<LoadInst>(LHS) && isa<LoadInst>(RHS);
     }
+  };
 
-    LoadInst *getBaseLoad() const {
-      return VecLd.front();
-    }
+  /// Two products computed by one dual multiply. With X and Y the widened
+  /// loads, each holding a low and a high 16-bit half, the instruction adds
+  ///   SMLAD:  X.lo * Y.lo + X.hi * Y.hi    SMLADX: X.lo * Y.hi + X.hi * Y.lo
+  ///   SMLSD:  X.lo * Y.lo - X.hi * Y.hi    SMLSDX: X.lo * Y.hi - X.hi * Y.lo
+  /// to the accumulator. Pairs with Negate set are accumulated separately,
+  /// and that sum is subtracted from the accumulator once.
+  struct MulPair {
+    MulCandidate *Lo; // The product that uses X.lo.
+    MulCandidate *Hi;
+    SmallVector<LoadInst *, 2> X; // Loads to widen, low half first.
+    SmallVector<LoadInst *, 2> Y;
+    bool Exchange;
+    bool Subtract;
+    bool Negate = false;
   };
 
   /// Represent a sequence of multiply-accumulate operations with the aim to
@@ -79,14 +91,39 @@ namespace {
     MulCandList     Muls;
     MulPairList        MulPairs;
     SetVector<Instruction*> Adds;
+    DenseMap<Instruction *, bool> MulNegated;
+    SmallVector<Instruction *, 8> MulOrder;
 
   public:
     Reduction() = delete;
 
     Reduction (Instruction *Add) : Root(Add) { }
 
-    /// Record an Add instruction that is a part of the this reduction.
+    /// Record an Add or Sub instruction that is a part of the this reduction.
     void InsertAdd(Instruction *I) { Adds.insert(I); }
+
+    /// Record whether the product Mul is subtracted. Returns false if it was
+    /// already reached with the other sign.
+    bool RecordMul(Instruction *Mul, bool Negated) {
+      auto [It, Inserted] = MulNegated.try_emplace(Mul, Negated);
+      if (Inserted)
+        MulOrder.push_back(Mul);
+      return Inserted || It->second == Negated;
+    }
+
+    /// The adds and muls recorded so far, to return to when a subtree turns
+    /// out to be the accumulator instead.
+    std::pair<unsigned, unsigned> checkpoint() const {
+      return {Adds.size(), MulOrder.size()};
+    }
+
+    /// Forget the adds and muls recorded since Checkpoint.
+    void rollback(std::pair<unsigned, unsigned> Checkpoint) {
+      while (Adds.size() > Checkpoint.first)
+        Adds.pop_back();
+      while (MulOrder.size() > Checkpoint.second)
+        MulNegated.erase(MulOrder.pop_back_val());
+    }
 
     /// Create MulCandidates, each rooted at a Mul instruction, that is a part
     /// of this reduction.
@@ -107,6 +144,7 @@ namespace {
         Value *LHS = cast<Instruction>(I->getOperand(0))->getOperand(0);
         Value *RHS = cast<Instruction>(I->getOperand(1))->getOperand(0);
         Muls.push_back(std::make_unique<MulCandidate>(I, LHS, RHS));
+        Muls.back()->Negated = MulNegated.lookup(I);
       };
 
       for (auto *Add : Adds) {
@@ -127,20 +165,6 @@ namespace {
         return false;
       Acc = V;
       return true;
-    }
-
-    /// Set two MulCandidates, rooted at muls, that can be executed as a single
-    /// parallel operation.
-    void AddMulPair(MulCandidate *Mul0, MulCandidate *Mul1,
-                    bool Exchange = false) {
-      LLVM_DEBUG(dbgs() << "Pairing:\n"
-                 << *Mul0->Root << "\n"
-                 << *Mul1->Root << "\n");
-      Mul0->Paired = true;
-      Mul1->Paired = true;
-      if (Exchange)
-        Mul1->Exchange = true;
-      MulPairs.push_back(std::make_pair(Mul0, Mul1));
     }
 
     /// Return the add instruction which is the root of the reduction.
@@ -171,14 +195,13 @@ namespace {
 
     void dump() {
       LLVM_DEBUG(dbgs() << "Reduction:\n";
-        for (auto *Add : Adds)
-          LLVM_DEBUG(dbgs() << *Add << "\n");
-        for (auto &Mul : Muls)
-          LLVM_DEBUG(dbgs() << *Mul->Root << "\n"
-                     << "  " << *Mul->LHS << "\n"
-                     << "  " << *Mul->RHS << "\n");
-        LLVM_DEBUG(if (Acc) dbgs() << "Acc in: " << *Acc << "\n")
-      );
+                 for (auto *Add : Adds) LLVM_DEBUG(dbgs() << *Add << "\n");
+                 for (auto &Mul : Muls)
+                     LLVM_DEBUG(dbgs() << (Mul->Negated ? "- " : "+ ")
+                                       << *Mul->Root << "\n"
+                                       << "  " << *Mul->LHS << "\n"
+                                       << "  " << *Mul->RHS << "\n");
+                 LLVM_DEBUG(if (Acc) dbgs() << "Acc in: " << *Acc << "\n"));
     }
   };
 
@@ -209,7 +232,8 @@ namespace {
 
     template<unsigned>
     bool IsNarrowSequence(Value *V);
-    bool Search(Value *V, BasicBlock *BB, Reduction &R, bool NoWrap = false);
+    bool Search(Value *V, BasicBlock *BB, Reduction &R, bool NoWrap = false,
+                bool Negate = false);
     bool RecordMemoryOps(BasicBlock *BB);
     void InsertParallelMACs(Reduction &Reduction);
     bool AreSequentialLoads(LoadInst *Ld0, LoadInst *Ld1, MemInstList &VecMem);
@@ -416,14 +440,16 @@ bool ARMParallelDSP::RecordMemoryOps(BasicBlock *BB) {
 // to be used as the initial input to the accumulator.
 // NoWrap is set below a sign extension: the reduction accumulates in the wider
 // type, so a narrower add may only be part of it if it can't wrap.
-bool ARMParallelDSP::Search(Value *V, BasicBlock *BB, Reduction &R,
-                            bool NoWrap) {
+// Negate is set below the subtracted operand of a Sub; an accumulator can't be
+// subtracted.
+bool ARMParallelDSP::Search(Value *V, BasicBlock *BB, Reduction &R, bool NoWrap,
+                            bool Negate) {
   // If we find a non-instruction, try to use it as the initial accumulator
   // value. This may have already been found during the search in which case
   // this function will return false, signaling a search fail.
   auto *I = dyn_cast<Instruction>(V);
   if (!I)
-    return R.InsertAcc(V);
+    return !Negate && R.InsertAcc(V);
 
   if (I->getParent() != BB)
     return false;
@@ -433,37 +459,47 @@ bool ARMParallelDSP::Search(Value *V, BasicBlock *BB, Reduction &R,
     break;
   case Instruction::PHI:
     // Could be the accumulator value.
-    return R.InsertAcc(V);
-  case Instruction::Add: {
-    // Adds should be adding together two muls, or another add and a mul to
-    // be within the mac chain. One of the operands may also be the
-    // accumulator value at which point we should stop searching.
+    return !Negate && R.InsertAcc(V);
+  case Instruction::Add:
+  case Instruction::Sub: {
+    // Adds and subs should be combining two muls, or another add or sub and
+    // a mul to be within the mac chain. One of the operands may also be the
+    // accumulator value at which point we should stop searching. The second
+    // operand of a sub is subtracted.
     if (NoWrap && !I->hasNoSignedWrap())
       return false;
     R.InsertAdd(I);
+    auto Checkpoint = R.checkpoint();
     Value *LHS = I->getOperand(0);
     Value *RHS = I->getOperand(1);
-    bool ValidLHS = Search(LHS, BB, R, NoWrap);
-    bool ValidRHS = Search(RHS, BB, R, NoWrap);
+    bool NegateRHS = I->getOpcode() == Instruction::Sub ? !Negate : Negate;
+    bool ValidLHS = Search(LHS, BB, R, NoWrap, Negate);
+    bool ValidRHS = Search(RHS, BB, R, NoWrap, NegateRHS);
 
     if (ValidLHS && ValidRHS)
       return true;
 
     // Ensure we don't add the root as the incoming accumulator.
-    if (R.getRoot() == I)
+    if (R.getRoot() == I || Negate)
       return false;
 
-    return R.InsertAcc(I);
+    // I is the accumulator, so the adds and muls below it aren't part of the
+    // reduction: they would be accumulated twice.
+    if (!R.InsertAcc(I))
+      return false;
+    R.rollback(Checkpoint);
+    return true;
   }
   case Instruction::Mul: {
     Value *MulOp0 = I->getOperand(0);
     Value *MulOp1 = I->getOperand(1);
-    return IsNarrowSequence<16>(MulOp0) && IsNarrowSequence<16>(MulOp1);
+    return IsNarrowSequence<16>(MulOp0) && IsNarrowSequence<16>(MulOp1) &&
+           R.RecordMul(I, Negate);
   }
   case Instruction::SExt:
     // The sign extension of a sum is only the sum of the sign extensions if
     // the narrow sum doesn't wrap.
-    return Search(I->getOperand(0), BB, R, /*NoWrap=*/true);
+    return Search(I->getOperand(0), BB, R, /*NoWrap=*/true, Negate);
   }
   return false;
 }
@@ -504,11 +540,13 @@ bool ARMParallelDSP::MatchSMLAD(Function &F) {
 
   for (auto &BB : F) {
     SmallPtrSet<Instruction*, 4> AllAdds;
+    SmallVector<std::unique_ptr<Reduction>, 4> Reductions;
     if (!RecordMemoryOps(&BB))
       continue;
 
     for (Instruction &I : reverse(BB)) {
-      if (I.getOpcode() != Instruction::Add)
+      if (I.getOpcode() != Instruction::Add &&
+          I.getOpcode() != Instruction::Sub)
         continue;
 
       if (AllAdds.count(&I))
@@ -518,19 +556,29 @@ bool ARMParallelDSP::MatchSMLAD(Function &F) {
       if (!Ty->isIntegerTy(32) && !Ty->isIntegerTy(64))
         continue;
 
-      Reduction R(&I);
-      if (!Search(&I, &BB, R))
+      auto R = std::make_unique<Reduction>(&I);
+      if (!Search(&I, &BB, *R))
         continue;
 
-      R.InsertMuls();
-      LLVM_DEBUG(dbgs() << "After search, Reduction:\n"; R.dump());
+      R->InsertMuls();
+      LLVM_DEBUG(dbgs() << "After search, Reduction:\n"; R->dump());
 
-      if (!CreateParallelPairs(R))
+      if (!CreateParallelPairs(*R))
         continue;
 
-      InsertParallelMACs(R);
+      AllAdds.insert_range(R->getAdds());
+      Reductions.push_back(std::move(R));
+    }
+
+    // Insert the MACs only once every reduction is paired: widening the
+    // loads of one reduction replaces the sign extensions that other
+    // reductions of the same loads (as in a complex multiply) start from.
+    // Insert in the order found, from the end of the block, so that a
+    // reduction that uses an earlier one's result as its accumulator sees it
+    // replaced too.
+    for (auto &R : Reductions) {
+      InsertParallelMACs(*R);
       Changed = true;
-      AllAdds.insert_range(R.getAdds());
       LLVM_DEBUG(dbgs() << "BB after inserting parallel MACs:\n" << BB);
     }
   }
@@ -550,40 +598,76 @@ bool ARMParallelDSP::CreateParallelPairs(Reduction &R) {
       return false;
   }
 
+  // Try each order of each mul's operands. The first operands must be
+  // sequential loads, which become X, and the second operands Y. The product
+  // of X's low half is Lo.
+  // A pair that needs Negate costs one more instruction, so try every order
+  // without it first.
   auto CanPair = [&](Reduction &R, MulCandidate *PMul0, MulCandidate *PMul1) {
-    // The first elements of each vector should be loads with sexts. If we
-    // find that its two pairs of consecutive loads, then these can be
-    // transformed into two wider loads and the users can be replaced with
-    // DSP intrinsics.
-    auto Ld0 = static_cast<LoadInst*>(PMul0->LHS);
-    auto Ld1 = static_cast<LoadInst*>(PMul1->LHS);
-    auto Ld2 = static_cast<LoadInst*>(PMul0->RHS);
-    auto Ld3 = static_cast<LoadInst*>(PMul1->RHS);
+    for (bool AllowNegate : {false, true})
+      for (bool Swap0 : {false, true}) {
+        for (bool Swap1 : {false, true}) {
+          auto *A0 = cast<LoadInst>(Swap0 ? PMul0->RHS : PMul0->LHS);
+          auto *B0 = cast<LoadInst>(Swap0 ? PMul0->LHS : PMul0->RHS);
+          auto *A1 = cast<LoadInst>(Swap1 ? PMul1->RHS : PMul1->LHS);
+          auto *B1 = cast<LoadInst>(Swap1 ? PMul1->LHS : PMul1->RHS);
+          // Check that each mul is operating on two different loads.
+          if (A0 == B0 || A1 == B1)
+            continue;
 
-    // Check that each mul is operating on two different loads.
-    if (Ld0 == Ld2 || Ld1 == Ld3)
-      return false;
+          MulPair P;
+          LoadInst *BLo, *BHi;
+          bool Reversed = false;
+          if (AreSequentialLoads(A0, A1, P.X)) {
+            P.Lo = PMul0, P.Hi = PMul1, BLo = B0, BHi = B1;
+          } else if (AreSequentialLoads(A1, A0, P.X)) {
+            P.Lo = PMul1, P.Hi = PMul0, BLo = B1, BHi = B0;
+            Reversed = true;
+          } else {
+            continue;
+          }
 
-    if (AreSequentialLoads(Ld0, Ld1, PMul0->VecLd)) {
-      if (AreSequentialLoads(Ld2, Ld3, PMul1->VecLd)) {
-        LLVM_DEBUG(dbgs() << "OK: found two pairs of parallel loads!\n");
-        R.AddMulPair(PMul0, PMul1);
-        return true;
-      } else if (AreSequentialLoads(Ld3, Ld2, PMul1->VecLd)) {
-        LLVM_DEBUG(dbgs() << "OK: found two pairs of parallel loads!\n");
-        LLVM_DEBUG(dbgs() << "    exchanging Ld2 and Ld3\n");
-        R.AddMulPair(PMul0, PMul1, true);
-        return true;
+          if (AreSequentialLoads(BLo, BHi, P.Y))
+            P.Exchange = false;
+          else if (AreSequentialLoads(BHi, BLo, P.Y))
+            P.Exchange = true;
+          else
+            continue;
+
+          P.Subtract = P.Lo->Negated != P.Hi->Negated;
+          if (P.Lo->Negated && P.Hi->Negated) {
+            // acc - (Lo + Hi).
+            if (!AllowNegate)
+              continue;
+            P.Negate = true;
+          } else if (P.Lo->Negated && P.Exchange) {
+            // Swapping X and Y gives Y.lo * X.hi - Y.hi * X.lo, which is
+            // Hi - Lo.
+            std::swap(P.X, P.Y);
+            std::swap(P.Lo, P.Hi);
+          } else if (P.Lo->Negated) {
+            // acc - (Lo - Hi).
+            if (!AllowNegate)
+              continue;
+            P.Negate = true;
+          } else if (!P.Subtract && P.Exchange && Reversed) {
+            // SMLADX is symmetric in X and Y; keep the operand order the pass
+            // has always used for this case.
+            std::swap(P.X, P.Y);
+          }
+
+          LLVM_DEBUG(dbgs() << "OK: found two pairs of parallel loads!\n"
+                            << (P.Subtract ? "  subtract" : "  add")
+                            << (P.Exchange ? ", exchanged" : "")
+                            << (P.Negate ? ", negated" : "") << "\n"
+                            << *P.Lo->Root << "\n"
+                            << *P.Hi->Root << "\n");
+          P.Lo->Paired = true;
+          P.Hi->Paired = true;
+          R.getMulPairs().push_back(std::move(P));
+          return true;
+        }
       }
-    } else if (AreSequentialLoads(Ld1, Ld0, PMul0->VecLd) &&
-               AreSequentialLoads(Ld2, Ld3, PMul1->VecLd)) {
-      LLVM_DEBUG(dbgs() << "OK: found two pairs of parallel loads!\n");
-      LLVM_DEBUG(dbgs() << "    exchanging Ld0 and Ld1\n");
-      LLVM_DEBUG(dbgs() << "    and swapping muls\n");
-      // Only the second operand can be exchanged, so swap the muls.
-      R.AddMulPair(PMul1, PMul0, true);
-      return true;
-    }
     return false;
   };
 
@@ -618,22 +702,20 @@ bool ARMParallelDSP::CreateParallelPairs(Reduction &R) {
 
 void ARMParallelDSP::InsertParallelMACs(Reduction &R) {
 
-  auto CreateSMLAD = [&](LoadInst* WideLd0, LoadInst *WideLd1,
-                         Value *Acc, bool Exchange,
+  auto CreateSMLAD = [&](LoadInst *WideLd0, LoadInst *WideLd1, Value *Acc,
+                         bool Exchange, bool Subtract,
                          Instruction *InsertAfter) {
     // Replace the reduction chain with an intrinsic call
 
     Value* Args[] = { WideLd0, WideLd1, Acc };
-    Function *SMLAD = nullptr;
-    if (Exchange)
-      SMLAD =
-          Acc->getType()->isIntegerTy(32)
-              ? Intrinsic::getOrInsertDeclaration(M, Intrinsic::arm_smladx)
-              : Intrinsic::getOrInsertDeclaration(M, Intrinsic::arm_smlaldx);
-    else
-      SMLAD = Acc->getType()->isIntegerTy(32)
-                  ? Intrinsic::getOrInsertDeclaration(M, Intrinsic::arm_smlad)
-                  : Intrinsic::getOrInsertDeclaration(M, Intrinsic::arm_smlald);
+    static constexpr Intrinsic::ID IDs[2][2][2] = {
+        // [Subtract][Exchange][Is64Bit]
+        {{Intrinsic::arm_smlad, Intrinsic::arm_smlald},
+         {Intrinsic::arm_smladx, Intrinsic::arm_smlaldx}},
+        {{Intrinsic::arm_smlsd, Intrinsic::arm_smlsld},
+         {Intrinsic::arm_smlsdx, Intrinsic::arm_smlsldx}}};
+    Function *SMLAD = Intrinsic::getOrInsertDeclaration(
+        M, IDs[Subtract][Exchange][Acc->getType()->isIntegerTy(64)]);
 
     IRBuilder<NoFolder> Builder(InsertAfter->getIterator());
     Instruction *Call = Builder.CreateCall(SMLAD, Args);
@@ -677,7 +759,12 @@ void ARMParallelDSP::InsertParallelMACs(Reduction &R) {
     }
 
     if (!Acc) {
-      Acc = Mul;
+      if (MulCand->Negated) {
+        Builder.SetInsertPoint(&*++BasicBlock::iterator(Mul));
+        Acc = Builder.CreateNeg(Mul);
+      } else {
+        Acc = Mul;
+      }
       continue;
     }
 
@@ -685,7 +772,8 @@ void ARMParallelDSP::InsertParallelMACs(Reduction &R) {
     // phi. But the phi will dominate Mul, meaning that Mul will be the
     // insertion point.
     Builder.SetInsertPoint(GetInsertPoint(Mul, Acc));
-    Acc = Builder.CreateAdd(Mul, Acc);
+    Acc = MulCand->Negated ? Builder.CreateSub(Acc, Mul)
+                           : Builder.CreateAdd(Mul, Acc);
   }
 
   if (!Acc) {
@@ -699,29 +787,39 @@ void ARMParallelDSP::InsertParallelMACs(Reduction &R) {
 
   // Roughly sort the mul pairs in their program order.
   llvm::sort(R.getMulPairs(), [](auto &PairA, auto &PairB) {
-    const Instruction *A = PairA.first->Root;
-    const Instruction *B = PairB.first->Root;
+    const Instruction *A = PairA.Lo->Root;
+    const Instruction *B = PairB.Lo->Root;
     return A->comesBefore(B);
   });
 
   IntegerType *Ty = IntegerType::get(M->getContext(), 32);
+  Value *NegAcc = nullptr;
   for (auto &Pair : R.getMulPairs()) {
-    MulCandidate *LHSMul = Pair.first;
-    MulCandidate *RHSMul = Pair.second;
-    LoadInst *BaseLHS = LHSMul->getBaseLoad();
-    LoadInst *BaseRHS = RHSMul->getBaseLoad();
-    auto LIt = WideLoads.find(BaseLHS);
-    LoadInst *WideLHS = LIt != WideLoads.end()
-                            ? LIt->second->getLoad()
-                            : CreateWideLoad(LHSMul->VecLd, Ty);
-    auto RIt = WideLoads.find(BaseRHS);
-    LoadInst *WideRHS = RIt != WideLoads.end()
-                            ? RIt->second->getLoad()
-                            : CreateWideLoad(RHSMul->VecLd, Ty);
+    auto GetWideLoad = [&](MemInstList &Loads) {
+      auto It = WideLoads.find(Loads.front());
+      return It != WideLoads.end() ? It->second->getLoad()
+                                   : CreateWideLoad(Loads, Ty);
+    };
+    LoadInst *WideLHS = GetWideLoad(Pair.X);
+    LoadInst *WideRHS = GetWideLoad(Pair.Y);
 
     Instruction *InsertAfter = GetInsertPoint(WideLHS, WideRHS);
-    InsertAfter = GetInsertPoint(InsertAfter, Acc);
-    Acc = CreateSMLAD(WideLHS, WideRHS, Acc, RHSMul->Exchange, InsertAfter);
+    if (!Pair.Negate) {
+      InsertAfter = GetInsertPoint(InsertAfter, Acc);
+      Acc = CreateSMLAD(WideLHS, WideRHS, Acc, Pair.Exchange, Pair.Subtract,
+                        InsertAfter);
+      continue;
+    }
+    if (NegAcc)
+      InsertAfter = GetInsertPoint(InsertAfter, NegAcc);
+    else
+      NegAcc = ConstantInt::get(R.getType(), 0);
+    NegAcc = CreateSMLAD(WideLHS, WideRHS, NegAcc, Pair.Exchange, Pair.Subtract,
+                         InsertAfter);
+  }
+  if (NegAcc) {
+    Builder.SetInsertPoint(GetInsertPoint(Acc, NegAcc));
+    Acc = Builder.CreateSub(Acc, NegAcc);
   }
   R.UpdateRoot(cast<Instruction>(Acc));
 }

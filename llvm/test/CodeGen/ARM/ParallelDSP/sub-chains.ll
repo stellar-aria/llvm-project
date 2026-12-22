@@ -10,17 +10,30 @@ define i32 @diff2(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP8:%.*]] = call i32 @llvm.arm.smlsd(i32 [[TMP6]], i32 [[TMP0]], i32 0)
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP11]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[B0]], [[A0]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[B1]], [[A1]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP9]], [[TMP2]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP12]], [[TMP5]]
 ; CHECK-NEXT:    [[R:%.*]] = sub nsw i32 [[M0]], [[M1]]
-; CHECK-NEXT:    ret i32 [[R]]
+; CHECK-NEXT:    ret i32 [[TMP8]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -47,17 +60,31 @@ define i32 @diff2_rev(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = call i32 @llvm.arm.smlsd(i32 [[TMP6]], i32 [[TMP0]], i32 0)
+; CHECK-NEXT:    [[TMP8:%.*]] = sub i32 0, [[TMP7]]
+; CHECK-NEXT:    [[TMP9:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP10:%.*]] = sext i16 [[TMP9]] to i32
+; CHECK-NEXT:    [[TMP11:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP12:%.*]] = trunc i32 [[TMP11]] to i16
+; CHECK-NEXT:    [[TMP13:%.*]] = sext i16 [[TMP12]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[B0]], [[A0]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[B1]], [[A1]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP10]], [[TMP2]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP13]], [[TMP5]]
 ; CHECK-NEXT:    [[R:%.*]] = sub nsw i32 [[M1]], [[M0]]
-; CHECK-NEXT:    ret i32 [[R]]
+; CHECK-NEXT:    ret i32 [[TMP8]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -84,17 +111,30 @@ define i32 @cross_diff(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP8:%.*]] = call i32 @llvm.arm.smlsdx(i32 [[TMP0]], i32 [[TMP6]], i32 0)
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP11]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[A0]], [[B1]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[A1]], [[B0]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP2]], [[TMP12]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP5]], [[TMP9]]
 ; CHECK-NEXT:    [[R:%.*]] = sub nsw i32 [[M0]], [[M1]]
-; CHECK-NEXT:    ret i32 [[R]]
+; CHECK-NEXT:    ret i32 [[TMP8]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -121,17 +161,30 @@ define i32 @cross_diff_rev(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP8:%.*]] = call i32 @llvm.arm.smlsdx(i32 [[TMP6]], i32 [[TMP0]], i32 0)
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP11]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[A0]], [[B1]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[A1]], [[B0]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP2]], [[TMP12]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP5]], [[TMP9]]
 ; CHECK-NEXT:    [[R:%.*]] = sub nsw i32 [[M1]], [[M0]]
-; CHECK-NEXT:    ret i32 [[R]]
+; CHECK-NEXT:    ret i32 [[TMP8]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -158,17 +211,30 @@ define i32 @cmul_im(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP8:%.*]] = call i32 @llvm.arm.smladx(i32 [[TMP0]], i32 [[TMP6]], i32 0)
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP11]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[B1]], [[A0]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[A1]], [[B0]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP12]], [[TMP2]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP5]], [[TMP9]]
 ; CHECK-NEXT:    [[R:%.*]] = add nsw i32 [[M0]], [[M1]]
-; CHECK-NEXT:    ret i32 [[R]]
+; CHECK-NEXT:    ret i32 [[TMP8]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -195,21 +261,35 @@ define void @cmul(ptr %re, ptr %im, ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP13:%.*]] = call i32 @llvm.arm.smlsd(i32 [[TMP6]], i32 [[TMP0]], i32 0)
+; CHECK-NEXT:    [[TMP8:%.*]] = call i32 @llvm.arm.smladx(i32 [[TMP0]], i32 [[TMP6]], i32 0)
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP11]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[B0]], [[A0]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[B1]], [[A1]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP9]], [[TMP2]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP12]], [[TMP5]]
 ; CHECK-NEXT:    [[R:%.*]] = sub nsw i32 [[M0]], [[M1]]
-; CHECK-NEXT:    store i32 [[R]], ptr [[RE]], align 4
-; CHECK-NEXT:    [[M2:%.*]] = mul nsw i32 [[B1]], [[A0]]
-; CHECK-NEXT:    [[M3:%.*]] = mul nsw i32 [[A1]], [[B0]]
+; CHECK-NEXT:    store i32 [[TMP13]], ptr [[RE]], align 4
+; CHECK-NEXT:    [[M2:%.*]] = mul nsw i32 [[TMP12]], [[TMP2]]
+; CHECK-NEXT:    [[M3:%.*]] = mul nsw i32 [[TMP5]], [[TMP9]]
 ; CHECK-NEXT:    [[I:%.*]] = add nsw i32 [[M2]], [[M3]]
-; CHECK-NEXT:    store i32 [[I]], ptr [[IM]], align 4
+; CHECK-NEXT:    store i32 [[TMP8]], ptr [[IM]], align 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -242,18 +322,31 @@ define i32 @acc_sub(ptr %a, ptr %b, i32 %acc) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP8:%.*]] = call i32 @llvm.arm.smlsd(i32 [[TMP6]], i32 [[TMP0]], i32 [[ACC]])
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP11]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[B0]], [[A0]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[B1]], [[A1]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP9]], [[TMP2]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP12]], [[TMP5]]
 ; CHECK-NEXT:    [[T:%.*]] = add nsw i32 [[ACC]], [[M0]]
 ; CHECK-NEXT:    [[R:%.*]] = sub nsw i32 [[T]], [[M1]]
-; CHECK-NEXT:    ret i32 [[R]]
+; CHECK-NEXT:    ret i32 [[TMP8]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -281,18 +374,32 @@ define i32 @neg_neg(ptr %a, ptr %b, i32 %acc) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = call i32 @llvm.arm.smlad(i32 [[TMP6]], i32 [[TMP0]], i32 0)
+; CHECK-NEXT:    [[TMP8:%.*]] = sub i32 [[ACC]], [[TMP7]]
+; CHECK-NEXT:    [[TMP9:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP10:%.*]] = sext i16 [[TMP9]] to i32
+; CHECK-NEXT:    [[TMP11:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP12:%.*]] = trunc i32 [[TMP11]] to i16
+; CHECK-NEXT:    [[TMP13:%.*]] = sext i16 [[TMP12]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[B0]], [[A0]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[B1]], [[A1]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP10]], [[TMP2]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP13]], [[TMP5]]
 ; CHECK-NEXT:    [[T:%.*]] = sub nsw i32 [[ACC]], [[M0]]
 ; CHECK-NEXT:    [[R:%.*]] = sub nsw i32 [[T]], [[M1]]
-; CHECK-NEXT:    ret i32 [[R]]
+; CHECK-NEXT:    ret i32 [[TMP8]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -320,20 +427,33 @@ define i64 @sub64(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP8:%.*]] = call i64 @llvm.arm.smlsld(i32 [[TMP6]], i32 [[TMP0]], i64 [[ACC]])
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP11]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[B0]], [[A0]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[B1]], [[A1]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP9]], [[TMP2]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP12]], [[TMP5]]
 ; CHECK-NEXT:    [[E0:%.*]] = sext i32 [[M0]] to i64
 ; CHECK-NEXT:    [[E1:%.*]] = sext i32 [[M1]] to i64
 ; CHECK-NEXT:    [[T:%.*]] = add i64 [[ACC]], [[E0]]
 ; CHECK-NEXT:    [[R:%.*]] = sub i64 [[T]], [[E1]]
-; CHECK-NEXT:    ret i64 [[R]]
+; CHECK-NEXT:    ret i64 [[TMP8]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -364,17 +484,30 @@ define i64 @sext_sub_wraps(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP8:%.*]] = call i32 @llvm.arm.smlsd(i32 [[TMP6]], i32 [[TMP0]], i32 0)
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP11]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul i32 [[B0]], [[A0]]
-; CHECK-NEXT:    [[M1:%.*]] = mul i32 [[B1]], [[A1]]
+; CHECK-NEXT:    [[M0:%.*]] = mul i32 [[TMP9]], [[TMP2]]
+; CHECK-NEXT:    [[M1:%.*]] = mul i32 [[TMP12]], [[TMP5]]
 ; CHECK-NEXT:    [[D:%.*]] = sub i32 [[M0]], [[M1]]
-; CHECK-NEXT:    [[E:%.*]] = sext i32 [[D]] to i64
+; CHECK-NEXT:    [[E:%.*]] = sext i32 [[TMP8]] to i64
 ; CHECK-NEXT:    [[R:%.*]] = add i64 [[ACC]], [[E]]
 ; CHECK-NEXT:    ret i64 [[R]]
 ;
@@ -405,19 +538,32 @@ define i64 @sext_sub_nsw(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i16, ptr [[A]], i32 1
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr i16, ptr [[B]], i32 1
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP8:%.*]] = call i64 @llvm.arm.smlsld(i32 [[TMP6]], i32 [[TMP0]], i64 [[ACC]])
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP11]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[B0]], [[A0]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[B1]], [[A1]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP9]], [[TMP2]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP12]], [[TMP5]]
 ; CHECK-NEXT:    [[D:%.*]] = sub nsw i32 [[M0]], [[M1]]
 ; CHECK-NEXT:    [[E:%.*]] = sext i32 [[D]] to i64
 ; CHECK-NEXT:    [[R:%.*]] = add i64 [[ACC]], [[E]]
-; CHECK-NEXT:    ret i64 [[R]]
+; CHECK-NEXT:    ret i64 [[TMP8]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -447,29 +593,42 @@ define i32 @dot_sub_loop(ptr %a, ptr %b, i32 %n) {
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[LOOP:.*]], label %[[EXIT:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[S:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[S_NEXT:%.*]], %[[LOOP]] ]
+; CHECK-NEXT:    [[S:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[TMP8:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i16, ptr [[A]], i32 [[I]]
 ; CHECK-NEXT:    [[PB0:%.*]] = getelementptr inbounds i16, ptr [[B]], i32 [[I]]
 ; CHECK-NEXT:    [[I1:%.*]] = or disjoint i32 [[I]], 1
 ; CHECK-NEXT:    [[PA1:%.*]] = getelementptr inbounds i16, ptr [[A]], i32 [[I1]]
 ; CHECK-NEXT:    [[PB1:%.*]] = getelementptr inbounds i16, ptr [[B]], i32 [[I1]]
 ; CHECK-NEXT:    [[LA0:%.*]] = load i16, ptr [[PA0]], align 2
+; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[PA0]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i16
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[TMP3:%.*]] = lshr i32 [[TMP0]], 16
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[TMP4]] to i32
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[PB0]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[PB0]], align 2
+; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP8]] = call i32 @llvm.arm.smlsd(i32 [[TMP6]], i32 [[TMP0]], i32 [[S]])
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
+; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP11]] to i32
 ; CHECK-NEXT:    [[LA1:%.*]] = load i16, ptr [[PA1]], align 2
 ; CHECK-NEXT:    [[LB1:%.*]] = load i16, ptr [[PB1]], align 2
 ; CHECK-NEXT:    [[A0:%.*]] = sext i16 [[LA0]] to i32
 ; CHECK-NEXT:    [[B0:%.*]] = sext i16 [[LB0]] to i32
 ; CHECK-NEXT:    [[A1:%.*]] = sext i16 [[LA1]] to i32
 ; CHECK-NEXT:    [[B1:%.*]] = sext i16 [[LB1]] to i32
-; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[B0]], [[A0]]
-; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[B1]], [[A1]]
+; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP9]], [[TMP2]]
+; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP12]], [[TMP5]]
 ; CHECK-NEXT:    [[T:%.*]] = add nsw i32 [[S]], [[M0]]
-; CHECK-NEXT:    [[S_NEXT]] = sub nsw i32 [[T]], [[M1]]
+; CHECK-NEXT:    [[S_NEXT:%.*]] = sub nsw i32 [[T]], [[M1]]
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 2
 ; CHECK-NEXT:    [[DONE:%.*]] = icmp sge i32 [[I_NEXT]], [[N]]
 ; CHECK-NEXT:    br i1 [[DONE]], label %[[EXIT]], label %[[LOOP]]
 ; CHECK:       [[EXIT]]:
-; CHECK-NEXT:    [[R:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[S_NEXT]], %[[LOOP]] ]
+; CHECK-NEXT:    [[R:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[TMP8]], %[[LOOP]] ]
 ; CHECK-NEXT:    ret i32 [[R]]
 ;
 entry:
@@ -540,9 +699,10 @@ define i32 @nested_sub_acc(ptr %a, ptr %b, i32 %acc) {
 ; CHECK-NEXT:    [[M3:%.*]] = mul nsw i32 [[TMP5]], [[TMP9]]
 ; CHECK-NEXT:    [[I:%.*]] = add i32 [[M2]], [[M3]]
 ; CHECK-NEXT:    [[S:%.*]] = sub i32 [[TMP8]], [[ACC]]
+; CHECK-NEXT:    [[TMP13:%.*]] = call i32 @llvm.arm.smlad(i32 [[TMP0]], i32 [[TMP6]], i32 [[S]])
 ; CHECK-NEXT:    [[R:%.*]] = add i32 [[M0]], [[S]]
 ; CHECK-NEXT:    [[R2:%.*]] = add i32 [[R]], [[M1]]
-; CHECK-NEXT:    ret i32 [[R2]]
+; CHECK-NEXT:    ret i32 [[TMP13]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -582,6 +742,7 @@ define i32 @nested_add_shl(ptr %a, ptr %b, i32 %acc) {
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
 ; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
 ; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP13:%.*]] = call i32 @llvm.arm.smladx(i32 [[TMP0]], i32 [[TMP6]], i32 0)
 ; CHECK-NEXT:    [[TMP8:%.*]] = sext i16 [[TMP7]] to i32
 ; CHECK-NEXT:    [[TMP9:%.*]] = lshr i32 [[TMP6]], 16
 ; CHECK-NEXT:    [[TMP10:%.*]] = trunc i32 [[TMP9]] to i16
@@ -597,12 +758,11 @@ define i32 @nested_add_shl(ptr %a, ptr %b, i32 %acc) {
 ; CHECK-NEXT:    [[M3:%.*]] = mul nsw i32 [[TMP5]], [[TMP8]]
 ; CHECK-NEXT:    [[I:%.*]] = add i32 [[M2]], [[M3]]
 ; CHECK-NEXT:    [[X:%.*]] = shl i32 [[ACC]], 1
-; CHECK-NEXT:    [[S:%.*]] = add i32 [[I]], [[X]]
+; CHECK-NEXT:    [[S:%.*]] = add i32 [[TMP13]], [[X]]
 ; CHECK-NEXT:    [[TMP12:%.*]] = call i32 @llvm.arm.smlad(i32 [[TMP0]], i32 [[TMP6]], i32 [[S]])
-; CHECK-NEXT:    [[TMP13:%.*]] = call i32 @llvm.arm.smladx(i32 [[TMP0]], i32 [[TMP6]], i32 [[TMP12]])
 ; CHECK-NEXT:    [[R:%.*]] = add i32 [[M0]], [[S]]
 ; CHECK-NEXT:    [[R2:%.*]] = add i32 [[R]], [[M1]]
-; CHECK-NEXT:    ret i32 [[TMP13]]
+; CHECK-NEXT:    ret i32 [[TMP12]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -643,6 +803,7 @@ define i32 @conflict(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[LB0:%.*]] = load i16, ptr [[B]], align 2
 ; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
 ; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
+; CHECK-NEXT:    [[TMP14:%.*]] = call i32 @llvm.arm.smladx(i32 [[TMP0]], i32 [[TMP6]], i32 0)
 ; CHECK-NEXT:    [[TMP8:%.*]] = sext i16 [[TMP7]] to i32
 ; CHECK-NEXT:    [[TMP9:%.*]] = lshr i32 [[TMP6]], 16
 ; CHECK-NEXT:    [[TMP10:%.*]] = trunc i32 [[TMP9]] to i16
@@ -654,14 +815,14 @@ define i32 @conflict(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[SB1:%.*]] = sext i16 [[LB1]] to i32
 ; CHECK-NEXT:    [[M0:%.*]] = mul nsw i32 [[TMP2]], [[TMP8]]
 ; CHECK-NEXT:    [[M1:%.*]] = mul nsw i32 [[TMP5]], [[TMP11]]
-; CHECK-NEXT:    [[TMP12:%.*]] = call i32 @llvm.arm.smladx(i32 [[TMP0]], i32 [[TMP6]], i32 [[M1]])
 ; CHECK-NEXT:    [[M2:%.*]] = mul nsw i32 [[TMP2]], [[TMP11]]
 ; CHECK-NEXT:    [[M3:%.*]] = mul nsw i32 [[TMP5]], [[TMP8]]
 ; CHECK-NEXT:    [[D:%.*]] = sub i32 [[M0]], [[M1]]
 ; CHECK-NEXT:    [[I:%.*]] = add i32 [[M2]], [[M3]]
-; CHECK-NEXT:    [[X:%.*]] = add i32 [[I]], [[M1]]
+; CHECK-NEXT:    [[TMP12:%.*]] = add i32 [[TMP14]], [[M1]]
+; CHECK-NEXT:    [[TMP13:%.*]] = call i32 @llvm.arm.smlsd(i32 [[TMP0]], i32 [[TMP6]], i32 [[TMP12]])
 ; CHECK-NEXT:    [[R:%.*]] = add i32 [[D]], [[TMP12]]
-; CHECK-NEXT:    ret i32 [[R]]
+; CHECK-NEXT:    ret i32 [[TMP13]]
 ;
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1

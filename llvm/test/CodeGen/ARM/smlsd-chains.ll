@@ -7,22 +7,16 @@
 define i32 @diff2(ptr %a, ptr %b) {
 ; THUMB2-LABEL: diff2:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    ldrsh.w r2, [r0]
-; THUMB2-NEXT:    ldrsh.w r3, [r1]
-; THUMB2-NEXT:    ldrsh.w r0, [r0, #2]
-; THUMB2-NEXT:    ldrsh.w r1, [r1, #2]
-; THUMB2-NEXT:    muls r2, r3, r2
-; THUMB2-NEXT:    mls r0, r1, r0, r2
+; THUMB2-NEXT:    ldr r0, [r0]
+; THUMB2-NEXT:    ldr r1, [r1]
+; THUMB2-NEXT:    smusd r0, r1, r0
 ; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: diff2:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    ldrsh r2, [r0]
-; ARM-NEXT:    ldrsh r3, [r1]
-; ARM-NEXT:    ldrsh r0, [r0, #2]
-; ARM-NEXT:    ldrsh r1, [r1, #2]
-; ARM-NEXT:    smulbb r2, r3, r2
-; ARM-NEXT:    mls r0, r1, r0, r2
+; ARM-NEXT:    ldr r0, [r0]
+; ARM-NEXT:    ldr r1, [r1]
+; ARM-NEXT:    smusd r0, r1, r0
 ; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -45,22 +39,18 @@ entry:
 define i32 @diff2_rev(ptr %a, ptr %b) {
 ; THUMB2-LABEL: diff2_rev:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    ldrsh.w r2, [r0]
-; THUMB2-NEXT:    ldrsh.w r0, [r0, #2]
-; THUMB2-NEXT:    ldrsh.w r3, [r1, #2]
-; THUMB2-NEXT:    ldrsh.w r1, [r1]
-; THUMB2-NEXT:    muls r0, r3, r0
-; THUMB2-NEXT:    mls r0, r1, r2, r0
+; THUMB2-NEXT:    ldr r0, [r0]
+; THUMB2-NEXT:    ldr r1, [r1]
+; THUMB2-NEXT:    smusd r0, r1, r0
+; THUMB2-NEXT:    rsbs r0, r0, #0
 ; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: diff2_rev:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    ldrsh r2, [r0, #2]
-; ARM-NEXT:    ldrsh r3, [r1, #2]
-; ARM-NEXT:    ldrsh r0, [r0]
-; ARM-NEXT:    ldrsh r1, [r1]
-; ARM-NEXT:    smulbb r2, r3, r2
-; ARM-NEXT:    mls r0, r1, r0, r2
+; ARM-NEXT:    ldr r0, [r0]
+; ARM-NEXT:    ldr r1, [r1]
+; ARM-NEXT:    smusd r0, r1, r0
+; ARM-NEXT:    rsb r0, r0, #0
 ; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -83,22 +73,16 @@ entry:
 define i32 @cross_diff(ptr %a, ptr %b) {
 ; THUMB2-LABEL: cross_diff:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    ldrsh.w r2, [r0]
-; THUMB2-NEXT:    ldrsh.w r3, [r1, #2]
-; THUMB2-NEXT:    ldrsh.w r0, [r0, #2]
-; THUMB2-NEXT:    ldrsh.w r1, [r1]
-; THUMB2-NEXT:    muls r2, r3, r2
-; THUMB2-NEXT:    mls r0, r0, r1, r2
+; THUMB2-NEXT:    ldr r0, [r0]
+; THUMB2-NEXT:    ldr r1, [r1]
+; THUMB2-NEXT:    smusdx r0, r0, r1
 ; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: cross_diff:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    ldrsh r2, [r1, #2]
-; ARM-NEXT:    ldrsh r3, [r0]
-; ARM-NEXT:    ldrsh r1, [r1]
-; ARM-NEXT:    ldrsh r0, [r0, #2]
-; ARM-NEXT:    smulbb r2, r3, r2
-; ARM-NEXT:    mls r0, r0, r1, r2
+; ARM-NEXT:    ldr r1, [r1]
+; ARM-NEXT:    ldr r0, [r0]
+; ARM-NEXT:    smusdx r0, r0, r1
 ; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -121,22 +105,16 @@ entry:
 define i32 @cross_diff_rev(ptr %a, ptr %b) {
 ; THUMB2-LABEL: cross_diff_rev:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    ldrsh.w r2, [r0]
-; THUMB2-NEXT:    ldrsh.w r0, [r0, #2]
-; THUMB2-NEXT:    ldrsh.w r3, [r1]
-; THUMB2-NEXT:    ldrsh.w r1, [r1, #2]
-; THUMB2-NEXT:    muls r0, r3, r0
-; THUMB2-NEXT:    mls r0, r2, r1, r0
+; THUMB2-NEXT:    ldr r0, [r0]
+; THUMB2-NEXT:    ldr r1, [r1]
+; THUMB2-NEXT:    smusdx r0, r1, r0
 ; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: cross_diff_rev:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    ldrsh r2, [r1]
-; ARM-NEXT:    ldrsh r3, [r0, #2]
-; ARM-NEXT:    ldrsh r1, [r1, #2]
-; ARM-NEXT:    ldrsh r0, [r0]
-; ARM-NEXT:    smulbb r2, r3, r2
-; ARM-NEXT:    mls r0, r0, r1, r2
+; ARM-NEXT:    ldr r0, [r0]
+; ARM-NEXT:    ldr r1, [r1]
+; ARM-NEXT:    smusdx r0, r1, r0
 ; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -159,22 +137,16 @@ entry:
 define i32 @cmul_im(ptr %a, ptr %b) {
 ; THUMB2-LABEL: cmul_im:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    ldrsh.w r2, [r0]
-; THUMB2-NEXT:    ldrsh.w r3, [r1, #2]
-; THUMB2-NEXT:    ldrsh.w r0, [r0, #2]
-; THUMB2-NEXT:    ldrsh.w r1, [r1]
-; THUMB2-NEXT:    muls r2, r3, r2
-; THUMB2-NEXT:    smlabb r0, r0, r1, r2
+; THUMB2-NEXT:    ldr r0, [r0]
+; THUMB2-NEXT:    ldr r1, [r1]
+; THUMB2-NEXT:    smuadx r0, r0, r1
 ; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: cmul_im:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    ldrsh r2, [r0]
-; ARM-NEXT:    ldrsh r3, [r1, #2]
-; ARM-NEXT:    ldrsh r1, [r1]
-; ARM-NEXT:    ldrsh r0, [r0, #2]
-; ARM-NEXT:    smulbb r2, r3, r2
-; ARM-NEXT:    smlabb r0, r0, r1, r2
+; ARM-NEXT:    ldr r1, [r1]
+; ARM-NEXT:    ldr r0, [r0]
+; ARM-NEXT:    smuadx r0, r0, r1
 ; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -197,35 +169,23 @@ entry:
 define void @cmul(ptr %re, ptr %im, ptr %a, ptr %b) {
 ; THUMB2-LABEL: cmul:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    .save {r4, lr}
-; THUMB2-NEXT:    push {r4, lr}
-; THUMB2-NEXT:    ldrsh.w r12, [r2]
-; THUMB2-NEXT:    ldrsh.w lr, [r2, #2]
-; THUMB2-NEXT:    ldrsh.w r2, [r3]
-; THUMB2-NEXT:    ldrsh.w r3, [r3, #2]
-; THUMB2-NEXT:    mul r4, r2, r12
-; THUMB2-NEXT:    mls r4, r3, lr, r4
-; THUMB2-NEXT:    str r4, [r0]
-; THUMB2-NEXT:    mul r0, r3, r12
-; THUMB2-NEXT:    smlabb r0, lr, r2, r0
-; THUMB2-NEXT:    str r0, [r1]
-; THUMB2-NEXT:    pop {r4, pc}
+; THUMB2-NEXT:    ldr r2, [r2]
+; THUMB2-NEXT:    ldr r3, [r3]
+; THUMB2-NEXT:    smusd r12, r3, r2
+; THUMB2-NEXT:    smuadx r2, r2, r3
+; THUMB2-NEXT:    str.w r12, [r0]
+; THUMB2-NEXT:    str r2, [r1]
+; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: cmul:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    .save {r4, lr}
-; ARM-NEXT:    push {r4, lr}
-; ARM-NEXT:    ldrsh r12, [r2]
-; ARM-NEXT:    ldrsh lr, [r3]
-; ARM-NEXT:    ldrsh r3, [r3, #2]
-; ARM-NEXT:    ldrsh r2, [r2, #2]
-; ARM-NEXT:    smulbb r4, lr, r12
-; ARM-NEXT:    smulbb r12, r3, r12
-; ARM-NEXT:    mls r3, r3, r2, r4
-; ARM-NEXT:    smlabb r2, r2, lr, r12
-; ARM-NEXT:    str r3, [r0]
-; ARM-NEXT:    str r2, [r1]
-; ARM-NEXT:    pop {r4, pc}
+; ARM-NEXT:    ldr r12, [r2]
+; ARM-NEXT:    ldr r3, [r3]
+; ARM-NEXT:    smusd r2, r3, r12
+; ARM-NEXT:    str r2, [r0]
+; ARM-NEXT:    smuadx r0, r12, r3
+; ARM-NEXT:    str r0, [r1]
+; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
   %pb1 = getelementptr i16, ptr %b, i32 1
@@ -252,22 +212,16 @@ entry:
 define i32 @acc_sub(ptr %a, ptr %b, i32 %acc) {
 ; THUMB2-LABEL: acc_sub:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    ldrsh.w r3, [r0]
-; THUMB2-NEXT:    ldrsh.w r12, [r0, #2]
-; THUMB2-NEXT:    ldrsh.w r0, [r1]
-; THUMB2-NEXT:    ldrsh.w r1, [r1, #2]
-; THUMB2-NEXT:    smlabb r0, r0, r3, r2
-; THUMB2-NEXT:    mls r0, r1, r12, r0
+; THUMB2-NEXT:    ldr r0, [r0]
+; THUMB2-NEXT:    ldr r1, [r1]
+; THUMB2-NEXT:    smlsd r0, r1, r0, r2
 ; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: acc_sub:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    ldrsh r12, [r0]
-; ARM-NEXT:    ldrsh r3, [r1]
-; ARM-NEXT:    ldrsh r0, [r0, #2]
-; ARM-NEXT:    ldrsh r1, [r1, #2]
-; ARM-NEXT:    smlabb r2, r3, r12, r2
-; ARM-NEXT:    mls r0, r1, r0, r2
+; ARM-NEXT:    ldr r0, [r0]
+; ARM-NEXT:    ldr r1, [r1]
+; ARM-NEXT:    smlsd r0, r1, r0, r2
 ; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -291,22 +245,18 @@ entry:
 define i32 @neg_neg(ptr %a, ptr %b, i32 %acc) {
 ; THUMB2-LABEL: neg_neg:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    ldrsh.w r3, [r0]
-; THUMB2-NEXT:    ldrsh.w r12, [r0, #2]
-; THUMB2-NEXT:    ldrsh.w r0, [r1]
-; THUMB2-NEXT:    ldrsh.w r1, [r1, #2]
-; THUMB2-NEXT:    mls r0, r0, r3, r2
-; THUMB2-NEXT:    mls r0, r1, r12, r0
+; THUMB2-NEXT:    ldr r0, [r0]
+; THUMB2-NEXT:    ldr r1, [r1]
+; THUMB2-NEXT:    smuad r0, r1, r0
+; THUMB2-NEXT:    subs r0, r2, r0
 ; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: neg_neg:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    ldrsh r12, [r0]
-; ARM-NEXT:    ldrsh r3, [r1]
-; ARM-NEXT:    ldrsh r0, [r0, #2]
-; ARM-NEXT:    ldrsh r1, [r1, #2]
-; ARM-NEXT:    mls r2, r3, r12, r2
-; ARM-NEXT:    mls r0, r1, r0, r2
+; ARM-NEXT:    ldr r0, [r0]
+; ARM-NEXT:    ldr r1, [r1]
+; ARM-NEXT:    smuad r0, r1, r0
+; ARM-NEXT:    sub r0, r2, r0
 ; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
@@ -330,31 +280,21 @@ entry:
 define i64 @sub64(ptr %a, ptr %b, i64 %acc) {
 ; THUMB2-LABEL: sub64:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    .save {r4, lr}
-; THUMB2-NEXT:    push {r4, lr}
-; THUMB2-NEXT:    ldrsh.w r12, [r0]
-; THUMB2-NEXT:    ldrsh.w lr, [r0, #2]
-; THUMB2-NEXT:    ldrsh.w r0, [r1, #2]
-; THUMB2-NEXT:    ldrsh.w r4, [r1]
-; THUMB2-NEXT:    mul r1, r0, lr
-; THUMB2-NEXT:    smlalbb r2, r3, r4, r12
-; THUMB2-NEXT:    subs r0, r2, r1
-; THUMB2-NEXT:    sbc.w r1, r3, r1, asr #31
-; THUMB2-NEXT:    pop {r4, pc}
+; THUMB2-NEXT:    ldr.w r12, [r0]
+; THUMB2-NEXT:    ldr r1, [r1]
+; THUMB2-NEXT:    mov r0, r2
+; THUMB2-NEXT:    smlsld r0, r3, r1, r12
+; THUMB2-NEXT:    mov r1, r3
+; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: sub64:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    .save {r11, lr}
-; ARM-NEXT:    push {r11, lr}
-; ARM-NEXT:    ldrsh r12, [r0]
-; ARM-NEXT:    ldrsh lr, [r1]
-; ARM-NEXT:    ldrsh r0, [r0, #2]
-; ARM-NEXT:    ldrsh r1, [r1, #2]
-; ARM-NEXT:    smlalbb r2, r3, lr, r12
-; ARM-NEXT:    smulbb r1, r1, r0
-; ARM-NEXT:    subs r0, r2, r1
-; ARM-NEXT:    sbc r1, r3, r1, asr #31
-; ARM-NEXT:    pop {r11, pc}
+; ARM-NEXT:    ldr r0, [r0]
+; ARM-NEXT:    ldr r1, [r1]
+; ARM-NEXT:    smlsld r2, r3, r1, r0
+; ARM-NEXT:    mov r0, r2
+; ARM-NEXT:    mov r1, r3
+; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
   %pb1 = getelementptr i16, ptr %b, i32 1
@@ -380,31 +320,21 @@ entry:
 define i64 @sext_sub_wraps(ptr %a, ptr %b, i64 %acc) {
 ; THUMB2-LABEL: sext_sub_wraps:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    .save {r7, lr}
-; THUMB2-NEXT:    push {r7, lr}
-; THUMB2-NEXT:    ldrsh.w r12, [r0]
-; THUMB2-NEXT:    ldrsh.w lr, [r0, #2]
-; THUMB2-NEXT:    ldrsh.w r0, [r1]
-; THUMB2-NEXT:    ldrsh.w r1, [r1, #2]
-; THUMB2-NEXT:    mul r0, r0, r12
-; THUMB2-NEXT:    mls r1, r1, lr, r0
+; THUMB2-NEXT:    ldr r0, [r0]
+; THUMB2-NEXT:    ldr r1, [r1]
+; THUMB2-NEXT:    smusd r1, r1, r0
 ; THUMB2-NEXT:    adds r0, r2, r1
 ; THUMB2-NEXT:    adc.w r1, r3, r1, asr #31
-; THUMB2-NEXT:    pop {r7, pc}
+; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: sext_sub_wraps:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    .save {r4, lr}
-; ARM-NEXT:    push {r4, lr}
-; ARM-NEXT:    ldrsh lr, [r1]
-; ARM-NEXT:    ldrsh r12, [r0]
-; ARM-NEXT:    ldrsh r4, [r0, #2]
-; ARM-NEXT:    ldrsh r1, [r1, #2]
-; ARM-NEXT:    smulbb r0, lr, r12
-; ARM-NEXT:    mls r1, r1, r4, r0
+; ARM-NEXT:    ldr r0, [r0]
+; ARM-NEXT:    ldr r1, [r1]
+; ARM-NEXT:    smusd r1, r1, r0
 ; ARM-NEXT:    adds r0, r2, r1
 ; ARM-NEXT:    adc r1, r3, r1, asr #31
-; ARM-NEXT:    pop {r4, pc}
+; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
   %pb1 = getelementptr i16, ptr %b, i32 1
@@ -428,31 +358,21 @@ entry:
 define i64 @sext_sub_nsw(ptr %a, ptr %b, i64 %acc) {
 ; THUMB2-LABEL: sext_sub_nsw:
 ; THUMB2:       @ %bb.0: @ %entry
-; THUMB2-NEXT:    .save {r7, lr}
-; THUMB2-NEXT:    push {r7, lr}
-; THUMB2-NEXT:    ldrsh.w r12, [r0]
-; THUMB2-NEXT:    ldrsh.w lr, [r0, #2]
-; THUMB2-NEXT:    ldrsh.w r0, [r1]
-; THUMB2-NEXT:    ldrsh.w r1, [r1, #2]
-; THUMB2-NEXT:    mul r0, r0, r12
-; THUMB2-NEXT:    mls r1, r1, lr, r0
-; THUMB2-NEXT:    adds r0, r2, r1
-; THUMB2-NEXT:    adc.w r1, r3, r1, asr #31
-; THUMB2-NEXT:    pop {r7, pc}
+; THUMB2-NEXT:    ldr.w r12, [r0]
+; THUMB2-NEXT:    ldr r1, [r1]
+; THUMB2-NEXT:    mov r0, r2
+; THUMB2-NEXT:    smlsld r0, r3, r1, r12
+; THUMB2-NEXT:    mov r1, r3
+; THUMB2-NEXT:    bx lr
 ;
 ; ARM-LABEL: sext_sub_nsw:
 ; ARM:       @ %bb.0: @ %entry
-; ARM-NEXT:    .save {r4, lr}
-; ARM-NEXT:    push {r4, lr}
-; ARM-NEXT:    ldrsh lr, [r1]
-; ARM-NEXT:    ldrsh r12, [r0]
-; ARM-NEXT:    ldrsh r4, [r0, #2]
-; ARM-NEXT:    ldrsh r1, [r1, #2]
-; ARM-NEXT:    smulbb r0, lr, r12
-; ARM-NEXT:    mls r1, r1, r4, r0
-; ARM-NEXT:    adds r0, r2, r1
-; ARM-NEXT:    adc r1, r3, r1, asr #31
-; ARM-NEXT:    pop {r4, pc}
+; ARM-NEXT:    ldr r0, [r0]
+; ARM-NEXT:    ldr r1, [r1]
+; ARM-NEXT:    smlsld r2, r3, r1, r0
+; ARM-NEXT:    mov r0, r2
+; ARM-NEXT:    mov r1, r3
+; ARM-NEXT:    bx lr
 entry:
   %pa1 = getelementptr i16, ptr %a, i32 1
   %pb1 = getelementptr i16, ptr %b, i32 1
@@ -481,26 +401,21 @@ define i32 @dot_sub_loop(ptr %a, ptr %b, i32 %n) {
 ; THUMB2-NEXT:    movlt r0, #0
 ; THUMB2-NEXT:    bxlt lr
 ; THUMB2-NEXT:  .LBB11_1: @ %loop.preheader
-; THUMB2-NEXT:    .save {r4, r5, r6, r7, lr}
-; THUMB2-NEXT:    push {r4, r5, r6, r7, lr}
+; THUMB2-NEXT:    .save {r4, lr}
+; THUMB2-NEXT:    push {r4, lr}
 ; THUMB2-NEXT:    mov.w r12, #0
 ; THUMB2-NEXT:    movs r3, #0
 ; THUMB2-NEXT:    .p2align 2
 ; THUMB2-NEXT:  .LBB11_2: @ %loop
 ; THUMB2-NEXT:    @ =>This Inner Loop Header: Depth=1
-; THUMB2-NEXT:    add.w lr, r0, r3, lsl #1
-; THUMB2-NEXT:    add.w r7, r1, r3, lsl #1
-; THUMB2-NEXT:    ldrsh.w r5, [r0, r3, lsl #1]
-; THUMB2-NEXT:    ldrsh.w r6, [r1, r3, lsl #1]
-; THUMB2-NEXT:    ldrsh.w r4, [lr, #2]
-; THUMB2-NEXT:    ldrsh.w r7, [r7, #2]
-; THUMB2-NEXT:    smlabb r6, r6, r5, r12
-; THUMB2-NEXT:    mls r12, r7, r4, r6
+; THUMB2-NEXT:    ldr.w lr, [r0, r3, lsl #1]
+; THUMB2-NEXT:    ldr.w r4, [r1, r3, lsl #1]
 ; THUMB2-NEXT:    adds r3, #2
 ; THUMB2-NEXT:    cmp r3, r2
+; THUMB2-NEXT:    smlsd r12, r4, lr, r12
 ; THUMB2-NEXT:    blt .LBB11_2
 ; THUMB2-NEXT:  @ %bb.3:
-; THUMB2-NEXT:    pop.w {r4, r5, r6, r7, lr}
+; THUMB2-NEXT:    pop.w {r4, lr}
 ; THUMB2-NEXT:    mov r0, r12
 ; THUMB2-NEXT:    bx lr
 ;
@@ -510,27 +425,24 @@ define i32 @dot_sub_loop(ptr %a, ptr %b, i32 %n) {
 ; ARM-NEXT:    movlt r0, #0
 ; ARM-NEXT:    bxlt lr
 ; ARM-NEXT:  .LBB11_1: @ %loop.preheader
-; ARM-NEXT:    .save {r4, r5, r6, lr}
-; ARM-NEXT:    push {r4, r5, r6, lr}
-; ARM-NEXT:    add r3, r0, #2
+; ARM-NEXT:    .save {r4, lr}
+; ARM-NEXT:    push {r4, lr}
+; ARM-NEXT:    add r12, r0, #2
 ; ARM-NEXT:    add r1, r1, #2
 ; ARM-NEXT:    mov r0, #0
-; ARM-NEXT:    mov r12, #0
+; ARM-NEXT:    mov r3, #0
 ; ARM-NEXT:  .LBB11_2: @ %loop
 ; ARM-NEXT:    @ =>This Inner Loop Header: Depth=1
-; ARM-NEXT:    ldrsh lr, [r3, #-2]
-; ARM-NEXT:    add r12, r12, #2
-; ARM-NEXT:    ldrsh r4, [r1, #-2]
-; ARM-NEXT:    cmp r12, r2
-; ARM-NEXT:    ldrsh r5, [r3]
-; ARM-NEXT:    add r3, r3, #4
-; ARM-NEXT:    ldrsh r6, [r1]
+; ARM-NEXT:    ldr lr, [r12, #-2]
+; ARM-NEXT:    add r3, r3, #2
+; ARM-NEXT:    ldr r4, [r1, #-2]
+; ARM-NEXT:    add r12, r12, #4
 ; ARM-NEXT:    add r1, r1, #4
-; ARM-NEXT:    smlabb r0, r4, lr, r0
-; ARM-NEXT:    mls r0, r6, r5, r0
+; ARM-NEXT:    cmp r3, r2
+; ARM-NEXT:    smlsd r0, r4, lr, r0
 ; ARM-NEXT:    blt .LBB11_2
 ; ARM-NEXT:  @ %bb.3:
-; ARM-NEXT:    pop {r4, r5, r6, pc}
+; ARM-NEXT:    pop {r4, pc}
 entry:
   %cmp = icmp sgt i32 %n, 0
   br i1 %cmp, label %loop, label %exit
