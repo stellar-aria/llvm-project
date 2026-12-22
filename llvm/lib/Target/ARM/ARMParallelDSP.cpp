@@ -209,7 +209,7 @@ namespace {
 
     template<unsigned>
     bool IsNarrowSequence(Value *V);
-    bool Search(Value *V, BasicBlock *BB, Reduction &R);
+    bool Search(Value *V, BasicBlock *BB, Reduction &R, bool NoWrap = false);
     bool RecordMemoryOps(BasicBlock *BB);
     void InsertParallelMACs(Reduction &Reduction);
     bool AreSequentialLoads(LoadInst *Ld0, LoadInst *Ld1, MemInstList &VecMem);
@@ -414,7 +414,10 @@ bool ARMParallelDSP::RecordMemoryOps(BasicBlock *BB) {
 // form a multiply-accumulate chain. The search records the Add and Mul
 // instructions that form the reduction and allows us to find a single value
 // to be used as the initial input to the accumulator.
-bool ARMParallelDSP::Search(Value *V, BasicBlock *BB, Reduction &R) {
+// NoWrap is set below a sign extension: the reduction accumulates in the wider
+// type, so a narrower add may only be part of it if it can't wrap.
+bool ARMParallelDSP::Search(Value *V, BasicBlock *BB, Reduction &R,
+                            bool NoWrap) {
   // If we find a non-instruction, try to use it as the initial accumulator
   // value. This may have already been found during the search in which case
   // this function will return false, signaling a search fail.
@@ -435,11 +438,13 @@ bool ARMParallelDSP::Search(Value *V, BasicBlock *BB, Reduction &R) {
     // Adds should be adding together two muls, or another add and a mul to
     // be within the mac chain. One of the operands may also be the
     // accumulator value at which point we should stop searching.
+    if (NoWrap && !I->hasNoSignedWrap())
+      return false;
     R.InsertAdd(I);
     Value *LHS = I->getOperand(0);
     Value *RHS = I->getOperand(1);
-    bool ValidLHS = Search(LHS, BB, R);
-    bool ValidRHS = Search(RHS, BB, R);
+    bool ValidLHS = Search(LHS, BB, R, NoWrap);
+    bool ValidRHS = Search(RHS, BB, R, NoWrap);
 
     if (ValidLHS && ValidRHS)
       return true;
@@ -456,7 +461,9 @@ bool ARMParallelDSP::Search(Value *V, BasicBlock *BB, Reduction &R) {
     return IsNarrowSequence<16>(MulOp0) && IsNarrowSequence<16>(MulOp1);
   }
   case Instruction::SExt:
-    return Search(I->getOperand(0), BB, R);
+    // The sign extension of a sum is only the sum of the sign extensions if
+    // the narrow sum doesn't wrap.
+    return Search(I->getOperand(0), BB, R, /*NoWrap=*/true);
   }
   return false;
 }

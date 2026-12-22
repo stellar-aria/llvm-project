@@ -23,7 +23,7 @@ define i64 @sext_add_wraps(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[B0:%.*]] = load i16, ptr [[B]], align 2
 ; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[B]], align 2
 ; CHECK-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i16
-; CHECK-NEXT:    [[TMP8:%.*]] = call i64 @llvm.arm.smlald(i32 [[TMP0]], i32 [[TMP6]], i64 [[ACC]])
+; CHECK-NEXT:    [[TMP8:%.*]] = call i32 @llvm.arm.smlad(i32 [[TMP0]], i32 [[TMP6]], i32 0)
 ; CHECK-NEXT:    [[TMP9:%.*]] = sext i16 [[TMP7]] to i32
 ; CHECK-NEXT:    [[TMP10:%.*]] = lshr i32 [[TMP6]], 16
 ; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP10]] to i16
@@ -37,9 +37,9 @@ define i64 @sext_add_wraps(ptr %a, ptr %b, i64 %acc) {
 ; CHECK-NEXT:    [[M0:%.*]] = mul i32 [[TMP2]], [[TMP9]]
 ; CHECK-NEXT:    [[M1:%.*]] = mul i32 [[TMP5]], [[TMP12]]
 ; CHECK-NEXT:    [[S:%.*]] = add i32 [[M0]], [[M1]]
-; CHECK-NEXT:    [[SE:%.*]] = sext i32 [[S]] to i64
+; CHECK-NEXT:    [[SE:%.*]] = sext i32 [[TMP8]] to i64
 ; CHECK-NEXT:    [[R:%.*]] = add i64 [[ACC]], [[SE]]
-; CHECK-NEXT:    ret i64 [[TMP8]]
+; CHECK-NEXT:    ret i64 [[R]]
 ;
 entry:
   %a1p = getelementptr i16, ptr %a, i32 1
