@@ -238,3 +238,49 @@ define void @splice_right_f16() {
   %v16f16.1 = call <16 x half> @llvm.vector.splice.right.v16f16(<16 x half> poison, <16 x half> poison, i32 1)
   ret void
 }
+
+; Offsets of whole 32-bit lanes, and some that aren't.
+define void @splice_words() {
+; MVEI-LABEL: 'splice_words'
+; MVEI-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %right4_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 4)
+; MVEI-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %right8_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 8)
+; MVEI-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %left12_v16i8 = call <16 x i8> @llvm.vector.splice.left.v16i8(<16 x i8> poison, <16 x i8> poison, i32 12)
+; MVEI-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %right3_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 3)
+; MVEI-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %left6_v8i16 = call <8 x i16> @llvm.vector.splice.left.v8i16(<8 x i16> poison, <8 x i16> poison, i32 6)
+; MVEI-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %right3_v8i16 = call <8 x i16> @llvm.vector.splice.right.v8i16(<8 x i16> poison, <8 x i16> poison, i32 3)
+; MVEI-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %right4_v32i8 = call <32 x i8> @llvm.vector.splice.right.v32i8(<32 x i8> poison, <32 x i8> poison, i32 4)
+; MVEI-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %left2_v16i16 = call <16 x i16> @llvm.vector.splice.left.v16i16(<16 x i16> poison, <16 x i16> poison, i32 2)
+; MVEI-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
+;
+; MVEF-LABEL: 'splice_words'
+; MVEF-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %right4_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 4)
+; MVEF-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %right8_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 8)
+; MVEF-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %left12_v16i8 = call <16 x i8> @llvm.vector.splice.left.v16i8(<16 x i8> poison, <16 x i8> poison, i32 12)
+; MVEF-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %right3_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 3)
+; MVEF-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %left6_v8i16 = call <8 x i16> @llvm.vector.splice.left.v8i16(<8 x i16> poison, <8 x i16> poison, i32 6)
+; MVEF-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %right3_v8i16 = call <8 x i16> @llvm.vector.splice.right.v8i16(<8 x i16> poison, <8 x i16> poison, i32 3)
+; MVEF-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %right4_v32i8 = call <32 x i8> @llvm.vector.splice.right.v32i8(<32 x i8> poison, <32 x i8> poison, i32 4)
+; MVEF-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %left2_v16i16 = call <16 x i16> @llvm.vector.splice.left.v16i16(<16 x i16> poison, <16 x i16> poison, i32 2)
+; MVEF-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
+;
+; M85-LABEL: 'splice_words'
+; M85-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %right4_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 4)
+; M85-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %right8_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 8)
+; M85-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %left12_v16i8 = call <16 x i8> @llvm.vector.splice.left.v16i8(<16 x i8> poison, <16 x i8> poison, i32 12)
+; M85-NEXT:  Cost Model: Found an estimated cost of 64 for instruction: %right3_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 3)
+; M85-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %left6_v8i16 = call <8 x i16> @llvm.vector.splice.left.v8i16(<8 x i16> poison, <8 x i16> poison, i32 6)
+; M85-NEXT:  Cost Model: Found an estimated cost of 16 for instruction: %right3_v8i16 = call <8 x i16> @llvm.vector.splice.right.v8i16(<8 x i16> poison, <8 x i16> poison, i32 3)
+; M85-NEXT:  Cost Model: Found an estimated cost of 128 for instruction: %right4_v32i8 = call <32 x i8> @llvm.vector.splice.right.v32i8(<32 x i8> poison, <32 x i8> poison, i32 4)
+; M85-NEXT:  Cost Model: Found an estimated cost of 32 for instruction: %left2_v16i16 = call <16 x i16> @llvm.vector.splice.left.v16i16(<16 x i16> poison, <16 x i16> poison, i32 2)
+; M85-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: ret void
+;
+  %right4_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 4)
+  %right8_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 8)
+  %left12_v16i8 = call <16 x i8> @llvm.vector.splice.left.v16i8(<16 x i8> poison, <16 x i8> poison, i32 12)
+  %right3_v16i8 = call <16 x i8> @llvm.vector.splice.right.v16i8(<16 x i8> poison, <16 x i8> poison, i32 3)
+  %left6_v8i16 = call <8 x i16> @llvm.vector.splice.left.v8i16(<8 x i16> poison, <8 x i16> poison, i32 6)
+  %right3_v8i16 = call <8 x i16> @llvm.vector.splice.right.v8i16(<8 x i16> poison, <8 x i16> poison, i32 3)
+  %right4_v32i8 = call <32 x i8> @llvm.vector.splice.right.v32i8(<32 x i8> poison, <32 x i8> poison, i32 4)
+  %left2_v16i16 = call <16 x i16> @llvm.vector.splice.left.v16i16(<16 x i16> poison, <16 x i16> poison, i32 2)
+  ret void
+}
