@@ -2375,6 +2375,14 @@ def : Thumb2DSPPat<(add rGPR:$Rn, (sext_inreg
 def : Thumb2DSPPat<(add rGPR:$Rn, (sext_inreg
                                         (srl rGPR:$Rm, imm8_or_16:$rot), i16)),
                        (t2SXTAH rGPR:$Rn, rGPR:$Rm, rot_imm:$rot)>;
+// The same as sign extensions written as a left then an arithmetic right
+// shift, which is how (int8_t)(x >> 8) reaches the DAG.
+def : Thumb2DSPPat<(add rGPR:$Rn, (sra (shl rGPR:$Rm, (i32 16)), (i32 24))),
+                   (t2SXTAB rGPR:$Rn, rGPR:$Rm, (i32 1))>;
+def : Thumb2DSPPat<(add rGPR:$Rn, (sra (shl rGPR:$Rm, (i32 8)), (i32 24))),
+                   (t2SXTAB rGPR:$Rn, rGPR:$Rm, (i32 2))>;
+def : Thumb2DSPPat<(add rGPR:$Rn, (sra (shl rGPR:$Rm, (i32 8)), (i32 16))),
+                   (t2SXTAH rGPR:$Rn, rGPR:$Rm, (i32 1))>;
 def : Thumb2DSPPat<(add rGPR:$Rn, (sext_inreg
                                         (rotr rGPR:$Rm, (i32 24)), i16)),
                        (t2SXTAH rGPR:$Rn, rGPR:$Rm, (i32 3))>;

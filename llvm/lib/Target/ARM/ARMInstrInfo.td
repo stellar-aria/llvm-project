@@ -3916,6 +3916,14 @@ def : ARMV6Pat<(add rGPR:$Rn, (sext_inreg (srl rGPR:$Rm, rot_imm:$rot), i8)),
 def : ARMV6Pat<(add rGPR:$Rn, (sext_inreg (srl rGPR:$Rm, imm8_or_16:$rot),
                                           i16)),
                (SXTAH rGPR:$Rn, rGPR:$Rm, rot_imm:$rot)>;
+// The same as sign extensions written as a left then an arithmetic right
+// shift, which is how (int8_t)(x >> 8) reaches the DAG.
+def : ARMV6Pat<(add rGPR:$Rn, (sra (shl rGPR:$Rm, (i32 16)), (i32 24))),
+               (SXTAB rGPR:$Rn, rGPR:$Rm, (i32 1))>;
+def : ARMV6Pat<(add rGPR:$Rn, (sra (shl rGPR:$Rm, (i32 8)), (i32 24))),
+               (SXTAB rGPR:$Rn, rGPR:$Rm, (i32 2))>;
+def : ARMV6Pat<(add rGPR:$Rn, (sra (shl rGPR:$Rm, (i32 8)), (i32 16))),
+               (SXTAH rGPR:$Rn, rGPR:$Rm, (i32 1))>;
 
 def SXTB16  : AI_ext_rrot_np<0b01101000, "sxtb16">;
 def : ARMV6Pat<(int_arm_sxtb16 GPR:$Src),

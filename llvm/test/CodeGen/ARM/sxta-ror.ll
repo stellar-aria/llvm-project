@@ -11,20 +11,17 @@
 define i32 @sxtab_ror8(i32 %a, i32 %b) {
 ; ARMV6-LABEL: sxtab_ror8:
 ; ARMV6:       @ %bb.0:
-; ARMV6-NEXT:    lsl r1, r1, #16
-; ARMV6-NEXT:    add r0, r0, r1, asr #24
+; ARMV6-NEXT:    sxtab r0, r0, r1, ror #8
 ; ARMV6-NEXT:    bx lr
 ;
 ; ARM-LABEL: sxtab_ror8:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    lsl r1, r1, #16
-; ARM-NEXT:    add r0, r0, r1, asr #24
+; ARM-NEXT:    sxtab r0, r0, r1, ror #8
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: sxtab_ror8:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    lsls r1, r1, #16
-; THUMB2-NEXT:    add.w r0, r0, r1, asr #24
+; THUMB2-NEXT:    sxtab r0, r0, r1, ror #8
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: sxtab_ror8:
@@ -80,20 +77,17 @@ define i32 @sxtb_ror8(i32 %b) {
 define i32 @sxtab_ror16(i32 %a, i32 %b) {
 ; ARMV6-LABEL: sxtab_ror16:
 ; ARMV6:       @ %bb.0:
-; ARMV6-NEXT:    lsl r1, r1, #8
-; ARMV6-NEXT:    add r0, r0, r1, asr #24
+; ARMV6-NEXT:    sxtab r0, r0, r1, ror #16
 ; ARMV6-NEXT:    bx lr
 ;
 ; ARM-LABEL: sxtab_ror16:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    lsl r1, r1, #8
-; ARM-NEXT:    add r0, r0, r1, asr #24
+; ARM-NEXT:    sxtab r0, r0, r1, ror #16
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: sxtab_ror16:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    lsls r1, r1, #8
-; THUMB2-NEXT:    add.w r0, r0, r1, asr #24
+; THUMB2-NEXT:    sxtab r0, r0, r1, ror #16
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: sxtab_ror16:
@@ -149,20 +143,17 @@ define i32 @sxtb_ror16(i32 %b) {
 define i32 @sxtah_ror8(i32 %a, i32 %b) {
 ; ARMV6-LABEL: sxtah_ror8:
 ; ARMV6:       @ %bb.0:
-; ARMV6-NEXT:    lsl r1, r1, #8
-; ARMV6-NEXT:    add r0, r0, r1, asr #16
+; ARMV6-NEXT:    sxtah r0, r0, r1, ror #8
 ; ARMV6-NEXT:    bx lr
 ;
 ; ARM-LABEL: sxtah_ror8:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    lsl r1, r1, #8
-; ARM-NEXT:    add r0, r0, r1, asr #16
+; ARM-NEXT:    sxtah r0, r0, r1, ror #8
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: sxtah_ror8:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    lsls r1, r1, #8
-; THUMB2-NEXT:    add.w r0, r0, r1, asr #16
+; THUMB2-NEXT:    sxtah r0, r0, r1, ror #8
 ; THUMB2-NEXT:    bx lr
 ;
 ; V7M-LABEL: sxtah_ror8:
