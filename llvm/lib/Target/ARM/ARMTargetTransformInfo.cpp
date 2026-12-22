@@ -2058,6 +2058,50 @@ ARMTTIImpl::getMinMaxReductionCost(Intrinsic::ID IID, VectorType *Ty,
   return BaseT::getMinMaxReductionCost(IID, Ty, FMF, CostKind);
 }
 
+InstructionCost ARMTTIImpl::getPartialReductionCost(
+    unsigned Opcode, Type *InputTypeA, Type *InputTypeB, Type *AccumType,
+    ElementCount VF, TTI::PartialReductionExtendKind OpAExtend,
+    TTI::PartialReductionExtendKind OpBExtend, std::optional<unsigned> BinOp,
+    TTI::TargetCostKind CostKind, std::optional<FastMathFlags> FMF) const {
+  InstructionCost Invalid = InstructionCost::getInvalid();
+  // NEON lowers integer add partial reductions of extended inputs, or of
+  // products of inputs extended the same way, with VPADDL/VPADAL and
+  // VMULL/VMLAL; see LowerPARTIAL_REDUCE_MLA.
+  if (!ST->hasNEON() || ST->hasMVEIntegerOps() ||
+      CostKind != TTI::TCK_RecipThroughput || Opcode != Instruction::Add ||
+      VF.isScalable() || !AccumType->isIntegerTy() ||
+      (OpAExtend != TTI::PR_SignExtend && OpAExtend != TTI::PR_ZeroExtend))
+    return Invalid;
+  if (BinOp && (*BinOp != Instruction::Mul || InputTypeA != InputTypeB ||
+                OpBExtend != OpAExtend))
+    return Invalid;
+
+  unsigned InBits = InputTypeA->getScalarSizeInBits();
+  unsigned AccBits = AccumType->getScalarSizeInBits();
+  unsigned Ratio = AccBits / InBits;
+  if (AccBits > 64 || AccBits % InBits != 0 || (Ratio != 2 && Ratio != 4) ||
+      (Ratio == 4 && InBits > 16) || VF.getFixedValue() <= Ratio)
+    return Invalid;
+
+  // The input must legalize to whole D or Q registers of its element type.
+  auto LT = getTypeLegalizationCost(
+      FixedVectorType::get(InputTypeA, VF.getFixedValue()));
+  if (LT.second.getScalarSizeInBits() != InBits ||
+      (LT.second.getSizeInBits() != 64 && LT.second.getSizeInBits() != 128))
+    return Invalid;
+  bool IsQ = LT.second.getSizeInBits() == 128;
+
+  // Instructions per legal input register.
+  unsigned Cost;
+  if (!BinOp)
+    Cost = Ratio == 2 ? 1 : 2; // VPADAL, or VPADDL + VPADAL.
+  else if (Ratio == 2)
+    Cost = IsQ ? 2 : 3; // 2 x VMLAL, or VMULL + 2 x VADD.
+  else
+    Cost = 4; // 2 x (VMULL + VPADAL), or VMULL + VPADDL + 2 x VADD.
+  return LT.first * Cost;
+}
+
 InstructionCost
 ARMTTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
                                   TTI::TargetCostKind CostKind) const {

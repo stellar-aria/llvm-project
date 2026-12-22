@@ -777,6 +777,17 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
       setOperationAction(ISD::TRUNCATE_USAT_U, VT, Legal);
     }
 
+    // Partial reductions accumulate pairwise with VPADDL/VPADAL, after a
+    // VMULL for a product of extended inputs.
+    static const unsigned MLAOps[] = {ISD::PARTIAL_REDUCE_SMLA,
+                                      ISD::PARTIAL_REDUCE_UMLA};
+    for (auto [AccVT, InVT] :
+         {std::pair(MVT::v8i16, MVT::v16i8), std::pair(MVT::v4i16, MVT::v8i8),
+          std::pair(MVT::v4i32, MVT::v8i16), std::pair(MVT::v2i32, MVT::v4i16),
+          std::pair(MVT::v2i64, MVT::v4i32), std::pair(MVT::v4i32, MVT::v16i8),
+          std::pair(MVT::v2i32, MVT::v8i8), std::pair(MVT::v2i64, MVT::v8i16)})
+      setPartialReduceMLAAction(MLAOps, AccVT, InVT, Custom);
+
     setOperationAction(ISD::FP_ROUND,   MVT::v2f32, Expand);
     setOperationAction(ISD::FP_EXTEND,  MVT::v2f64, Expand);
 
@@ -10456,6 +10467,101 @@ SDValue ARMTargetLowering::LowerCMP(SDValue Op, SelectionDAG &DAG) const {
   return Result2;
 }
 
+// Add the pairwise sums of V, whose elements are half as wide as those of Acc,
+// to Acc: VPADAL when V fills a register of the same size as Acc. A V twice
+// the size of Acc (a Q register for a D accumulator) is first summed pairwise
+// with VPADDL and its halves added.
+static SDValue addPairwise(SDValue Acc, SDValue V, bool IsSigned,
+                           SelectionDAG &DAG, const SDLoc &DL) {
+  EVT AccVT = Acc.getValueType();
+  EVT VT = V.getValueType();
+  if (VT.getSizeInBits() == AccVT.getSizeInBits()) {
+    unsigned IID =
+        IsSigned ? Intrinsic::arm_neon_vpadals : Intrinsic::arm_neon_vpadalu;
+    return DAG.getNode(ISD::INTRINSIC_WO_CHAIN, DL, AccVT,
+                       DAG.getConstant(IID, DL, MVT::i32), Acc, V);
+  }
+  assert(VT.getSizeInBits() == 2 * AccVT.getSizeInBits() &&
+         "unexpected partial reduction operand size");
+  unsigned IID =
+      IsSigned ? Intrinsic::arm_neon_vpaddls : Intrinsic::arm_neon_vpaddlu;
+  EVT SumVT = AccVT.getDoubleNumVectorElementsVT(*DAG.getContext());
+  SDValue Sum = DAG.getNode(ISD::INTRINSIC_WO_CHAIN, DL, SumVT,
+                            DAG.getConstant(IID, DL, MVT::i32), V);
+  SDValue Lo = DAG.getExtractSubvector(DL, AccVT, Sum, 0);
+  SDValue Hi =
+      DAG.getExtractSubvector(DL, AccVT, Sum, AccVT.getVectorNumElements());
+  return DAG.getNode(ISD::ADD, DL, AccVT, Acc,
+                     DAG.getNode(ISD::ADD, DL, AccVT, Lo, Hi));
+}
+
+// Lower PARTIAL_REDUCE_[SU]MLA(Acc, A, B), where the elements of Acc are two
+// or four times as wide as those of A and B. Since the order of the reduction
+// is unspecified, pairwise sums give the right result on either endianness.
+//  - B == splat(1), 2:1: VPADAL Acc, A.
+//  - B == splat(1), 4:1: VPADDL then VPADAL.
+//  - Otherwise multiply each D-register half of A and B with VMULL, into
+//    elements twice as wide (the product of two extended i8 or i16 values
+//    fits exactly), then accumulate those as for a sum. For 2:1 the
+//    products already have Acc's element type and are added directly, which
+//    selects to VMLAL.
+static SDValue LowerPARTIAL_REDUCE_MLA(SDValue Op, SelectionDAG &DAG) {
+  SDLoc DL(Op);
+  SDValue Acc = Op.getOperand(0);
+  SDValue A = Op.getOperand(1);
+  SDValue B = Op.getOperand(2);
+  bool IsSigned = Op.getOpcode() == ISD::PARTIAL_REDUCE_SMLA;
+  EVT AccVT = Acc.getValueType();
+  EVT InVT = A.getValueType();
+  unsigned Ratio = AccVT.getScalarSizeInBits() / InVT.getScalarSizeInBits();
+
+  if (isOneOrOneSplat(B)) {
+    if (Ratio == 2)
+      return addPairwise(Acc, A, IsSigned, DAG, DL);
+    unsigned IID =
+        IsSigned ? Intrinsic::arm_neon_vpaddls : Intrinsic::arm_neon_vpaddlu;
+    EVT SumVT = EVT::getVectorVT(
+        *DAG.getContext(), MVT::getIntegerVT(2 * InVT.getScalarSizeInBits()),
+        InVT.getVectorNumElements() / 2);
+    SDValue Sum = DAG.getNode(ISD::INTRINSIC_WO_CHAIN, DL, SumVT,
+                              DAG.getConstant(IID, DL, MVT::i32), A);
+    return addPairwise(Acc, Sum, IsSigned, DAG, DL);
+  }
+
+  unsigned ExtOpc = IsSigned ? ISD::SIGN_EXTEND : ISD::ZERO_EXTEND;
+  unsigned HalfElts = InVT.getVectorNumElements();
+  unsigned NumHalves = 1;
+  if (InVT.getSizeInBits() == 128) {
+    HalfElts /= 2;
+    NumHalves = 2;
+  }
+  EVT HalfVT = EVT::getVectorVT(*DAG.getContext(), InVT.getVectorElementType(),
+                                HalfElts);
+  EVT ProdVT = EVT::getVectorVT(
+      *DAG.getContext(), MVT::getIntegerVT(2 * InVT.getScalarSizeInBits()),
+      HalfElts);
+  for (unsigned I = 0; I < NumHalves; ++I) {
+    SDValue AH = DAG.getExtractSubvector(DL, HalfVT, A, I * HalfElts);
+    SDValue BH = DAG.getExtractSubvector(DL, HalfVT, B, I * HalfElts);
+    SDValue Prod =
+        DAG.getNode(ISD::MUL, DL, ProdVT, DAG.getNode(ExtOpc, DL, ProdVT, AH),
+                    DAG.getNode(ExtOpc, DL, ProdVT, BH));
+    if (Ratio == 4) {
+      Acc = addPairwise(Acc, Prod, IsSigned, DAG, DL);
+    } else if (ProdVT == AccVT) {
+      Acc = DAG.getNode(ISD::ADD, DL, AccVT, Acc, Prod);
+    } else {
+      // A D accumulator and a Q product: add both halves.
+      SDValue Lo = DAG.getExtractSubvector(DL, AccVT, Prod, 0);
+      SDValue Hi = DAG.getExtractSubvector(DL, AccVT, Prod,
+                                           AccVT.getVectorNumElements());
+      Acc = DAG.getNode(ISD::ADD, DL, AccVT, Acc,
+                        DAG.getNode(ISD::ADD, DL, AccVT, Lo, Hi));
+    }
+  }
+  return Acc;
+}
+
 SDValue ARMTargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
   LLVM_DEBUG(dbgs() << "Lowering node: "; Op.dump());
   switch (Op.getOpcode()) {
@@ -10469,6 +10575,9 @@ SDValue ARMTargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
   case ISD::SELECT_CC:     return LowerSELECT_CC(Op, DAG);
   case ISD::BRCOND:        return LowerBRCOND(Op, DAG);
   case ISD::BR_CC:         return LowerBR_CC(Op, DAG);
+  case ISD::PARTIAL_REDUCE_SMLA:
+  case ISD::PARTIAL_REDUCE_UMLA:
+    return LowerPARTIAL_REDUCE_MLA(Op, DAG);
   case ISD::BR_JT:         return LowerBR_JT(Op, DAG);
   case ISD::VASTART:       return LowerVASTART(Op, DAG);
   case ISD::ATOMIC_FENCE:  return LowerATOMIC_FENCE(Op, DAG, Subtarget);

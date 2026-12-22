@@ -8,18 +8,15 @@
 define <8 x i16> @sum_u8_16_x16(<8 x i16> %acc, <16 x i8> %x) {
 ; LE-LABEL: sum_u8_16_x16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vaddw.u8 q8, q0, d2
-; LE-NEXT:    vaddw.u8 q0, q8, d3
+; LE-NEXT:    vpadal.u8 q0, q1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_u8_16_x16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.16 q8, q0
-; BE-NEXT:    vrev64.8 d18, d2
-; BE-NEXT:    vrev64.8 d19, d3
-; BE-NEXT:    vaddw.u8 q8, q8, d18
-; BE-NEXT:    vaddw.u8 q8, q8, d19
-; BE-NEXT:    vrev64.16 q0, q8
+; BE-NEXT:    vrev64.8 q8, q1
+; BE-NEXT:    vrev64.16 q9, q0
+; BE-NEXT:    vpadal.u8 q9, q8
+; BE-NEXT:    vrev64.16 q0, q9
 ; BE-NEXT:    bx lr
   %e = zext <16 x i8> %x to <16 x i16>
   %r = call <8 x i16> @llvm.vector.partial.reduce.add(<8 x i16> %acc, <16 x i16> %e)
@@ -54,18 +51,15 @@ define <8 x i16> @dot_u8_16_x16(<8 x i16> %acc, <16 x i8> %a, <16 x i8> %b) {
 define <8 x i16> @sum_s8_16_x16(<8 x i16> %acc, <16 x i8> %x) {
 ; LE-LABEL: sum_s8_16_x16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vaddw.s8 q8, q0, d2
-; LE-NEXT:    vaddw.s8 q0, q8, d3
+; LE-NEXT:    vpadal.s8 q0, q1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_s8_16_x16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.16 q8, q0
-; BE-NEXT:    vrev64.8 d18, d2
-; BE-NEXT:    vrev64.8 d19, d3
-; BE-NEXT:    vaddw.s8 q8, q8, d18
-; BE-NEXT:    vaddw.s8 q8, q8, d19
-; BE-NEXT:    vrev64.16 q0, q8
+; BE-NEXT:    vrev64.8 q8, q1
+; BE-NEXT:    vrev64.16 q9, q0
+; BE-NEXT:    vpadal.s8 q9, q8
+; BE-NEXT:    vrev64.16 q0, q9
 ; BE-NEXT:    bx lr
   %e = sext <16 x i8> %x to <16 x i16>
   %r = call <8 x i16> @llvm.vector.partial.reduce.add(<8 x i16> %acc, <16 x i16> %e)
@@ -100,19 +94,15 @@ define <8 x i16> @dot_s8_16_x16(<8 x i16> %acc, <16 x i8> %a, <16 x i8> %b) {
 define <4 x i16> @sum_u8_16_x8(<4 x i16> %acc, <8 x i8> %x) {
 ; LE-LABEL: sum_u8_16_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.u8 q8, d1
-; LE-NEXT:    vadd.i16 d18, d0, d16
-; LE-NEXT:    vadd.i16 d0, d17, d18
+; LE-NEXT:    vpadal.u8 d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_u8_16_x8:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.8 d16, d1
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmovl.u8 q9, d16
-; BE-NEXT:    vadd.i16 d16, d17, d18
-; BE-NEXT:    vadd.i16 d16, d19, d16
-; BE-NEXT:    vrev64.16 d0, d16
+; BE-NEXT:    vpadal.u8 d17, d16
+; BE-NEXT:    vrev64.16 d0, d17
 ; BE-NEXT:    bx lr
   %e = zext <8 x i8> %x to <8 x i16>
   %r = call <4 x i16> @llvm.vector.partial.reduce.add(<4 x i16> %acc, <8 x i16> %e)
@@ -123,8 +113,8 @@ define <4 x i16> @dot_u8_16_x8(<4 x i16> %acc, <8 x i8> %a, <8 x i8> %b) {
 ; LE-LABEL: dot_u8_16_x8:
 ; LE:       @ %bb.0:
 ; LE-NEXT:    vmull.u8 q8, d1, d2
-; LE-NEXT:    vadd.i16 d18, d0, d16
-; LE-NEXT:    vadd.i16 d0, d17, d18
+; LE-NEXT:    vadd.i16 d16, d16, d17
+; LE-NEXT:    vadd.i16 d0, d0, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: dot_u8_16_x8:
@@ -132,9 +122,9 @@ define <4 x i16> @dot_u8_16_x8(<4 x i16> %acc, <8 x i8> %a, <8 x i8> %b) {
 ; BE-NEXT:    vrev64.8 d16, d2
 ; BE-NEXT:    vrev64.8 d17, d1
 ; BE-NEXT:    vmull.u8 q8, d17, d16
-; BE-NEXT:    vrev64.16 d18, d0
-; BE-NEXT:    vadd.i16 d18, d18, d16
-; BE-NEXT:    vadd.i16 d16, d17, d18
+; BE-NEXT:    vadd.i16 d16, d16, d17
+; BE-NEXT:    vrev64.16 d17, d0
+; BE-NEXT:    vadd.i16 d16, d17, d16
 ; BE-NEXT:    vrev64.16 d0, d16
 ; BE-NEXT:    bx lr
   %ea = zext <8 x i8> %a to <8 x i16>
@@ -147,19 +137,15 @@ define <4 x i16> @dot_u8_16_x8(<4 x i16> %acc, <8 x i8> %a, <8 x i8> %b) {
 define <4 x i16> @sum_s8_16_x8(<4 x i16> %acc, <8 x i8> %x) {
 ; LE-LABEL: sum_s8_16_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.s8 q8, d1
-; LE-NEXT:    vadd.i16 d18, d0, d16
-; LE-NEXT:    vadd.i16 d0, d17, d18
+; LE-NEXT:    vpadal.s8 d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_s8_16_x8:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.8 d16, d1
 ; BE-NEXT:    vrev64.16 d17, d0
-; BE-NEXT:    vmovl.s8 q9, d16
-; BE-NEXT:    vadd.i16 d16, d17, d18
-; BE-NEXT:    vadd.i16 d16, d19, d16
-; BE-NEXT:    vrev64.16 d0, d16
+; BE-NEXT:    vpadal.s8 d17, d16
+; BE-NEXT:    vrev64.16 d0, d17
 ; BE-NEXT:    bx lr
   %e = sext <8 x i8> %x to <8 x i16>
   %r = call <4 x i16> @llvm.vector.partial.reduce.add(<4 x i16> %acc, <8 x i16> %e)
@@ -170,8 +156,8 @@ define <4 x i16> @dot_s8_16_x8(<4 x i16> %acc, <8 x i8> %a, <8 x i8> %b) {
 ; LE-LABEL: dot_s8_16_x8:
 ; LE:       @ %bb.0:
 ; LE-NEXT:    vmull.s8 q8, d1, d2
-; LE-NEXT:    vadd.i16 d18, d0, d16
-; LE-NEXT:    vadd.i16 d0, d17, d18
+; LE-NEXT:    vadd.i16 d16, d16, d17
+; LE-NEXT:    vadd.i16 d0, d0, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: dot_s8_16_x8:
@@ -179,9 +165,9 @@ define <4 x i16> @dot_s8_16_x8(<4 x i16> %acc, <8 x i8> %a, <8 x i8> %b) {
 ; BE-NEXT:    vrev64.8 d16, d2
 ; BE-NEXT:    vrev64.8 d17, d1
 ; BE-NEXT:    vmull.s8 q8, d17, d16
-; BE-NEXT:    vrev64.16 d18, d0
-; BE-NEXT:    vadd.i16 d18, d18, d16
-; BE-NEXT:    vadd.i16 d16, d17, d18
+; BE-NEXT:    vadd.i16 d16, d16, d17
+; BE-NEXT:    vrev64.16 d17, d0
+; BE-NEXT:    vadd.i16 d16, d17, d16
 ; BE-NEXT:    vrev64.16 d0, d16
 ; BE-NEXT:    bx lr
   %ea = sext <8 x i8> %a to <8 x i16>
@@ -194,18 +180,15 @@ define <4 x i16> @dot_s8_16_x8(<4 x i16> %acc, <8 x i8> %a, <8 x i8> %b) {
 define <4 x i32> @sum_u16_32_x8(<4 x i32> %acc, <8 x i16> %x) {
 ; LE-LABEL: sum_u16_32_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vaddw.u16 q8, q0, d2
-; LE-NEXT:    vaddw.u16 q0, q8, d3
+; LE-NEXT:    vpadal.u16 q0, q1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_u16_32_x8:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.32 q8, q0
-; BE-NEXT:    vrev64.16 d18, d2
-; BE-NEXT:    vrev64.16 d19, d3
-; BE-NEXT:    vaddw.u16 q8, q8, d18
-; BE-NEXT:    vaddw.u16 q8, q8, d19
-; BE-NEXT:    vrev64.32 q0, q8
+; BE-NEXT:    vrev64.16 q8, q1
+; BE-NEXT:    vrev64.32 q9, q0
+; BE-NEXT:    vpadal.u16 q9, q8
+; BE-NEXT:    vrev64.32 q0, q9
 ; BE-NEXT:    bx lr
   %e = zext <8 x i16> %x to <8 x i32>
   %r = call <4 x i32> @llvm.vector.partial.reduce.add(<4 x i32> %acc, <8 x i32> %e)
@@ -240,18 +223,15 @@ define <4 x i32> @dot_u16_32_x8(<4 x i32> %acc, <8 x i16> %a, <8 x i16> %b) {
 define <4 x i32> @sum_s16_32_x8(<4 x i32> %acc, <8 x i16> %x) {
 ; LE-LABEL: sum_s16_32_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vaddw.s16 q8, q0, d2
-; LE-NEXT:    vaddw.s16 q0, q8, d3
+; LE-NEXT:    vpadal.s16 q0, q1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_s16_32_x8:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.32 q8, q0
-; BE-NEXT:    vrev64.16 d18, d2
-; BE-NEXT:    vrev64.16 d19, d3
-; BE-NEXT:    vaddw.s16 q8, q8, d18
-; BE-NEXT:    vaddw.s16 q8, q8, d19
-; BE-NEXT:    vrev64.32 q0, q8
+; BE-NEXT:    vrev64.16 q8, q1
+; BE-NEXT:    vrev64.32 q9, q0
+; BE-NEXT:    vpadal.s16 q9, q8
+; BE-NEXT:    vrev64.32 q0, q9
 ; BE-NEXT:    bx lr
   %e = sext <8 x i16> %x to <8 x i32>
   %r = call <4 x i32> @llvm.vector.partial.reduce.add(<4 x i32> %acc, <8 x i32> %e)
@@ -286,19 +266,15 @@ define <4 x i32> @dot_s16_32_x8(<4 x i32> %acc, <8 x i16> %a, <8 x i16> %b) {
 define <2 x i32> @sum_u16_32_x4(<2 x i32> %acc, <4 x i16> %x) {
 ; LE-LABEL: sum_u16_32_x4:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.u16 q8, d1
-; LE-NEXT:    vadd.i32 d18, d0, d16
-; LE-NEXT:    vadd.i32 d0, d17, d18
+; LE-NEXT:    vpadal.u16 d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_u16_32_x4:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d1
 ; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    vmovl.u16 q9, d16
-; BE-NEXT:    vadd.i32 d16, d17, d18
-; BE-NEXT:    vadd.i32 d16, d19, d16
-; BE-NEXT:    vrev64.32 d0, d16
+; BE-NEXT:    vpadal.u16 d17, d16
+; BE-NEXT:    vrev64.32 d0, d17
 ; BE-NEXT:    bx lr
   %e = zext <4 x i16> %x to <4 x i32>
   %r = call <2 x i32> @llvm.vector.partial.reduce.add(<2 x i32> %acc, <4 x i32> %e)
@@ -309,8 +285,8 @@ define <2 x i32> @dot_u16_32_x4(<2 x i32> %acc, <4 x i16> %a, <4 x i16> %b) {
 ; LE-LABEL: dot_u16_32_x4:
 ; LE:       @ %bb.0:
 ; LE-NEXT:    vmull.u16 q8, d1, d2
-; LE-NEXT:    vadd.i32 d18, d0, d16
-; LE-NEXT:    vadd.i32 d0, d17, d18
+; LE-NEXT:    vadd.i32 d16, d16, d17
+; LE-NEXT:    vadd.i32 d0, d0, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: dot_u16_32_x4:
@@ -318,9 +294,9 @@ define <2 x i32> @dot_u16_32_x4(<2 x i32> %acc, <4 x i16> %a, <4 x i16> %b) {
 ; BE-NEXT:    vrev64.16 d16, d2
 ; BE-NEXT:    vrev64.16 d17, d1
 ; BE-NEXT:    vmull.u16 q8, d17, d16
-; BE-NEXT:    vrev64.32 d18, d0
-; BE-NEXT:    vadd.i32 d18, d18, d16
-; BE-NEXT:    vadd.i32 d16, d17, d18
+; BE-NEXT:    vadd.i32 d16, d16, d17
+; BE-NEXT:    vrev64.32 d17, d0
+; BE-NEXT:    vadd.i32 d16, d17, d16
 ; BE-NEXT:    vrev64.32 d0, d16
 ; BE-NEXT:    bx lr
   %ea = zext <4 x i16> %a to <4 x i32>
@@ -333,19 +309,15 @@ define <2 x i32> @dot_u16_32_x4(<2 x i32> %acc, <4 x i16> %a, <4 x i16> %b) {
 define <2 x i32> @sum_s16_32_x4(<2 x i32> %acc, <4 x i16> %x) {
 ; LE-LABEL: sum_s16_32_x4:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.s16 q8, d1
-; LE-NEXT:    vadd.i32 d18, d0, d16
-; LE-NEXT:    vadd.i32 d0, d17, d18
+; LE-NEXT:    vpadal.s16 d0, d1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_s16_32_x4:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d1
 ; BE-NEXT:    vrev64.32 d17, d0
-; BE-NEXT:    vmovl.s16 q9, d16
-; BE-NEXT:    vadd.i32 d16, d17, d18
-; BE-NEXT:    vadd.i32 d16, d19, d16
-; BE-NEXT:    vrev64.32 d0, d16
+; BE-NEXT:    vpadal.s16 d17, d16
+; BE-NEXT:    vrev64.32 d0, d17
 ; BE-NEXT:    bx lr
   %e = sext <4 x i16> %x to <4 x i32>
   %r = call <2 x i32> @llvm.vector.partial.reduce.add(<2 x i32> %acc, <4 x i32> %e)
@@ -356,8 +328,8 @@ define <2 x i32> @dot_s16_32_x4(<2 x i32> %acc, <4 x i16> %a, <4 x i16> %b) {
 ; LE-LABEL: dot_s16_32_x4:
 ; LE:       @ %bb.0:
 ; LE-NEXT:    vmull.s16 q8, d1, d2
-; LE-NEXT:    vadd.i32 d18, d0, d16
-; LE-NEXT:    vadd.i32 d0, d17, d18
+; LE-NEXT:    vadd.i32 d16, d16, d17
+; LE-NEXT:    vadd.i32 d0, d0, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: dot_s16_32_x4:
@@ -365,9 +337,9 @@ define <2 x i32> @dot_s16_32_x4(<2 x i32> %acc, <4 x i16> %a, <4 x i16> %b) {
 ; BE-NEXT:    vrev64.16 d16, d2
 ; BE-NEXT:    vrev64.16 d17, d1
 ; BE-NEXT:    vmull.s16 q8, d17, d16
-; BE-NEXT:    vrev64.32 d18, d0
-; BE-NEXT:    vadd.i32 d18, d18, d16
-; BE-NEXT:    vadd.i32 d16, d17, d18
+; BE-NEXT:    vadd.i32 d16, d16, d17
+; BE-NEXT:    vrev64.32 d17, d0
+; BE-NEXT:    vadd.i32 d16, d17, d16
 ; BE-NEXT:    vrev64.32 d0, d16
 ; BE-NEXT:    bx lr
   %ea = sext <4 x i16> %a to <4 x i32>
@@ -380,18 +352,13 @@ define <2 x i32> @dot_s16_32_x4(<2 x i32> %acc, <4 x i16> %a, <4 x i16> %b) {
 define <2 x i64> @sum_u32_64_x4(<2 x i64> %acc, <4 x i32> %x) {
 ; LE-LABEL: sum_u32_64_x4:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmov.i32 d16, #0x1
-; LE-NEXT:    vmlal.u32 q0, d2, d16
-; LE-NEXT:    vmlal.u32 q0, d3, d16
+; LE-NEXT:    vpadal.u32 q0, q1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_u32_64_x4:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vmov.i32 d16, #0x1
-; BE-NEXT:    vrev64.32 d17, d2
-; BE-NEXT:    vmlal.u32 q0, d17, d16
-; BE-NEXT:    vrev64.32 d17, d3
-; BE-NEXT:    vmlal.u32 q0, d17, d16
+; BE-NEXT:    vrev64.32 q8, q1
+; BE-NEXT:    vpadal.u32 q0, q8
 ; BE-NEXT:    bx lr
   %e = zext <4 x i32> %x to <4 x i64>
   %r = call <2 x i64> @llvm.vector.partial.reduce.add(<2 x i64> %acc, <4 x i64> %e)
@@ -424,18 +391,13 @@ define <2 x i64> @dot_u32_64_x4(<2 x i64> %acc, <4 x i32> %a, <4 x i32> %b) {
 define <2 x i64> @sum_s32_64_x4(<2 x i64> %acc, <4 x i32> %x) {
 ; LE-LABEL: sum_s32_64_x4:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmov.i32 d16, #0x1
-; LE-NEXT:    vmlal.s32 q0, d2, d16
-; LE-NEXT:    vmlal.s32 q0, d3, d16
+; LE-NEXT:    vpadal.s32 q0, q1
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_s32_64_x4:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vmov.i32 d16, #0x1
-; BE-NEXT:    vrev64.32 d17, d2
-; BE-NEXT:    vmlal.s32 q0, d17, d16
-; BE-NEXT:    vrev64.32 d17, d3
-; BE-NEXT:    vmlal.s32 q0, d17, d16
+; BE-NEXT:    vrev64.32 q8, q1
+; BE-NEXT:    vpadal.s32 q0, q8
 ; BE-NEXT:    bx lr
   %e = sext <4 x i32> %x to <4 x i64>
   %r = call <2 x i64> @llvm.vector.partial.reduce.add(<2 x i64> %acc, <4 x i64> %e)
@@ -468,26 +430,17 @@ define <2 x i64> @dot_s32_64_x4(<2 x i64> %acc, <4 x i32> %a, <4 x i32> %b) {
 define <4 x i32> @sum_u8_32_x16(<4 x i32> %acc, <16 x i8> %x) {
 ; LE-LABEL: sum_u8_32_x16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.u8 q8, d2
-; LE-NEXT:    vaddw.u16 q9, q0, d16
-; LE-NEXT:    vaddw.u16 q8, q9, d17
-; LE-NEXT:    vmovl.u8 q9, d3
-; LE-NEXT:    vaddw.u16 q8, q8, d18
-; LE-NEXT:    vaddw.u16 q0, q8, d19
+; LE-NEXT:    vpaddl.u8 q8, q1
+; LE-NEXT:    vpadal.u16 q0, q8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_u8_32_x16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.8 d16, d2
+; BE-NEXT:    vrev64.8 q8, q1
 ; BE-NEXT:    vrev64.32 q9, q0
-; BE-NEXT:    vmovl.u8 q8, d16
-; BE-NEXT:    vrev64.8 d20, d3
-; BE-NEXT:    vaddw.u16 q9, q9, d16
-; BE-NEXT:    vaddw.u16 q8, q9, d17
-; BE-NEXT:    vmovl.u8 q9, d20
-; BE-NEXT:    vaddw.u16 q8, q8, d18
-; BE-NEXT:    vaddw.u16 q8, q8, d19
-; BE-NEXT:    vrev64.32 q0, q8
+; BE-NEXT:    vpaddl.u8 q8, q8
+; BE-NEXT:    vpadal.u16 q9, q8
+; BE-NEXT:    vrev64.32 q0, q9
 ; BE-NEXT:    bx lr
   %e = zext <16 x i8> %x to <16 x i32>
   %r = call <4 x i32> @llvm.vector.partial.reduce.add(<4 x i32> %acc, <16 x i32> %e)
@@ -497,31 +450,23 @@ define <4 x i32> @sum_u8_32_x16(<4 x i32> %acc, <16 x i8> %x) {
 define <4 x i32> @dot_u8_32_x16(<4 x i32> %acc, <16 x i8> %a, <16 x i8> %b) {
 ; LE-LABEL: dot_u8_32_x16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.u8 q8, d4
-; LE-NEXT:    vmovl.u8 q9, d2
-; LE-NEXT:    vmlal.u16 q0, d18, d16
-; LE-NEXT:    vmlal.u16 q0, d19, d17
-; LE-NEXT:    vmovl.u8 q8, d5
-; LE-NEXT:    vmovl.u8 q9, d3
-; LE-NEXT:    vmlal.u16 q0, d18, d16
-; LE-NEXT:    vmlal.u16 q0, d19, d17
+; LE-NEXT:    vmull.u8 q8, d2, d4
+; LE-NEXT:    vmull.u8 q9, d3, d5
+; LE-NEXT:    vpadal.u16 q0, q8
+; LE-NEXT:    vpadal.u16 q0, q9
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: dot_u8_32_x16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.8 d16, d4
 ; BE-NEXT:    vrev64.8 d17, d2
-; BE-NEXT:    vmovl.u8 q9, d16
+; BE-NEXT:    vmull.u8 q8, d17, d16
+; BE-NEXT:    vrev64.8 d18, d5
+; BE-NEXT:    vrev64.8 d19, d3
 ; BE-NEXT:    vrev64.32 q10, q0
-; BE-NEXT:    vmovl.u8 q8, d17
-; BE-NEXT:    vrev64.8 d22, d5
-; BE-NEXT:    vmlal.u16 q10, d16, d18
-; BE-NEXT:    vmlal.u16 q10, d17, d19
-; BE-NEXT:    vrev64.8 d16, d3
-; BE-NEXT:    vmovl.u8 q9, d22
-; BE-NEXT:    vmovl.u8 q8, d16
-; BE-NEXT:    vmlal.u16 q10, d16, d18
-; BE-NEXT:    vmlal.u16 q10, d17, d19
+; BE-NEXT:    vmull.u8 q9, d19, d18
+; BE-NEXT:    vpadal.u16 q10, q8
+; BE-NEXT:    vpadal.u16 q10, q9
 ; BE-NEXT:    vrev64.32 q0, q10
 ; BE-NEXT:    bx lr
   %ea = zext <16 x i8> %a to <16 x i32>
@@ -534,26 +479,17 @@ define <4 x i32> @dot_u8_32_x16(<4 x i32> %acc, <16 x i8> %a, <16 x i8> %b) {
 define <4 x i32> @sum_s8_32_x16(<4 x i32> %acc, <16 x i8> %x) {
 ; LE-LABEL: sum_s8_32_x16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.s8 q8, d2
-; LE-NEXT:    vaddw.s16 q9, q0, d16
-; LE-NEXT:    vaddw.s16 q8, q9, d17
-; LE-NEXT:    vmovl.s8 q9, d3
-; LE-NEXT:    vaddw.s16 q8, q8, d18
-; LE-NEXT:    vaddw.s16 q0, q8, d19
+; LE-NEXT:    vpaddl.s8 q8, q1
+; LE-NEXT:    vpadal.s16 q0, q8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_s8_32_x16:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.8 d16, d2
+; BE-NEXT:    vrev64.8 q8, q1
 ; BE-NEXT:    vrev64.32 q9, q0
-; BE-NEXT:    vmovl.s8 q8, d16
-; BE-NEXT:    vrev64.8 d20, d3
-; BE-NEXT:    vaddw.s16 q9, q9, d16
-; BE-NEXT:    vaddw.s16 q8, q9, d17
-; BE-NEXT:    vmovl.s8 q9, d20
-; BE-NEXT:    vaddw.s16 q8, q8, d18
-; BE-NEXT:    vaddw.s16 q8, q8, d19
-; BE-NEXT:    vrev64.32 q0, q8
+; BE-NEXT:    vpaddl.s8 q8, q8
+; BE-NEXT:    vpadal.s16 q9, q8
+; BE-NEXT:    vrev64.32 q0, q9
 ; BE-NEXT:    bx lr
   %e = sext <16 x i8> %x to <16 x i32>
   %r = call <4 x i32> @llvm.vector.partial.reduce.add(<4 x i32> %acc, <16 x i32> %e)
@@ -563,31 +499,23 @@ define <4 x i32> @sum_s8_32_x16(<4 x i32> %acc, <16 x i8> %x) {
 define <4 x i32> @dot_s8_32_x16(<4 x i32> %acc, <16 x i8> %a, <16 x i8> %b) {
 ; LE-LABEL: dot_s8_32_x16:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.s8 q8, d4
-; LE-NEXT:    vmovl.s8 q9, d2
-; LE-NEXT:    vmlal.s16 q0, d18, d16
-; LE-NEXT:    vmlal.s16 q0, d19, d17
-; LE-NEXT:    vmovl.s8 q8, d5
-; LE-NEXT:    vmovl.s8 q9, d3
-; LE-NEXT:    vmlal.s16 q0, d18, d16
-; LE-NEXT:    vmlal.s16 q0, d19, d17
+; LE-NEXT:    vmull.s8 q8, d2, d4
+; LE-NEXT:    vmull.s8 q9, d3, d5
+; LE-NEXT:    vpadal.s16 q0, q8
+; LE-NEXT:    vpadal.s16 q0, q9
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: dot_s8_32_x16:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.8 d16, d4
 ; BE-NEXT:    vrev64.8 d17, d2
-; BE-NEXT:    vmovl.s8 q9, d16
+; BE-NEXT:    vmull.s8 q8, d17, d16
+; BE-NEXT:    vrev64.8 d18, d5
+; BE-NEXT:    vrev64.8 d19, d3
 ; BE-NEXT:    vrev64.32 q10, q0
-; BE-NEXT:    vmovl.s8 q8, d17
-; BE-NEXT:    vrev64.8 d22, d5
-; BE-NEXT:    vmlal.s16 q10, d16, d18
-; BE-NEXT:    vmlal.s16 q10, d17, d19
-; BE-NEXT:    vrev64.8 d16, d3
-; BE-NEXT:    vmovl.s8 q9, d22
-; BE-NEXT:    vmovl.s8 q8, d16
-; BE-NEXT:    vmlal.s16 q10, d16, d18
-; BE-NEXT:    vmlal.s16 q10, d17, d19
+; BE-NEXT:    vmull.s8 q9, d19, d18
+; BE-NEXT:    vpadal.s16 q10, q8
+; BE-NEXT:    vpadal.s16 q10, q9
 ; BE-NEXT:    vrev64.32 q0, q10
 ; BE-NEXT:    bx lr
   %ea = sext <16 x i8> %a to <16 x i32>
@@ -600,27 +528,17 @@ define <4 x i32> @dot_s8_32_x16(<4 x i32> %acc, <16 x i8> %a, <16 x i8> %b) {
 define <2 x i32> @sum_u8_32_x8(<2 x i32> %acc, <8 x i8> %x) {
 ; LE-LABEL: sum_u8_32_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.u8 q8, d1
-; LE-NEXT:    vmovl.u16 q9, d16
-; LE-NEXT:    vmovl.u16 q8, d17
-; LE-NEXT:    vadd.i32 d20, d0, d18
-; LE-NEXT:    vadd.i32 d18, d19, d20
-; LE-NEXT:    vadd.i32 d18, d18, d16
-; LE-NEXT:    vadd.i32 d0, d17, d18
+; LE-NEXT:    vpaddl.u8 d16, d1
+; LE-NEXT:    vpadal.u16 d0, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_u8_32_x8:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.8 d16, d1
-; BE-NEXT:    vrev64.32 d18, d0
-; BE-NEXT:    vmovl.u8 q8, d16
-; BE-NEXT:    vmovl.u16 q10, d16
-; BE-NEXT:    vmovl.u16 q8, d17
-; BE-NEXT:    vadd.i32 d18, d18, d20
-; BE-NEXT:    vadd.i32 d18, d21, d18
-; BE-NEXT:    vadd.i32 d18, d18, d16
-; BE-NEXT:    vadd.i32 d16, d17, d18
-; BE-NEXT:    vrev64.32 d0, d16
+; BE-NEXT:    vrev64.32 d17, d0
+; BE-NEXT:    vpaddl.u8 d16, d16
+; BE-NEXT:    vpadal.u16 d17, d16
+; BE-NEXT:    vrev64.32 d0, d17
 ; BE-NEXT:    bx lr
   %e = zext <8 x i8> %x to <8 x i32>
   %r = call <2 x i32> @llvm.vector.partial.reduce.add(<2 x i32> %acc, <8 x i32> %e)
@@ -630,29 +548,21 @@ define <2 x i32> @sum_u8_32_x8(<2 x i32> %acc, <8 x i8> %x) {
 define <2 x i32> @dot_u8_32_x8(<2 x i32> %acc, <8 x i8> %a, <8 x i8> %b) {
 ; LE-LABEL: dot_u8_32_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.u8 q8, d2
-; LE-NEXT:    vmovl.u8 q9, d1
-; LE-NEXT:    vmull.u16 q10, d18, d16
-; LE-NEXT:    vmull.u16 q8, d19, d17
-; LE-NEXT:    vadd.i32 d22, d0, d20
-; LE-NEXT:    vadd.i32 d20, d21, d22
-; LE-NEXT:    vadd.i32 d18, d20, d16
-; LE-NEXT:    vadd.i32 d0, d17, d18
+; LE-NEXT:    vmull.u8 q8, d1, d2
+; LE-NEXT:    vpaddl.u16 q8, q8
+; LE-NEXT:    vadd.i32 d16, d16, d17
+; LE-NEXT:    vadd.i32 d0, d0, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: dot_u8_32_x8:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.8 d16, d2
 ; BE-NEXT:    vrev64.8 d17, d1
-; BE-NEXT:    vmovl.u8 q9, d16
-; BE-NEXT:    vrev64.32 d20, d0
-; BE-NEXT:    vmovl.u8 q8, d17
-; BE-NEXT:    vmull.u16 q11, d16, d18
-; BE-NEXT:    vmull.u16 q8, d17, d19
-; BE-NEXT:    vadd.i32 d20, d20, d22
-; BE-NEXT:    vadd.i32 d20, d23, d20
-; BE-NEXT:    vadd.i32 d18, d20, d16
-; BE-NEXT:    vadd.i32 d16, d17, d18
+; BE-NEXT:    vmull.u8 q8, d17, d16
+; BE-NEXT:    vpaddl.u16 q8, q8
+; BE-NEXT:    vadd.i32 d16, d16, d17
+; BE-NEXT:    vrev64.32 d17, d0
+; BE-NEXT:    vadd.i32 d16, d17, d16
 ; BE-NEXT:    vrev64.32 d0, d16
 ; BE-NEXT:    bx lr
   %ea = zext <8 x i8> %a to <8 x i32>
@@ -665,27 +575,17 @@ define <2 x i32> @dot_u8_32_x8(<2 x i32> %acc, <8 x i8> %a, <8 x i8> %b) {
 define <2 x i32> @sum_s8_32_x8(<2 x i32> %acc, <8 x i8> %x) {
 ; LE-LABEL: sum_s8_32_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.s8 q8, d1
-; LE-NEXT:    vmovl.s16 q9, d16
-; LE-NEXT:    vmovl.s16 q8, d17
-; LE-NEXT:    vadd.i32 d20, d0, d18
-; LE-NEXT:    vadd.i32 d18, d19, d20
-; LE-NEXT:    vadd.i32 d18, d18, d16
-; LE-NEXT:    vadd.i32 d0, d17, d18
+; LE-NEXT:    vpaddl.s8 d16, d1
+; LE-NEXT:    vpadal.s16 d0, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_s8_32_x8:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.8 d16, d1
-; BE-NEXT:    vrev64.32 d18, d0
-; BE-NEXT:    vmovl.s8 q8, d16
-; BE-NEXT:    vmovl.s16 q10, d16
-; BE-NEXT:    vmovl.s16 q8, d17
-; BE-NEXT:    vadd.i32 d18, d18, d20
-; BE-NEXT:    vadd.i32 d18, d21, d18
-; BE-NEXT:    vadd.i32 d18, d18, d16
-; BE-NEXT:    vadd.i32 d16, d17, d18
-; BE-NEXT:    vrev64.32 d0, d16
+; BE-NEXT:    vrev64.32 d17, d0
+; BE-NEXT:    vpaddl.s8 d16, d16
+; BE-NEXT:    vpadal.s16 d17, d16
+; BE-NEXT:    vrev64.32 d0, d17
 ; BE-NEXT:    bx lr
   %e = sext <8 x i8> %x to <8 x i32>
   %r = call <2 x i32> @llvm.vector.partial.reduce.add(<2 x i32> %acc, <8 x i32> %e)
@@ -695,29 +595,21 @@ define <2 x i32> @sum_s8_32_x8(<2 x i32> %acc, <8 x i8> %x) {
 define <2 x i32> @dot_s8_32_x8(<2 x i32> %acc, <8 x i8> %a, <8 x i8> %b) {
 ; LE-LABEL: dot_s8_32_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.s8 q8, d2
-; LE-NEXT:    vmovl.s8 q9, d1
-; LE-NEXT:    vmull.s16 q10, d18, d16
-; LE-NEXT:    vmull.s16 q8, d19, d17
-; LE-NEXT:    vadd.i32 d22, d0, d20
-; LE-NEXT:    vadd.i32 d20, d21, d22
-; LE-NEXT:    vadd.i32 d18, d20, d16
-; LE-NEXT:    vadd.i32 d0, d17, d18
+; LE-NEXT:    vmull.s8 q8, d1, d2
+; LE-NEXT:    vpaddl.s16 q8, q8
+; LE-NEXT:    vadd.i32 d16, d16, d17
+; LE-NEXT:    vadd.i32 d0, d0, d16
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: dot_s8_32_x8:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.8 d16, d2
 ; BE-NEXT:    vrev64.8 d17, d1
-; BE-NEXT:    vmovl.s8 q9, d16
-; BE-NEXT:    vrev64.32 d20, d0
-; BE-NEXT:    vmovl.s8 q8, d17
-; BE-NEXT:    vmull.s16 q11, d16, d18
-; BE-NEXT:    vmull.s16 q8, d17, d19
-; BE-NEXT:    vadd.i32 d20, d20, d22
-; BE-NEXT:    vadd.i32 d20, d23, d20
-; BE-NEXT:    vadd.i32 d18, d20, d16
-; BE-NEXT:    vadd.i32 d16, d17, d18
+; BE-NEXT:    vmull.s8 q8, d17, d16
+; BE-NEXT:    vpaddl.s16 q8, q8
+; BE-NEXT:    vadd.i32 d16, d16, d17
+; BE-NEXT:    vrev64.32 d17, d0
+; BE-NEXT:    vadd.i32 d16, d17, d16
 ; BE-NEXT:    vrev64.32 d0, d16
 ; BE-NEXT:    bx lr
   %ea = sext <8 x i8> %a to <8 x i32>
@@ -730,26 +622,15 @@ define <2 x i32> @dot_s8_32_x8(<2 x i32> %acc, <8 x i8> %a, <8 x i8> %b) {
 define <2 x i64> @sum_u16_64_x8(<2 x i64> %acc, <8 x i16> %x) {
 ; LE-LABEL: sum_u16_64_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmov.i32 d16, #0x1
-; LE-NEXT:    vmovl.u16 q9, d2
-; LE-NEXT:    vmlal.u32 q0, d18, d16
-; LE-NEXT:    vmlal.u32 q0, d19, d16
-; LE-NEXT:    vmovl.u16 q9, d3
-; LE-NEXT:    vmlal.u32 q0, d18, d16
-; LE-NEXT:    vmlal.u32 q0, d19, d16
+; LE-NEXT:    vpaddl.u16 q8, q1
+; LE-NEXT:    vpadal.u32 q0, q8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_u16_64_x8:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.16 d17, d2
-; BE-NEXT:    vmov.i32 d16, #0x1
-; BE-NEXT:    vmovl.u16 q9, d17
-; BE-NEXT:    vrev64.16 d17, d3
-; BE-NEXT:    vmlal.u32 q0, d18, d16
-; BE-NEXT:    vmlal.u32 q0, d19, d16
-; BE-NEXT:    vmovl.u16 q9, d17
-; BE-NEXT:    vmlal.u32 q0, d18, d16
-; BE-NEXT:    vmlal.u32 q0, d19, d16
+; BE-NEXT:    vrev64.16 q8, q1
+; BE-NEXT:    vpaddl.u16 q8, q8
+; BE-NEXT:    vpadal.u32 q0, q8
 ; BE-NEXT:    bx lr
   %e = zext <8 x i16> %x to <8 x i64>
   %r = call <2 x i64> @llvm.vector.partial.reduce.add(<2 x i64> %acc, <8 x i64> %e)
@@ -759,30 +640,22 @@ define <2 x i64> @sum_u16_64_x8(<2 x i64> %acc, <8 x i16> %x) {
 define <2 x i64> @dot_u16_64_x8(<2 x i64> %acc, <8 x i16> %a, <8 x i16> %b) {
 ; LE-LABEL: dot_u16_64_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.u16 q8, d4
-; LE-NEXT:    vmovl.u16 q9, d2
-; LE-NEXT:    vmlal.u32 q0, d18, d16
-; LE-NEXT:    vmlal.u32 q0, d19, d17
-; LE-NEXT:    vmovl.u16 q8, d5
-; LE-NEXT:    vmovl.u16 q9, d3
-; LE-NEXT:    vmlal.u32 q0, d18, d16
-; LE-NEXT:    vmlal.u32 q0, d19, d17
+; LE-NEXT:    vmull.u16 q8, d2, d4
+; LE-NEXT:    vmull.u16 q9, d3, d5
+; LE-NEXT:    vpadal.u32 q0, q8
+; LE-NEXT:    vpadal.u32 q0, q9
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: dot_u16_64_x8:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d4
 ; BE-NEXT:    vrev64.16 d17, d2
-; BE-NEXT:    vmovl.u16 q9, d16
-; BE-NEXT:    vmovl.u16 q8, d17
-; BE-NEXT:    vmlal.u32 q0, d16, d18
-; BE-NEXT:    vmlal.u32 q0, d17, d19
-; BE-NEXT:    vrev64.16 d16, d5
-; BE-NEXT:    vrev64.16 d17, d3
-; BE-NEXT:    vmovl.u16 q9, d16
-; BE-NEXT:    vmovl.u16 q8, d17
-; BE-NEXT:    vmlal.u32 q0, d16, d18
-; BE-NEXT:    vmlal.u32 q0, d17, d19
+; BE-NEXT:    vmull.u16 q8, d17, d16
+; BE-NEXT:    vrev64.16 d18, d5
+; BE-NEXT:    vrev64.16 d19, d3
+; BE-NEXT:    vmull.u16 q9, d19, d18
+; BE-NEXT:    vpadal.u32 q0, q8
+; BE-NEXT:    vpadal.u32 q0, q9
 ; BE-NEXT:    bx lr
   %ea = zext <8 x i16> %a to <8 x i64>
   %eb = zext <8 x i16> %b to <8 x i64>
@@ -794,26 +667,15 @@ define <2 x i64> @dot_u16_64_x8(<2 x i64> %acc, <8 x i16> %a, <8 x i16> %b) {
 define <2 x i64> @sum_s16_64_x8(<2 x i64> %acc, <8 x i16> %x) {
 ; LE-LABEL: sum_s16_64_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmov.i32 d16, #0x1
-; LE-NEXT:    vmovl.s16 q9, d2
-; LE-NEXT:    vmlal.s32 q0, d18, d16
-; LE-NEXT:    vmlal.s32 q0, d19, d16
-; LE-NEXT:    vmovl.s16 q9, d3
-; LE-NEXT:    vmlal.s32 q0, d18, d16
-; LE-NEXT:    vmlal.s32 q0, d19, d16
+; LE-NEXT:    vpaddl.s16 q8, q1
+; LE-NEXT:    vpadal.s32 q0, q8
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_s16_64_x8:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.16 d17, d2
-; BE-NEXT:    vmov.i32 d16, #0x1
-; BE-NEXT:    vmovl.s16 q9, d17
-; BE-NEXT:    vrev64.16 d17, d3
-; BE-NEXT:    vmlal.s32 q0, d18, d16
-; BE-NEXT:    vmlal.s32 q0, d19, d16
-; BE-NEXT:    vmovl.s16 q9, d17
-; BE-NEXT:    vmlal.s32 q0, d18, d16
-; BE-NEXT:    vmlal.s32 q0, d19, d16
+; BE-NEXT:    vrev64.16 q8, q1
+; BE-NEXT:    vpaddl.s16 q8, q8
+; BE-NEXT:    vpadal.s32 q0, q8
 ; BE-NEXT:    bx lr
   %e = sext <8 x i16> %x to <8 x i64>
   %r = call <2 x i64> @llvm.vector.partial.reduce.add(<2 x i64> %acc, <8 x i64> %e)
@@ -823,30 +685,22 @@ define <2 x i64> @sum_s16_64_x8(<2 x i64> %acc, <8 x i16> %x) {
 define <2 x i64> @dot_s16_64_x8(<2 x i64> %acc, <8 x i16> %a, <8 x i16> %b) {
 ; LE-LABEL: dot_s16_64_x8:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.s16 q8, d4
-; LE-NEXT:    vmovl.s16 q9, d2
-; LE-NEXT:    vmlal.s32 q0, d18, d16
-; LE-NEXT:    vmlal.s32 q0, d19, d17
-; LE-NEXT:    vmovl.s16 q8, d5
-; LE-NEXT:    vmovl.s16 q9, d3
-; LE-NEXT:    vmlal.s32 q0, d18, d16
-; LE-NEXT:    vmlal.s32 q0, d19, d17
+; LE-NEXT:    vmull.s16 q8, d2, d4
+; LE-NEXT:    vmull.s16 q9, d3, d5
+; LE-NEXT:    vpadal.s32 q0, q8
+; LE-NEXT:    vpadal.s32 q0, q9
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: dot_s16_64_x8:
 ; BE:       @ %bb.0:
 ; BE-NEXT:    vrev64.16 d16, d4
 ; BE-NEXT:    vrev64.16 d17, d2
-; BE-NEXT:    vmovl.s16 q9, d16
-; BE-NEXT:    vmovl.s16 q8, d17
-; BE-NEXT:    vmlal.s32 q0, d16, d18
-; BE-NEXT:    vmlal.s32 q0, d17, d19
-; BE-NEXT:    vrev64.16 d16, d5
-; BE-NEXT:    vrev64.16 d17, d3
-; BE-NEXT:    vmovl.s16 q9, d16
-; BE-NEXT:    vmovl.s16 q8, d17
-; BE-NEXT:    vmlal.s32 q0, d16, d18
-; BE-NEXT:    vmlal.s32 q0, d17, d19
+; BE-NEXT:    vmull.s16 q8, d17, d16
+; BE-NEXT:    vrev64.16 d18, d5
+; BE-NEXT:    vrev64.16 d19, d3
+; BE-NEXT:    vmull.s16 q9, d19, d18
+; BE-NEXT:    vpadal.s32 q0, q8
+; BE-NEXT:    vpadal.s32 q0, q9
 ; BE-NEXT:    bx lr
   %ea = sext <8 x i16> %a to <8 x i64>
   %eb = sext <8 x i16> %b to <8 x i64>
@@ -935,41 +789,23 @@ define <4 x i32> @dot_const_s16_32_x8(<4 x i32> %acc, <8 x i16> %a) {
 define <8 x i32> @sum_u8_32_x32(<8 x i32> %acc, <32 x i8> %x) {
 ; LE-LABEL: sum_u8_32_x32:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.u8 q8, d4
-; LE-NEXT:    vmovl.u8 q9, d6
-; LE-NEXT:    vaddw.u16 q10, q0, d16
-; LE-NEXT:    vaddw.u16 q11, q1, d18
-; LE-NEXT:    vaddw.u16 q8, q10, d17
-; LE-NEXT:    vmovl.u8 q10, d5
-; LE-NEXT:    vaddw.u16 q9, q11, d19
-; LE-NEXT:    vmovl.u8 q11, d7
-; LE-NEXT:    vaddw.u16 q8, q8, d20
-; LE-NEXT:    vaddw.u16 q9, q9, d22
-; LE-NEXT:    vaddw.u16 q0, q8, d21
-; LE-NEXT:    vaddw.u16 q1, q9, d23
+; LE-NEXT:    vpaddl.u8 q8, q2
+; LE-NEXT:    vpaddl.u8 q9, q3
+; LE-NEXT:    vpadal.u16 q0, q8
+; LE-NEXT:    vpadal.u16 q1, q9
 ; LE-NEXT:    bx lr
 ;
 ; BE-LABEL: sum_u8_32_x32:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.8 d16, d4
-; BE-NEXT:    vrev64.8 d17, d6
-; BE-NEXT:    vmovl.u8 q10, d16
-; BE-NEXT:    vrev64.32 q9, q0
-; BE-NEXT:    vmovl.u8 q8, d17
-; BE-NEXT:    vrev64.32 q11, q1
-; BE-NEXT:    vaddw.u16 q9, q9, d20
-; BE-NEXT:    vrev64.8 d24, d5
-; BE-NEXT:    vaddw.u16 q11, q11, d16
-; BE-NEXT:    vaddw.u16 q9, q9, d21
-; BE-NEXT:    vrev64.8 d20, d7
-; BE-NEXT:    vmovl.u8 q12, d24
-; BE-NEXT:    vmovl.u8 q10, d20
-; BE-NEXT:    vaddw.u16 q8, q11, d17
-; BE-NEXT:    vaddw.u16 q9, q9, d24
-; BE-NEXT:    vaddw.u16 q8, q8, d20
-; BE-NEXT:    vaddw.u16 q9, q9, d25
-; BE-NEXT:    vaddw.u16 q8, q8, d21
-; BE-NEXT:    vrev64.32 q0, q9
+; BE-NEXT:    vrev64.8 q8, q2
+; BE-NEXT:    vrev64.8 q9, q3
+; BE-NEXT:    vpaddl.u8 q8, q8
+; BE-NEXT:    vrev64.32 q10, q0
+; BE-NEXT:    vpaddl.u8 q9, q9
+; BE-NEXT:    vpadal.u16 q10, q8
+; BE-NEXT:    vrev64.32 q8, q1
+; BE-NEXT:    vpadal.u16 q8, q9
+; BE-NEXT:    vrev64.32 q0, q10
 ; BE-NEXT:    vrev64.32 q1, q8
 ; BE-NEXT:    bx lr
   %e = zext <32 x i8> %x to <32 x i32>
@@ -980,12 +816,10 @@ define <8 x i32> @sum_u8_32_x32(<8 x i32> %acc, <32 x i8> %x) {
 define i32 @sum_u8_32_reduce(<16 x i8> %x) {
 ; LE-LABEL: sum_u8_32_reduce:
 ; LE:       @ %bb.0:
-; LE-NEXT:    vmovl.u8 q8, d0
-; LE-NEXT:    vmovl.u8 q9, d1
-; LE-NEXT:    vaddl.u16 q8, d16, d17
-; LE-NEXT:    vaddw.u16 q8, q8, d18
-; LE-NEXT:    vaddw.u16 q8, q8, d19
-; LE-NEXT:    vadd.i32 d16, d16, d17
+; LE-NEXT:    vpaddl.u8 q8, q0
+; LE-NEXT:    vmov.i32 q9, #0x0
+; LE-NEXT:    vpadal.u16 q9, q8
+; LE-NEXT:    vadd.i32 d16, d18, d19
 ; LE-NEXT:    vmov.32 r0, d16[1]
 ; LE-NEXT:    vmov.32 r1, d16[0]
 ; LE-NEXT:    add r0, r1, r0
@@ -993,14 +827,11 @@ define i32 @sum_u8_32_reduce(<16 x i8> %x) {
 ;
 ; BE-LABEL: sum_u8_32_reduce:
 ; BE:       @ %bb.0:
-; BE-NEXT:    vrev64.8 d16, d0
-; BE-NEXT:    vrev64.8 d17, d1
-; BE-NEXT:    vmovl.u8 q9, d16
-; BE-NEXT:    vmovl.u8 q8, d17
-; BE-NEXT:    vaddl.u16 q9, d18, d19
-; BE-NEXT:    vaddw.u16 q9, q9, d16
-; BE-NEXT:    vaddw.u16 q8, q9, d17
-; BE-NEXT:    vadd.i32 d16, d16, d17
+; BE-NEXT:    vrev64.8 q8, q0
+; BE-NEXT:    vmov.i32 q9, #0x0
+; BE-NEXT:    vpaddl.u8 q8, q8
+; BE-NEXT:    vpadal.u16 q9, q8
+; BE-NEXT:    vadd.i32 d16, d18, d19
 ; BE-NEXT:    vmov.32 r0, d16[1]
 ; BE-NEXT:    vmov.32 r1, d16[0]
 ; BE-NEXT:    add r0, r1, r0
