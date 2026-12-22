@@ -4092,15 +4092,25 @@ public:
   ExprResult RebuildShuffleVectorExpr(SourceLocation BuiltinLoc,
                                       MultiExprArg SubExprs,
                                       SourceLocation RParenLoc) {
-    // Find the declaration for __builtin_shufflevector
-    const IdentifierInfo &Name
-      = SemaRef.Context.Idents.get("__builtin_shufflevector");
+    // Find the declaration for __builtin_shufflevector. A builtin is declared
+    // the first time a translation unit names it, so when the template being
+    // instantiated was parsed in a module, this translation unit may not have
+    // declared it yet (a reduced BMI does not carry the module's declaration
+    // into the importer's lookup); declare it now, as name lookup would.
+    IdentifierInfo &Name =
+        SemaRef.Context.Idents.get("__builtin_shufflevector");
     TranslationUnitDecl *TUDecl = SemaRef.Context.getTranslationUnitDecl();
     DeclContext::lookup_result Lookup = TUDecl->lookup(DeclarationName(&Name));
-    assert(!Lookup.empty() && "No __builtin_shufflevector?");
+    FunctionDecl *Builtin = nullptr;
+    if (!Lookup.empty())
+      Builtin = dyn_cast<FunctionDecl>(Lookup.front());
+    else if (SemaRef.TUScope)
+      Builtin = dyn_cast_or_null<FunctionDecl>(SemaRef.LazilyCreateBuiltin(
+          &Name, Builtin::BI__builtin_shufflevector, SemaRef.TUScope,
+          /*ForRedeclaration=*/false, BuiltinLoc));
+    assert(Builtin && "No __builtin_shufflevector?");
 
     // Build a reference to the __builtin_shufflevector builtin
-    FunctionDecl *Builtin = cast<FunctionDecl>(Lookup.front());
     Expr *Callee = new (SemaRef.Context)
         DeclRefExpr(SemaRef.Context, Builtin, false,
                     SemaRef.Context.BuiltinFnTy, VK_PRValue, BuiltinLoc);
