@@ -6066,6 +6066,76 @@ VPRecipeBuilder::tryToCreateWidenNonPhiRecipe(VPSingleDefRecipe *R,
 // optimizations.
 static void printOptimizedVPlan(VPlan &) {}
 
+/// Compute the chain of min/max recipes of kind \p Kind from \p PhiR to
+/// \p Exiting, a recurrence that can be computed in \p NarrowTy, in a new
+/// reduction phi of \p NarrowTy as \p NarrowKind on truncated operands. Each
+/// old min/max is replaced by an extend (\p ExtOpc) of the new one. Return the
+/// new phi and set \p NarrowExiting and \p WideExiting to the new exiting
+/// value and its extend, or return nullptr if the chain isn't a plain
+/// sequence of such recipes.
+static VPReductionPHIRecipe *
+narrowMinMaxChain(VPlan &Plan, VPReductionPHIRecipe *PhiR, VPValue *Exiting,
+                  RecurKind Kind, RecurKind NarrowKind, Type *NarrowTy,
+                  Instruction::CastOps ExtOpc, VPValue *&NarrowExiting,
+                  VPValue *&WideExiting) {
+  // The start value is a constant that fits, or an extend from NarrowTy.
+  auto *Start = dyn_cast<VPIRValue>(PhiR->getStartValue());
+  if (!Start)
+    return nullptr;
+  VPValue *NarrowStart;
+  if (auto *C = dyn_cast<ConstantInt>(Start->getValue()))
+    NarrowStart = Plan.getConstantInt(
+        C->getValue().trunc(NarrowTy->getIntegerBitWidth()));
+  else if (auto *Ext = dyn_cast<CastInst>(Start->getValue());
+           Ext && Ext->getOpcode() == ExtOpc && Ext->getSrcTy() == NarrowTy)
+    NarrowStart = Plan.getOrAddLiveIn(Ext->getOperand(0));
+  else
+    return nullptr;
+
+  Intrinsic::ID ID = getMinMaxReductionIntrinsicOp(Kind);
+  SmallVector<VPWidenIntrinsicRecipe *> Chain;
+  VPValue *Cur = PhiR;
+  while (Cur != Exiting) {
+    // Every link but the last is used only by the next one.
+    if (Cur->getNumUsers() != 1)
+      return nullptr;
+    auto *Next = dyn_cast<VPWidenIntrinsicRecipe>(*Cur->user_begin());
+    if (!Next || Next->getVectorIntrinsicID() != ID ||
+        Next->getNumOperands() != 2 ||
+        Next->getOperand(0) == Next->getOperand(1))
+      return nullptr;
+    Chain.push_back(Next);
+    Cur = Next;
+  }
+  if (Chain.empty())
+    return nullptr;
+
+  auto *NewPhiR = PhiR->cloneWithOperands(NarrowStart, NarrowStart);
+  NewPhiR->insertBefore(PhiR);
+  Intrinsic::ID NarrowID = getMinMaxReductionIntrinsicOp(NarrowKind);
+  Type *WideTy = PhiR->getScalarType();
+  VPValue *Prev = NewPhiR;
+  VPValue *PrevWide = PhiR;
+  for (VPWidenIntrinsicRecipe *R : Chain) {
+    VPBuilder Builder(R);
+    VPValue *Other =
+        R->getOperand(0) == PrevWide ? R->getOperand(1) : R->getOperand(0);
+    VPValue *NarrowOther =
+        Builder.createWidenCast(Instruction::Trunc, Other, NarrowTy);
+    auto *N = new VPWidenIntrinsicRecipe(NarrowID, {NarrowOther, Prev},
+                                         NarrowTy, {}, {}, R->getDebugLoc());
+    Builder.insert(N);
+    VPValue *Ext = Builder.createWidenCast(ExtOpc, N, WideTy);
+    R->replaceAllUsesWith(Ext);
+    PrevWide = Ext;
+    Prev = N;
+  }
+  NewPhiR->setOperand(1, Prev);
+  NarrowExiting = Prev;
+  WideExiting = PrevWide;
+  return NewPhiR;
+}
+
 #ifndef NDEBUG
 /// Cross-check the execution frequencies recorded in \p Plan against
 /// BlockFrequencyInfo for the blocks of \p OrigLoop.
@@ -6663,11 +6733,39 @@ void LoopVectorizationPlanner::addReductionResultComputation(
       Instruction::CastOps ExtendOpc = Instruction::CastOpsEnd;
       if (MinVF.isVector() && PhiTy != RdxDesc.getRecurrenceType()) {
         assert(!PhiR->isInLoop() && "Unexpected truncated inloop reduction!");
-        assert(!RecurrenceDescriptor::isMinMaxRecurrenceKind(RecurrenceKind) &&
-               "Unexpected truncated min-max recurrence!");
+        assert(
+            (!RecurrenceDescriptor::isMinMaxRecurrenceKind(RecurrenceKind) ||
+             RecurrenceDescriptor::isIntMinMaxRecurrenceKind(RecurrenceKind)) &&
+            "Unexpected truncated min-max recurrence!");
         Type *RdxTy = RdxDesc.getRecurrenceType();
         ExtendOpc = RdxDesc.isSigned() ? Instruction::SExt : Instruction::ZExt;
-        {
+        VPReductionPHIRecipe *NarrowPhiR = nullptr;
+        if (RecurrenceDescriptor::isIntMinMaxRecurrenceKind(RecurrenceKind)) {
+          // The values of a truncated signed min/max recurrence of
+          // zero-extended values are ordered as unsigned in the smaller type.
+          RecurKind WideKind = RecurrenceKind;
+          if (!RdxDesc.isSigned()) {
+            if (RecurrenceKind == RecurKind::SMax)
+              RecurrenceKind = RecurKind::UMax;
+            else if (RecurrenceKind == RecurKind::SMin)
+              RecurrenceKind = RecurKind::UMin;
+          }
+          // Compute the min/max chain in a phi of the smaller type. InstCombine
+          // can't narrow it from a truncate and extend of the exiting value:
+          // it removes them as redundant.
+          VPValue *NarrowExiting, *WideExiting;
+          if (OrigExitingVPV == NewExitingVPV &&
+              !Legal->hasUncountableEarlyExit())
+            NarrowPhiR = narrowMinMaxChain(*Plan, PhiR, NewExitingVPV, WideKind,
+                                           RecurrenceKind, RdxTy, ExtendOpc,
+                                           NarrowExiting, WideExiting);
+          if (NarrowPhiR) {
+            PhiR->replaceAllUsesWith(Plan->getPoison(PhiTy));
+            OrigExitingVPV = NewExitingVPV = WideExiting;
+            ReductionOp = NarrowExiting;
+          }
+        }
+        if (!NarrowPhiR) {
           VPBuilder::InsertPointGuard Guard(Builder);
           Builder.setInsertPoint(
               std::next(NewExitingVPV->getDefiningRecipe()->getIterator()));
@@ -7254,6 +7352,12 @@ static void preparePlanForEpilogueVectorLoop(
 
       RecurKind RK = ReductionPhi->getRecurrenceKind();
       ResumeVPV = GetResumeValue(ResumeForEpi, "bc.merge.rdx");
+      // A min/max recurrence computed in a smaller type resumes from the
+      // truncated result of the main vector loop.
+      if (RecurrenceDescriptor::isIntMinMaxRecurrenceKind(RK) &&
+          ResumeVPV->getScalarType() != ReductionPhi->getScalarType())
+        ResumeVPV = PHBuilder.createScalarCast(
+            Instruction::Trunc, ResumeVPV, ReductionPhi->getScalarType(), {});
       if (RecurrenceDescriptor::isAnyOfRecurrenceKind(RK) || IsFindIV) {
         VPValue *BypassOp = ResumeForEpi->getOperand(1);
         assert((isa<VPIRValue>(BypassOp) ||

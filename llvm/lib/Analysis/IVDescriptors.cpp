@@ -262,6 +262,61 @@ hasRequiredFastMathFlags(FPMathOperator *FPOp, RecurKind &RK) {
   return collectMinMaxFMF(FPOp);
 }
 
+/// If every operand of an integer min/max recurrence chain other than the
+/// chain itself is extended from the same narrower type by the same kind of
+/// extend, and the start value is such an extend or a constant that fits,
+/// return the narrower type and set IsSigned to whether the extends are sign
+/// extends. Every value of the recurrence is then an extended value, and the
+/// recurrence can be computed in the narrower type: zero extension maps both
+/// signed and unsigned order to unsigned order there, and sign extension keeps
+/// both orders.
+static Type *getNarrowMinMaxType(const SmallPtrSetImpl<Value *> &Chain,
+                                 Value *Start, bool &IsSigned) {
+  Type *NarrowTy = nullptr;
+  std::optional<Instruction::CastOps> ExtOp;
+  // Check that V is an extend of the same kind and from the same type as the
+  // others.
+  auto IsMatchingExt = [&](Value *V) {
+    auto *Ext = dyn_cast<CastInst>(V);
+    if (!Ext || !isa<ZExtInst, SExtInst>(Ext) ||
+        (ExtOp && (*ExtOp != Ext->getOpcode() || NarrowTy != Ext->getSrcTy())))
+      return false;
+    ExtOp = Ext->getOpcode();
+    NarrowTy = Ext->getSrcTy();
+    return true;
+  };
+  for (Value *V : Chain) {
+    if (isa<PHINode>(V))
+      continue;
+    // Only the intrinsic form: a compare and select chain also contains the
+    // compare.
+    auto *MM = dyn_cast<MinMaxIntrinsic>(V);
+    if (!MM)
+      return nullptr;
+    for (Value *Op : MM->args())
+      if (!Chain.contains(Op) && !IsMatchingExt(Op))
+        return nullptr;
+  }
+  if (!ExtOp)
+    return nullptr;
+  // Only narrow to a type that can be an element of a vector register: a
+  // reduction of i1, say, would keep targets from using scalable vectors.
+  unsigned NarrowBits = NarrowTy->getScalarSizeInBits();
+  if (NarrowBits < 8 || !isPowerOf2_32(NarrowBits))
+    return nullptr;
+
+  bool Signed = *ExtOp == Instruction::SExt;
+  if (auto *C = dyn_cast<ConstantInt>(Start)) {
+    if (Signed ? !C->getValue().isSignedIntN(NarrowBits)
+               : !C->getValue().isIntN(NarrowBits))
+      return nullptr;
+  } else if (!IsMatchingExt(Start)) {
+    return nullptr;
+  }
+  IsSigned = Signed;
+  return NarrowTy;
+}
+
 static RecurrenceDescriptor getMinMaxRecurrence(PHINode *Phi, Loop *TheLoop,
                                                 ScalarEvolution *SE) {
   Type *Ty = Phi->getType()->getScalarType();
@@ -429,10 +484,20 @@ static RecurrenceDescriptor getMinMaxRecurrence(PHINode *Phi, Loop *TheLoop,
       IntermediateStore->getValueOperand() != BackedgeValue)
     return {};
 
+  // A min/max of values extended from a narrower type can be computed in that
+  // type.
+  Value *Start = Phi->getIncomingValueForBlock(TheLoop->getLoopPreheader());
+  Type *RecurrenceType = Phi->getType();
+  bool IsSigned = false;
+  if (RecurrenceDescriptor::isIntMinMaxRecurrenceKind(RK) &&
+      !RecurrenceType->isVectorTy())
+    if (Type *NarrowTy = getNarrowMinMaxType(Chain, Start, IsSigned))
+      RecurrenceType = NarrowTy;
+
   return RecurrenceDescriptor(
-      Phi->getIncomingValueForBlock(TheLoop->getLoopPreheader()),
-      cast<Instruction>(BackedgeValue), IntermediateStore, RK, FMF, nullptr,
-      Phi->getType());
+      Start, cast<Instruction>(BackedgeValue), IntermediateStore, RK, FMF,
+      nullptr, RecurrenceType,
+      /*PhiHasUsesOutsideReductionChain=*/false, IsSigned);
 }
 
 // This matches a phi that selects between the original value (HeaderPhi) and an
