@@ -386,7 +386,7 @@ void ARMPassConfig::addIRPasses() {
   TargetPassConfig::addIRPasses();
 
   // Run the parallel DSP pass.
-  if (getOptLevel() == CodeGenOptLevel::Aggressive)
+  if (getOptLevel() >= CodeGenOptLevel::Default)
     addPass(createARMParallelDSPPass());
 
   // Match complex arithmetic patterns

@@ -106,16 +106,13 @@ define void @arm_cmplx_dot_prod_q15(ptr nocapture readonly %pSrcA, ptr nocapture
 ; CHECK-NEXT:    wls lr, r2, .LBB1_7
 ; CHECK-NEXT:  .LBB1_5: @ %while.body11
 ; CHECK-NEXT:    @ =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    ldrsh r9, [r0], #4
-; CHECK-NEXT:    ldrsh r6, [r1], #4
-; CHECK-NEXT:    ldrsh r5, [r0, #-2]
-; CHECK-NEXT:    ldrsh r2, [r1, #-2]
-; CHECK-NEXT:    smlalbb r4, r7, r6, r9
-; CHECK-NEXT:    smlalbb r12, r11, r6, r5
-; CHECK-NEXT:    muls r5, r2, r5
-; CHECK-NEXT:    smlalbb r12, r11, r2, r9
-; CHECK-NEXT:    subs r4, r4, r5
-; CHECK-NEXT:    sbc.w r7, r7, r5, asr #31
+; CHECK-NEXT:    ldr r2, [r0], #4
+; CHECK-NEXT:    ldr r5, [r1], #4
+; CHECK-NEXT:    smlalbb r4, r7, r5, r2
+; CHECK-NEXT:    smultt r6, r5, r2
+; CHECK-NEXT:    smlaldx r12, r11, r2, r5
+; CHECK-NEXT:    subs r4, r4, r6
+; CHECK-NEXT:    sbc.w r7, r7, r6, asr #31
 ; CHECK-NEXT:    le lr, .LBB1_5
 ; CHECK-NEXT:  @ %bb.6: @ %while.end34.loopexit
 ; CHECK-NEXT:    lsrl r4, r7, #6

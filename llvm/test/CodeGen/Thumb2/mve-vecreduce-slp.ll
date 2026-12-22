@@ -1955,12 +1955,9 @@ entry:
 define i32 @mlav2i32i16(ptr %x, ptr %y) {
 ; CHECK-LABEL: mlav2i32i16:
 ; CHECK:       @ %bb.0: @ %entry
-; CHECK-NEXT:    ldrsh.w r2, [r0]
-; CHECK-NEXT:    ldrsh.w r3, [r1]
-; CHECK-NEXT:    ldrsh.w r0, [r0, #2]
-; CHECK-NEXT:    ldrsh.w r1, [r1, #2]
-; CHECK-NEXT:    muls r0, r1, r0
-; CHECK-NEXT:    smlabb r0, r3, r2, r0
+; CHECK-NEXT:    ldr r0, [r0]
+; CHECK-NEXT:    ldr r1, [r1]
+; CHECK-NEXT:    smuad r0, r1, r0
 ; CHECK-NEXT:    bx lr
 entry:
   %0 = load i16, ptr %x, align 2

@@ -3292,6 +3292,16 @@ def t2SMLADX  : T2DualHalfMulAdd<0b010, 0b0001, "smladx", int_arm_smladx>;
 def t2SMLSD   : T2DualHalfMulAdd<0b100, 0b0000, "smlsd", int_arm_smlsd>;
 def t2SMLSDX  : T2DualHalfMulAdd<0b100, 0b0001, "smlsdx", int_arm_smlsdx>;
 
+// A dual multiply-accumulate into zero is the dual multiply alone.
+def : Thumb2DSPPat<(int_arm_smlad rGPR:$Rn, rGPR:$Rm, 0),
+                   (t2SMUAD rGPR:$Rn, rGPR:$Rm)>;
+def : Thumb2DSPPat<(int_arm_smladx rGPR:$Rn, rGPR:$Rm, 0),
+                   (t2SMUADX rGPR:$Rn, rGPR:$Rm)>;
+def : Thumb2DSPPat<(int_arm_smlsd rGPR:$Rn, rGPR:$Rm, 0),
+                   (t2SMUSD rGPR:$Rn, rGPR:$Rm)>;
+def : Thumb2DSPPat<(int_arm_smlsdx rGPR:$Rn, rGPR:$Rm, 0),
+                   (t2SMUSDX rGPR:$Rn, rGPR:$Rm)>;
+
 class T2DualHalfMulAddLong<bits<3> op22_20, bits<4> op7_4, string opc>
   : T2FourReg_mac<1, op22_20, op7_4,
                   (outs rGPR:$Ra, rGPR:$Rd),

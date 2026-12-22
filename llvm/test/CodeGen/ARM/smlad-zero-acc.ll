@@ -7,14 +7,12 @@
 define i32 @smlad_zero(i32 %a, i32 %b) {
 ; ARM-LABEL: smlad_zero:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    mov r2, #0
-; ARM-NEXT:    smlad r0, r0, r1, r2
+; ARM-NEXT:    smuad r0, r0, r1
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smlad_zero:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    movs r2, #0
-; THUMB2-NEXT:    smlad r0, r0, r1, r2
+; THUMB2-NEXT:    smuad r0, r0, r1
 ; THUMB2-NEXT:    bx lr
   %r = call i32 @llvm.arm.smlad(i32 %a, i32 %b, i32 0)
   ret i32 %r
@@ -23,14 +21,12 @@ define i32 @smlad_zero(i32 %a, i32 %b) {
 define i32 @smladx_zero(i32 %a, i32 %b) {
 ; ARM-LABEL: smladx_zero:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    mov r2, #0
-; ARM-NEXT:    smladx r0, r0, r1, r2
+; ARM-NEXT:    smuadx r0, r0, r1
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smladx_zero:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    movs r2, #0
-; THUMB2-NEXT:    smladx r0, r0, r1, r2
+; THUMB2-NEXT:    smuadx r0, r0, r1
 ; THUMB2-NEXT:    bx lr
   %r = call i32 @llvm.arm.smladx(i32 %a, i32 %b, i32 0)
   ret i32 %r
@@ -39,14 +35,12 @@ define i32 @smladx_zero(i32 %a, i32 %b) {
 define i32 @smlsd_zero(i32 %a, i32 %b) {
 ; ARM-LABEL: smlsd_zero:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    mov r2, #0
-; ARM-NEXT:    smlsd r0, r0, r1, r2
+; ARM-NEXT:    smusd r0, r0, r1
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smlsd_zero:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    movs r2, #0
-; THUMB2-NEXT:    smlsd r0, r0, r1, r2
+; THUMB2-NEXT:    smusd r0, r0, r1
 ; THUMB2-NEXT:    bx lr
   %r = call i32 @llvm.arm.smlsd(i32 %a, i32 %b, i32 0)
   ret i32 %r
@@ -55,14 +49,12 @@ define i32 @smlsd_zero(i32 %a, i32 %b) {
 define i32 @smlsdx_zero(i32 %a, i32 %b) {
 ; ARM-LABEL: smlsdx_zero:
 ; ARM:       @ %bb.0:
-; ARM-NEXT:    mov r2, #0
-; ARM-NEXT:    smlsdx r0, r0, r1, r2
+; ARM-NEXT:    smusdx r0, r0, r1
 ; ARM-NEXT:    bx lr
 ;
 ; THUMB2-LABEL: smlsdx_zero:
 ; THUMB2:       @ %bb.0:
-; THUMB2-NEXT:    movs r2, #0
-; THUMB2-NEXT:    smlsdx r0, r0, r1, r2
+; THUMB2-NEXT:    smusdx r0, r0, r1
 ; THUMB2-NEXT:    bx lr
   %r = call i32 @llvm.arm.smlsdx(i32 %a, i32 %b, i32 0)
   ret i32 %r

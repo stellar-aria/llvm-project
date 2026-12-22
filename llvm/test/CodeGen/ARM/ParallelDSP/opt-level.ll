@@ -20,20 +20,16 @@ define i32 @dot2(ptr %a, ptr %b) {
 ;
 ; O2-LABEL: dot2:
 ; O2:       @ %bb.0:
-; O2-NEXT:    ldrsh.w r2, [r0]
-; O2-NEXT:    ldrsh.w r0, [r0, #2]
-; O2-NEXT:    ldrsh.w r3, [r1, #2]
-; O2-NEXT:    ldrsh.w r1, [r1]
-; O2-NEXT:    muls r0, r3, r0
-; O2-NEXT:    smlabb r0, r1, r2, r0
+; O2-NEXT:    ldr r0, [r0]
+; O2-NEXT:    ldr r1, [r1]
+; O2-NEXT:    smuad r0, r1, r0
 ; O2-NEXT:    bx lr
 ;
 ; O3-LABEL: dot2:
 ; O3:       @ %bb.0:
 ; O3-NEXT:    ldr r0, [r0]
 ; O3-NEXT:    ldr r1, [r1]
-; O3-NEXT:    movs r2, #0
-; O3-NEXT:    smlad r0, r1, r0, r2
+; O3-NEXT:    smuad r0, r1, r0
 ; O3-NEXT:    bx lr
 ;
 ; BE-LABEL: dot2:
@@ -83,20 +79,16 @@ define i32 @cross2(ptr %a, ptr %b) {
 ;
 ; O2-LABEL: cross2:
 ; O2:       @ %bb.0:
-; O2-NEXT:    ldrsh.w r2, [r0]
-; O2-NEXT:    ldrsh.w r0, [r0, #2]
-; O2-NEXT:    ldrsh.w r3, [r1]
-; O2-NEXT:    ldrsh.w r1, [r1, #2]
-; O2-NEXT:    muls r0, r3, r0
-; O2-NEXT:    smlabb r0, r1, r2, r0
+; O2-NEXT:    ldr r0, [r0]
+; O2-NEXT:    ldr r1, [r1]
+; O2-NEXT:    smuadx r0, r1, r0
 ; O2-NEXT:    bx lr
 ;
 ; O3-LABEL: cross2:
 ; O3:       @ %bb.0:
 ; O3-NEXT:    ldr r0, [r0]
 ; O3-NEXT:    ldr r1, [r1]
-; O3-NEXT:    movs r2, #0
-; O3-NEXT:    smladx r0, r1, r0, r2
+; O3-NEXT:    smuadx r0, r1, r0
 ; O3-NEXT:    bx lr
 ;
 ; BE-LABEL: cross2:
@@ -172,26 +164,21 @@ define i32 @dot_n2(ptr %a, ptr %b, i32 %n) {
 ; O2-NEXT:    movlt r0, #0
 ; O2-NEXT:    bxlt lr
 ; O2-NEXT:  .LBB2_1: @ %for.body.preheader
-; O2-NEXT:    .save {r4, r5, r6, lr}
-; O2-NEXT:    push {r4, r5, r6, lr}
+; O2-NEXT:    .save {r4, lr}
+; O2-NEXT:    push {r4, lr}
 ; O2-NEXT:    mov.w r12, #0
 ; O2-NEXT:    movs r3, #0
 ; O2-NEXT:    .p2align 2
 ; O2-NEXT:  .LBB2_2: @ %for.body
 ; O2-NEXT:    @ =>This Inner Loop Header: Depth=1
-; O2-NEXT:    ldrsh.w r4, [r0, r3, lsl #1]
-; O2-NEXT:    ldrsh.w r5, [r1, r3, lsl #1]
-; O2-NEXT:    add.w lr, r0, r3, lsl #1
-; O2-NEXT:    add.w r6, r1, r3, lsl #1
-; O2-NEXT:    smlabb r5, r5, r4, r12
-; O2-NEXT:    ldrsh.w r4, [lr, #2]
-; O2-NEXT:    ldrsh.w r6, [r6, #2]
+; O2-NEXT:    ldr.w lr, [r0, r3, lsl #1]
+; O2-NEXT:    ldr.w r4, [r1, r3, lsl #1]
 ; O2-NEXT:    adds r3, #2
 ; O2-NEXT:    cmp r3, r2
-; O2-NEXT:    smlabb r12, r6, r4, r5
+; O2-NEXT:    smlad r12, r4, lr, r12
 ; O2-NEXT:    blt .LBB2_2
 ; O2-NEXT:  @ %bb.3:
-; O2-NEXT:    pop.w {r4, r5, r6, lr}
+; O2-NEXT:    pop.w {r4, lr}
 ; O2-NEXT:    mov r0, r12
 ; O2-NEXT:    bx lr
 ;
