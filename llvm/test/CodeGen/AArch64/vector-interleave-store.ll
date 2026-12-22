@@ -375,34 +375,47 @@ define void @wide_vector_interleave_st4_i32_dreg(ptr %output, <6 x i32> %v0, <6 
 define void @wide_vector_interleave_st3_i16_dreg(ptr %output, ptr %input0, ptr %input1, ptr %input2) {
 ; CHECK-LABEL: wide_vector_interleave_st3_i16_dreg:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    sub sp, sp, #192
-; CHECK-NEXT:    .cfi_def_cfa_offset 192
-; CHECK-NEXT:    ldr q0, [x1]
-; CHECK-NEXT:    ldr d3, [x1, #16]
-; CHECK-NEXT:    mov x8, sp
-; CHECK-NEXT:    ldr q1, [x2]
-; CHECK-NEXT:    ldr d4, [x2, #16]
-; CHECK-NEXT:    ldr q2, [x3]
-; CHECK-NEXT:    ldr d5, [x3, #16]
-; CHECK-NEXT:    st3 { v0.8h, v1.8h, v2.8h }, [x8]
+; CHECK-NEXT:    sub sp, sp, #112
+; CHECK-NEXT:    .cfi_def_cfa_offset 112
+; CHECK-NEXT:    ldr d0, [x1, #16]
+; CHECK-NEXT:    ldr q3, [x1]
 ; CHECK-NEXT:    add x8, sp, #48
+; CHECK-NEXT:    ldr d1, [x2, #16]
+; CHECK-NEXT:    ldr q4, [x2]
+; CHECK-NEXT:    ldr d2, [x3, #16]
+; CHECK-NEXT:    ldr q5, [x3]
+; CHECK-NEXT:    st3 { v0.8h, v1.8h, v2.8h }, [x8]
+; CHECK-NEXT:    mov x8, sp
 ; CHECK-NEXT:    st3 { v3.8h, v4.8h, v5.8h }, [x8]
-; CHECK-NEXT:    ldr q0, [sp, #32]
-; CHECK-NEXT:    dup v1.2d, v0.d[1]
-; CHECK-NEXT:    str d1, [sp, #144]
-; CHECK-NEXT:    ldr q1, [sp, #64]
-; CHECK-NEXT:    ldr q3, [sp, #144]
-; CHECK-NEXT:    str d1, [sp, #112]
-; CHECK-NEXT:    ldp q2, q1, [sp]
-; CHECK-NEXT:    ext v0.16b, v1.16b, v0.16b, #8
-; CHECK-NEXT:    mov v1.d[1], v0.d[0]
-; CHECK-NEXT:    ext v0.16b, v0.16b, v3.16b, #8
-; CHECK-NEXT:    ldr q3, [sp, #48]
+; CHECK-NEXT:    ldr q0, [sp, #48]
+; CHECK-NEXT:    mov h1, v0.h[7]
+; CHECK-NEXT:    mov h2, v0.h[6]
+; CHECK-NEXT:    mov h3, v0.h[5]
+; CHECK-NEXT:    str h0, [sp, #96]
+; CHECK-NEXT:    mov h4, v0.h[4]
+; CHECK-NEXT:    mov h5, v0.h[3]
+; CHECK-NEXT:    str h1, [sp, #110]
+; CHECK-NEXT:    mov h1, v0.h[2]
+; CHECK-NEXT:    mov h0, v0.h[1]
+; CHECK-NEXT:    str h2, [sp, #108]
+; CHECK-NEXT:    ldr q2, [sp]
+; CHECK-NEXT:    str h3, [sp, #106]
+; CHECK-NEXT:    str h4, [sp, #104]
+; CHECK-NEXT:    str h5, [sp, #102]
+; CHECK-NEXT:    str h1, [sp, #100]
+; CHECK-NEXT:    str h0, [sp, #98]
+; CHECK-NEXT:    ldp q1, q0, [sp, #16]
+; CHECK-NEXT:    ext v3.16b, v1.16b, v0.16b, #8
+; CHECK-NEXT:    dup v0.2d, v0.d[1]
+; CHECK-NEXT:    zip1 v1.2d, v1.2d, v3.2d
+; CHECK-NEXT:    ext v0.16b, v3.16b, v0.16b, #8
+; CHECK-NEXT:    ldr q3, [sp, #96]
 ; CHECK-NEXT:    stp q2, q1, [x0]
-; CHECK-NEXT:    stp q0, q3, [x0, #32]
-; CHECK-NEXT:    ldr q0, [sp, #112]
+; CHECK-NEXT:    str q0, [x0, #32]
+; CHECK-NEXT:    ldr q0, [sp, #64]
+; CHECK-NEXT:    str q3, [x0, #48]
 ; CHECK-NEXT:    str d0, [x0, #64]
-; CHECK-NEXT:    add sp, sp, #192
+; CHECK-NEXT:    add sp, sp, #112
 ; CHECK-NEXT:    ret
   %v0 = load <12 x i16>, ptr %input0, align 2
   %v1 = load <12 x i16>, ptr %input1, align 2
@@ -415,44 +428,37 @@ define void @wide_vector_interleave_st3_i16_dreg(ptr %output, ptr %input0, ptr %
 define void @wide_vector_interleave_st4_i16_dreg(ptr %output, ptr %input0, ptr %input1, ptr %input2, ptr %input3) {
 ; CHECK-LABEL: wide_vector_interleave_st4_i16_dreg:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    sub sp, sp, #128
-; CHECK-NEXT:    .cfi_def_cfa_offset 128
 ; CHECK-NEXT:    ldr q0, [x2]
-; CHECK-NEXT:    ldr d1, [x1, #16]
+; CHECK-NEXT:    ldr q1, [x4]
+; CHECK-NEXT:    ldr q2, [x1]
+; CHECK-NEXT:    ldr q3, [x3]
+; CHECK-NEXT:    ldr d4, [x1, #16]
+; CHECK-NEXT:    ldr d7, [x4, #16]
+; CHECK-NEXT:    zip2 v5.8h, v0.8h, v1.8h
+; CHECK-NEXT:    zip1 v0.8h, v0.8h, v1.8h
+; CHECK-NEXT:    zip2 v6.8h, v2.8h, v3.8h
+; CHECK-NEXT:    zip1 v1.8h, v2.8h, v3.8h
 ; CHECK-NEXT:    ldr d2, [x2, #16]
 ; CHECK-NEXT:    ldr d3, [x3, #16]
-; CHECK-NEXT:    ldr q4, [x4]
-; CHECK-NEXT:    ldr d5, [x4, #16]
-; CHECK-NEXT:    ldr q6, [x1]
-; CHECK-NEXT:    ldr q7, [x3]
-; CHECK-NEXT:    zip1 v2.8h, v2.8h, v5.8h
-; CHECK-NEXT:    zip1 v1.8h, v1.8h, v3.8h
-; CHECK-NEXT:    zip2 v3.8h, v0.8h, v4.8h
-; CHECK-NEXT:    zip2 v5.8h, v6.8h, v7.8h
-; CHECK-NEXT:    zip1 v0.8h, v0.8h, v4.8h
-; CHECK-NEXT:    zip1 v4.8h, v6.8h, v7.8h
-; CHECK-NEXT:    zip2 v6.8h, v1.8h, v2.8h
-; CHECK-NEXT:    zip1 v1.8h, v1.8h, v2.8h
-; CHECK-NEXT:    zip1 v7.8h, v5.8h, v3.8h
-; CHECK-NEXT:    zip2 v16.8h, v4.8h, v0.8h
-; CHECK-NEXT:    zip1 v0.8h, v4.8h, v0.8h
-; CHECK-NEXT:    zip2 v3.8h, v5.8h, v3.8h
-; CHECK-NEXT:    dup v2.2d, v6.d[1]
-; CHECK-NEXT:    dup v17.2d, v7.d[1]
-; CHECK-NEXT:    ext v7.16b, v16.16b, v7.16b, #8
-; CHECK-NEXT:    str d2, [sp, #16]
-; CHECK-NEXT:    ext v2.16b, v1.16b, v6.16b, #8
-; CHECK-NEXT:    str d17, [sp, #80]
-; CHECK-NEXT:    ldr q5, [sp, #16]
-; CHECK-NEXT:    mov v16.d[1], v7.d[0]
-; CHECK-NEXT:    ldr q4, [sp, #80]
-; CHECK-NEXT:    ext v4.16b, v7.16b, v4.16b, #8
-; CHECK-NEXT:    mov v1.d[1], v2.d[0]
-; CHECK-NEXT:    stp q0, q16, [x0]
-; CHECK-NEXT:    ext v0.16b, v2.16b, v5.16b, #8
-; CHECK-NEXT:    stp q4, q3, [x0, #32]
-; CHECK-NEXT:    stp q1, q0, [x0, #64]
-; CHECK-NEXT:    add sp, sp, #128
+; CHECK-NEXT:    zip1 v2.8h, v2.8h, v7.8h
+; CHECK-NEXT:    zip1 v3.8h, v4.8h, v3.8h
+; CHECK-NEXT:    zip1 v4.8h, v6.8h, v5.8h
+; CHECK-NEXT:    zip2 v7.8h, v1.8h, v0.8h
+; CHECK-NEXT:    zip1 v0.8h, v1.8h, v0.8h
+; CHECK-NEXT:    zip2 v5.8h, v6.8h, v5.8h
+; CHECK-NEXT:    zip2 v16.8h, v3.8h, v2.8h
+; CHECK-NEXT:    zip1 v2.8h, v3.8h, v2.8h
+; CHECK-NEXT:    ext v3.16b, v7.16b, v4.16b, #8
+; CHECK-NEXT:    dup v4.2d, v4.d[1]
+; CHECK-NEXT:    ext v1.16b, v2.16b, v16.16b, #8
+; CHECK-NEXT:    dup v6.2d, v16.d[1]
+; CHECK-NEXT:    zip1 v7.2d, v7.2d, v3.2d
+; CHECK-NEXT:    ext v3.16b, v3.16b, v4.16b, #8
+; CHECK-NEXT:    zip1 v2.2d, v2.2d, v1.2d
+; CHECK-NEXT:    stp q0, q7, [x0]
+; CHECK-NEXT:    ext v0.16b, v1.16b, v6.16b, #8
+; CHECK-NEXT:    stp q3, q5, [x0, #32]
+; CHECK-NEXT:    stp q2, q0, [x0, #64]
 ; CHECK-NEXT:    ret
   %v0 = load <12 x i16>, ptr %input0, align 2
   %v1 = load <12 x i16>, ptr %input1, align 2
@@ -466,34 +472,63 @@ define void @wide_vector_interleave_st4_i16_dreg(ptr %output, ptr %input0, ptr %
 define void @wide_vector_interleave_st3_i8_dreg(ptr %output, ptr %input0, ptr %input1, ptr %input2) {
 ; CHECK-LABEL: wide_vector_interleave_st3_i8_dreg:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    sub sp, sp, #192
-; CHECK-NEXT:    .cfi_def_cfa_offset 192
-; CHECK-NEXT:    ldr q0, [x1]
-; CHECK-NEXT:    ldr d3, [x1, #16]
-; CHECK-NEXT:    mov x8, sp
-; CHECK-NEXT:    ldr q1, [x2]
-; CHECK-NEXT:    ldr d4, [x2, #16]
-; CHECK-NEXT:    ldr q2, [x3]
-; CHECK-NEXT:    ldr d5, [x3, #16]
-; CHECK-NEXT:    st3 { v0.16b, v1.16b, v2.16b }, [x8]
+; CHECK-NEXT:    sub sp, sp, #112
+; CHECK-NEXT:    .cfi_def_cfa_offset 112
+; CHECK-NEXT:    ldr d0, [x1, #16]
+; CHECK-NEXT:    ldr q3, [x1]
 ; CHECK-NEXT:    add x8, sp, #48
+; CHECK-NEXT:    ldr d1, [x2, #16]
+; CHECK-NEXT:    ldr q4, [x2]
+; CHECK-NEXT:    ldr d2, [x3, #16]
+; CHECK-NEXT:    ldr q5, [x3]
+; CHECK-NEXT:    st3 { v0.16b, v1.16b, v2.16b }, [x8]
+; CHECK-NEXT:    mov x8, sp
 ; CHECK-NEXT:    st3 { v3.16b, v4.16b, v5.16b }, [x8]
-; CHECK-NEXT:    ldr q0, [sp, #32]
-; CHECK-NEXT:    dup v1.2d, v0.d[1]
-; CHECK-NEXT:    str d1, [sp, #144]
-; CHECK-NEXT:    ldr q1, [sp, #64]
-; CHECK-NEXT:    ldr q3, [sp, #144]
-; CHECK-NEXT:    str d1, [sp, #112]
-; CHECK-NEXT:    ldp q2, q1, [sp]
-; CHECK-NEXT:    ext v0.16b, v1.16b, v0.16b, #8
-; CHECK-NEXT:    mov v1.d[1], v0.d[0]
-; CHECK-NEXT:    ext v0.16b, v0.16b, v3.16b, #8
-; CHECK-NEXT:    ldr q3, [sp, #48]
+; CHECK-NEXT:    ldr q0, [sp, #48]
+; CHECK-NEXT:    mov b1, v0.b[15]
+; CHECK-NEXT:    mov b2, v0.b[14]
+; CHECK-NEXT:    mov b3, v0.b[13]
+; CHECK-NEXT:    mov b4, v0.b[12]
+; CHECK-NEXT:    str b0, [sp, #96]
+; CHECK-NEXT:    mov b5, v0.b[11]
+; CHECK-NEXT:    stur b1, [sp, #111]
+; CHECK-NEXT:    mov b1, v0.b[10]
+; CHECK-NEXT:    stur b2, [sp, #110]
+; CHECK-NEXT:    mov b2, v0.b[9]
+; CHECK-NEXT:    stur b3, [sp, #109]
+; CHECK-NEXT:    mov b3, v0.b[8]
+; CHECK-NEXT:    stur b4, [sp, #108]
+; CHECK-NEXT:    mov b4, v0.b[7]
+; CHECK-NEXT:    stur b1, [sp, #106]
+; CHECK-NEXT:    mov b1, v0.b[6]
+; CHECK-NEXT:    stur b2, [sp, #105]
+; CHECK-NEXT:    mov b2, v0.b[5]
+; CHECK-NEXT:    stur b3, [sp, #104]
+; CHECK-NEXT:    mov b3, v0.b[4]
+; CHECK-NEXT:    stur b4, [sp, #103]
+; CHECK-NEXT:    mov b4, v0.b[3]
+; CHECK-NEXT:    stur b1, [sp, #102]
+; CHECK-NEXT:    mov b1, v0.b[2]
+; CHECK-NEXT:    mov b0, v0.b[1]
+; CHECK-NEXT:    stur b5, [sp, #107]
+; CHECK-NEXT:    stur b2, [sp, #101]
+; CHECK-NEXT:    ldr q2, [sp]
+; CHECK-NEXT:    stur b3, [sp, #100]
+; CHECK-NEXT:    stur b4, [sp, #99]
+; CHECK-NEXT:    stur b1, [sp, #98]
+; CHECK-NEXT:    stur b0, [sp, #97]
+; CHECK-NEXT:    ldp q1, q0, [sp, #16]
+; CHECK-NEXT:    ext v3.16b, v1.16b, v0.16b, #8
+; CHECK-NEXT:    dup v0.2d, v0.d[1]
+; CHECK-NEXT:    zip1 v1.2d, v1.2d, v3.2d
+; CHECK-NEXT:    ext v0.16b, v3.16b, v0.16b, #8
+; CHECK-NEXT:    ldr q3, [sp, #96]
 ; CHECK-NEXT:    stp q2, q1, [x0]
-; CHECK-NEXT:    stp q0, q3, [x0, #32]
-; CHECK-NEXT:    ldr q0, [sp, #112]
+; CHECK-NEXT:    str q0, [x0, #32]
+; CHECK-NEXT:    ldr q0, [sp, #64]
+; CHECK-NEXT:    str q3, [x0, #48]
 ; CHECK-NEXT:    str d0, [x0, #64]
-; CHECK-NEXT:    add sp, sp, #192
+; CHECK-NEXT:    add sp, sp, #112
 ; CHECK-NEXT:    ret
   %v0 = load <24 x i8>, ptr %input0, align 1
   %v1 = load <24 x i8>, ptr %input1, align 1
@@ -506,44 +541,37 @@ define void @wide_vector_interleave_st3_i8_dreg(ptr %output, ptr %input0, ptr %i
 define void @wide_vector_interleave_st4_i8_dreg(ptr %output, ptr %input0, ptr %input1, ptr %input2, ptr %input3) {
 ; CHECK-LABEL: wide_vector_interleave_st4_i8_dreg:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    sub sp, sp, #128
-; CHECK-NEXT:    .cfi_def_cfa_offset 128
 ; CHECK-NEXT:    ldr q0, [x2]
-; CHECK-NEXT:    ldr d1, [x1, #16]
+; CHECK-NEXT:    ldr q1, [x4]
+; CHECK-NEXT:    ldr q2, [x1]
+; CHECK-NEXT:    ldr q3, [x3]
+; CHECK-NEXT:    ldr d4, [x1, #16]
+; CHECK-NEXT:    ldr d7, [x4, #16]
+; CHECK-NEXT:    zip2 v5.16b, v0.16b, v1.16b
+; CHECK-NEXT:    zip1 v0.16b, v0.16b, v1.16b
+; CHECK-NEXT:    zip2 v6.16b, v2.16b, v3.16b
+; CHECK-NEXT:    zip1 v1.16b, v2.16b, v3.16b
 ; CHECK-NEXT:    ldr d2, [x2, #16]
 ; CHECK-NEXT:    ldr d3, [x3, #16]
-; CHECK-NEXT:    ldr q4, [x4]
-; CHECK-NEXT:    ldr d5, [x4, #16]
-; CHECK-NEXT:    ldr q6, [x1]
-; CHECK-NEXT:    ldr q7, [x3]
-; CHECK-NEXT:    zip1 v2.16b, v2.16b, v5.16b
-; CHECK-NEXT:    zip1 v1.16b, v1.16b, v3.16b
-; CHECK-NEXT:    zip2 v3.16b, v0.16b, v4.16b
-; CHECK-NEXT:    zip2 v5.16b, v6.16b, v7.16b
-; CHECK-NEXT:    zip1 v0.16b, v0.16b, v4.16b
-; CHECK-NEXT:    zip1 v4.16b, v6.16b, v7.16b
-; CHECK-NEXT:    zip2 v6.16b, v1.16b, v2.16b
-; CHECK-NEXT:    zip1 v1.16b, v1.16b, v2.16b
-; CHECK-NEXT:    zip1 v7.16b, v5.16b, v3.16b
-; CHECK-NEXT:    zip2 v16.16b, v4.16b, v0.16b
-; CHECK-NEXT:    zip1 v0.16b, v4.16b, v0.16b
-; CHECK-NEXT:    zip2 v3.16b, v5.16b, v3.16b
-; CHECK-NEXT:    dup v2.2d, v6.d[1]
-; CHECK-NEXT:    dup v17.2d, v7.d[1]
-; CHECK-NEXT:    ext v7.16b, v16.16b, v7.16b, #8
-; CHECK-NEXT:    str d2, [sp, #16]
-; CHECK-NEXT:    ext v2.16b, v1.16b, v6.16b, #8
-; CHECK-NEXT:    str d17, [sp, #80]
-; CHECK-NEXT:    ldr q5, [sp, #16]
-; CHECK-NEXT:    mov v16.d[1], v7.d[0]
-; CHECK-NEXT:    ldr q4, [sp, #80]
-; CHECK-NEXT:    ext v4.16b, v7.16b, v4.16b, #8
-; CHECK-NEXT:    mov v1.d[1], v2.d[0]
-; CHECK-NEXT:    stp q0, q16, [x0]
-; CHECK-NEXT:    ext v0.16b, v2.16b, v5.16b, #8
-; CHECK-NEXT:    stp q4, q3, [x0, #32]
-; CHECK-NEXT:    stp q1, q0, [x0, #64]
-; CHECK-NEXT:    add sp, sp, #128
+; CHECK-NEXT:    zip1 v2.16b, v2.16b, v7.16b
+; CHECK-NEXT:    zip1 v3.16b, v4.16b, v3.16b
+; CHECK-NEXT:    zip1 v4.16b, v6.16b, v5.16b
+; CHECK-NEXT:    zip2 v7.16b, v1.16b, v0.16b
+; CHECK-NEXT:    zip1 v0.16b, v1.16b, v0.16b
+; CHECK-NEXT:    zip2 v5.16b, v6.16b, v5.16b
+; CHECK-NEXT:    zip2 v16.16b, v3.16b, v2.16b
+; CHECK-NEXT:    zip1 v2.16b, v3.16b, v2.16b
+; CHECK-NEXT:    ext v3.16b, v7.16b, v4.16b, #8
+; CHECK-NEXT:    dup v4.2d, v4.d[1]
+; CHECK-NEXT:    ext v1.16b, v2.16b, v16.16b, #8
+; CHECK-NEXT:    dup v6.2d, v16.d[1]
+; CHECK-NEXT:    zip1 v7.2d, v7.2d, v3.2d
+; CHECK-NEXT:    ext v3.16b, v3.16b, v4.16b, #8
+; CHECK-NEXT:    zip1 v2.2d, v2.2d, v1.2d
+; CHECK-NEXT:    stp q0, q7, [x0]
+; CHECK-NEXT:    ext v0.16b, v1.16b, v6.16b, #8
+; CHECK-NEXT:    stp q3, q5, [x0, #32]
+; CHECK-NEXT:    stp q2, q0, [x0, #64]
 ; CHECK-NEXT:    ret
   %v0 = load <24 x i8>, ptr %input0, align 1
   %v1 = load <24 x i8>, ptr %input1, align 1

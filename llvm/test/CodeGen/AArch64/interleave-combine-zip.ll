@@ -126,28 +126,9 @@ define <vscale x 16 x float> @interleave2_hi_halves_nxv16f32(<vscale x 16 x floa
 define <vscale x 10 x bfloat> @interleave2_halves_illegal_types(<vscale x 10 x bfloat> %a, <vscale x 10 x bfloat> %b) {
 ; CHECK-LABEL: interleave2_halves_illegal_types:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-6
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x09, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x11, 0x30, 0x1e, 0x22 // sp + 16 + 48 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
+; CHECK-NEXT:    zip1 z3.h, z0.h, z2.h
 ; CHECK-NEXT:    zip2 z1.h, z0.h, z2.h
-; CHECK-NEXT:    zip1 z0.h, z0.h, z2.h
-; CHECK-NEXT:    addpl x8, sp, #10
-; CHECK-NEXT:    ptrue p0.d
-; CHECK-NEXT:    uunpklo z1.s, z1.h
-; CHECK-NEXT:    uunpklo z1.d, z1.s
-; CHECK-NEXT:    st1h { z1.d }, p0, [x8, #7, mul vl]
-; CHECK-NEXT:    addpl x8, sp, #10
-; CHECK-NEXT:    str z0, [sp, #2, mul vl]
-; CHECK-NEXT:    ld1h { z0.d }, p0/z, [x8, #7, mul vl]
-; CHECK-NEXT:    ldr z1, [sp, #2, mul vl]
-; CHECK-NEXT:    addpl x8, sp, #26
-; CHECK-NEXT:    st1h { z0.d }, p0, [x8, #7, mul vl]
-; CHECK-NEXT:    str z1, [sp, #4, mul vl]
-; CHECK-NEXT:    ldr z1, [sp, #5, mul vl]
-; CHECK-NEXT:    ldr z0, [sp, #4, mul vl]
-; CHECK-NEXT:    addvl sp, sp, #6
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    mov z0.d, z3.d
 ; CHECK-NEXT:    ret
   %x = call <vscale x 5 x bfloat> @llvm.vector.extract(<vscale x 10 x bfloat> %a, i64 0)
   %y = call <vscale x 5 x bfloat> @llvm.vector.extract(<vscale x 10 x bfloat> %b, i64 0)

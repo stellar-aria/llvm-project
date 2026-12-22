@@ -1190,8 +1190,8 @@ define void @deinterleave_neg1_nxi64_factor3(ptr %ptr, <vscale x 1 x i64>* %s1, 
 ; CHECK-LABEL: deinterleave_neg1_nxi64_factor3:
 ; CHECK:       // %bb.0:
 ; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-9
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x0a, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x11, 0xc8, 0x00, 0x1e, 0x22 // sp + 16 + 72 * VG
+; CHECK-NEXT:    addvl sp, sp, #-7
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x09, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x11, 0x38, 0x1e, 0x22 // sp + 16 + 56 * VG
 ; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #3 // =0x3
@@ -1201,20 +1201,16 @@ define void @deinterleave_neg1_nxi64_factor3(ptr %ptr, <vscale x 1 x i64>* %s1, 
 ; CHECK-NEXT:    whilelo p0.d, x10, x9
 ; CHECK-NEXT:    whilelo p1.d, xzr, x9
 ; CHECK-NEXT:    ld1d { z0.d }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1d { z1.d }, p1/z, [x0]
-; CHECK-NEXT:    st1d { z0.d }, p0, [sp, #4, mul vl]
 ; CHECK-NEXT:    ptrue p0.d
-; CHECK-NEXT:    ldr z0, [sp, #4, mul vl]
-; CHECK-NEXT:    st1d { z1.d }, p1, [sp, #3, mul vl]
+; CHECK-NEXT:    ld1d { z1.d }, p1/z, [x0]
 ; CHECK-NEXT:    str z0, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp, #3, mul vl]
-; CHECK-NEXT:    str z0, [sp]
+; CHECK-NEXT:    str z1, [sp]
 ; CHECK-NEXT:    ld3d { z0.d - z2.d }, p0/z, [sp]
 ; CHECK-NEXT:    whilelo p0.d, xzr, x8
 ; CHECK-NEXT:    st1d { z0.d }, p0, [x1]
 ; CHECK-NEXT:    st1d { z1.d }, p0, [x2]
 ; CHECK-NEXT:    st1d { z2.d }, p0, [x3]
-; CHECK-NEXT:    addvl sp, sp, #9
+; CHECK-NEXT:    addvl sp, sp, #7
 ; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
 ; CHECK-NEXT:    ret
   %wide.vec = load <vscale x 3 x i64>, ptr %ptr, align 8

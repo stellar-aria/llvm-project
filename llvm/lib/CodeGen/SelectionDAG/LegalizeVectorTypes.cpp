@@ -2131,8 +2131,10 @@ void DAGTypeLegalizer::SplitVecRes_INSERT_SUBVECTOR(SDNode *N, SDValue &Lo,
     return;
   }
 
+  // Inserting a subvector that widens to the whole vector into undef is the
+  // widened subvector.
   if (getTypeAction(SubVecVT) == TargetLowering::TypeWidenVector &&
-      Vec.isUndef() && SubVecVT.getVectorElementType() == MVT::i1) {
+      Vec.isUndef() && IdxVal == 0) {
     SDValue WideSubVec = GetWidenedVector(SubVec);
     if (WideSubVec.getValueType() == VecVT) {
       std::tie(Lo, Hi) = DAG.SplitVector(WideSubVec, SDLoc(WideSubVec));

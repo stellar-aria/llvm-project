@@ -1802,25 +1802,15 @@ define <vscale x 8 x i16> @sve_sextload_nxv8i8(ptr %a, ptr %b) {
 define <vscale x 9 x i16> @sve_sextload_nxv9i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv9i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #9 // =0x9
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    whilelo p1.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0]
-; CHECK-NEXT:    st1h { z0.h }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1h { z1.h }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.h, xzr, x8
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 9 x i8>, ptr %a
   %c.sext = sext <vscale x 9 x i8> %c to <vscale x 9 x i16>
@@ -1830,25 +1820,12 @@ define <vscale x 9 x i16> @sve_sextload_nxv9i8(ptr %a, ptr %b) {
 define <vscale x 10 x i16> @sve_sextload_nxv10i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv10i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    cntd x8, all, mul #5
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    whilelo p0.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z1.h }, p0/z, [x0]
-; CHECK-NEXT:    ptrue p0.d
-; CHECK-NEXT:    uunpklo z0.s, z0.h
-; CHECK-NEXT:    str z1, [sp]
-; CHECK-NEXT:    uunpklo z0.d, z0.s
-; CHECK-NEXT:    st1h { z0.d }, p0, [sp, #4, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 10 x i8>, ptr %a
   %c.sext = sext <vscale x 10 x i8> %c to <vscale x 10 x i16>
@@ -1858,25 +1835,15 @@ define <vscale x 10 x i16> @sve_sextload_nxv10i8(ptr %a, ptr %b) {
 define <vscale x 11 x i16> @sve_sextload_nxv11i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv11i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #11 // =0xb
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    whilelo p1.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0]
-; CHECK-NEXT:    st1h { z0.h }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1h { z1.h }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.h, xzr, x8
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 11 x i8>, ptr %a
   %c.sext = sext <vscale x 11 x i8> %c to <vscale x 11 x i16>
@@ -1886,24 +1853,12 @@ define <vscale x 11 x i16> @sve_sextload_nxv11i8(ptr %a, ptr %b) {
 define <vscale x 12 x i16> @sve_sextload_nxv12i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv12i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    cntw x8, all, mul #3
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    ptrue p1.s
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    whilelo p0.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z1.h }, p0/z, [x0]
-; CHECK-NEXT:    uunpklo z0.s, z0.h
-; CHECK-NEXT:    str z1, [sp]
-; CHECK-NEXT:    st1h { z0.s }, p1, [sp, #2, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 12 x i8>, ptr %a
   %c.sext = sext <vscale x 12 x i8> %c to <vscale x 12 x i16>
@@ -1913,25 +1868,15 @@ define <vscale x 12 x i16> @sve_sextload_nxv12i8(ptr %a, ptr %b) {
 define <vscale x 13 x i16> @sve_sextload_nxv13i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv13i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #13 // =0xd
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    whilelo p1.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0]
-; CHECK-NEXT:    st1h { z0.h }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1h { z1.h }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.h, xzr, x8
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 13 x i8>, ptr %a
   %c.sext = sext <vscale x 13 x i8> %c to <vscale x 13 x i16>
@@ -1941,27 +1886,12 @@ define <vscale x 13 x i16> @sve_sextload_nxv13i8(ptr %a, ptr %b) {
 define <vscale x 14 x i16> @sve_sextload_nxv14i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv14i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    cntd x8, all, mul #7
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    ptrue p1.s
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    whilelo p0.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z2.h }, p0/z, [x0]
-; CHECK-NEXT:    uunpkhi z1.s, z0.h
-; CHECK-NEXT:    uunpklo z0.s, z0.h
-; CHECK-NEXT:    str z2, [sp]
-; CHECK-NEXT:    uunpklo z1.d, z1.s
-; CHECK-NEXT:    st1h { z0.s }, p1, [sp, #2, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    st1h { z1.d }, p1, [sp, #6, mul vl]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 14 x i8>, ptr %a
   %c.sext = sext <vscale x 14 x i8> %c to <vscale x 14 x i16>
@@ -1971,25 +1901,15 @@ define <vscale x 14 x i16> @sve_sextload_nxv14i8(ptr %a, ptr %b) {
 define <vscale x 15 x i16> @sve_sextload_nxv15i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv15i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #15 // =0xf
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    whilelo p1.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0]
-; CHECK-NEXT:    st1h { z0.h }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1h { z1.h }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.h, xzr, x8
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 15 x i8>, ptr %a
   %c.sext = sext <vscale x 15 x i8> %c to <vscale x 15 x i16>
@@ -2061,25 +1981,15 @@ define <vscale x 4 x i32> @sve_sextload_nxv4i16(ptr %a, ptr %b) {
 define <vscale x 5 x i32> @sve_sextload_nxv5i16(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv5i16:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #5 // =0x5
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cntw x9
-; CHECK-NEXT:    whilelo p0.s, x9, x8
-; CHECK-NEXT:    whilelo p1.s, xzr, x8
-; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sh { z1.s }, p1/z, [x0]
-; CHECK-NEXT:    st1w { z0.s }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1w { z1.s }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.s, xzr, x8
+; CHECK-NEXT:    whilelo p1.s, x9, x8
+; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0]
+; CHECK-NEXT:    ld1sh { z1.s }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 5 x i16>, ptr %a
   %c.sext = sext <vscale x 5 x i16> %c to <vscale x 5 x i32>
@@ -2089,24 +1999,12 @@ define <vscale x 5 x i32> @sve_sextload_nxv5i16(ptr %a, ptr %b) {
 define <vscale x 6 x i32> @sve_sextload_nxv6i16(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv6i16:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    cntd x8, all, mul #3
 ; CHECK-NEXT:    cntw x9
-; CHECK-NEXT:    ptrue p1.d
-; CHECK-NEXT:    whilelo p0.s, x9, x8
-; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    whilelo p0.s, xzr, x8
-; CHECK-NEXT:    ld1sh { z1.s }, p0/z, [x0]
-; CHECK-NEXT:    uunpklo z0.d, z0.s
-; CHECK-NEXT:    str z1, [sp]
-; CHECK-NEXT:    st1w { z0.d }, p1, [sp, #2, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p1.s, x9, x8
+; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0]
+; CHECK-NEXT:    ld1sh { z1.s }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 6 x i16>, ptr %a
   %c.sext = sext <vscale x 6 x i16> %c to <vscale x 6 x i32>
@@ -2116,25 +2014,15 @@ define <vscale x 6 x i32> @sve_sextload_nxv6i16(ptr %a, ptr %b) {
 define <vscale x 7 x i32> @sve_sextload_nxv7i16(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv7i16:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #7 // =0x7
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cntw x9
-; CHECK-NEXT:    whilelo p0.s, x9, x8
-; CHECK-NEXT:    whilelo p1.s, xzr, x8
-; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sh { z1.s }, p1/z, [x0]
-; CHECK-NEXT:    st1w { z0.s }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1w { z1.s }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.s, xzr, x8
+; CHECK-NEXT:    whilelo p1.s, x9, x8
+; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0]
+; CHECK-NEXT:    ld1sh { z1.s }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 7 x i16>, ptr %a
   %c.sext = sext <vscale x 7 x i16> %c to <vscale x 7 x i32>
@@ -2180,25 +2068,15 @@ define <vscale x 2 x i64> @sve_sextload_nxv2i32(ptr %a, ptr %b) {
 define <vscale x 3 x i64> @sve_sextload_nxv3i32(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_sextload_nxv3i32:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #3 // =0x3
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cntd x9
-; CHECK-NEXT:    whilelo p0.d, x9, x8
-; CHECK-NEXT:    whilelo p1.d, xzr, x8
-; CHECK-NEXT:    ld1sw { z0.d }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sw { z1.d }, p1/z, [x0]
-; CHECK-NEXT:    st1d { z0.d }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1d { z1.d }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.d, xzr, x8
+; CHECK-NEXT:    whilelo p1.d, x9, x8
+; CHECK-NEXT:    ld1sw { z0.d }, p0/z, [x0]
+; CHECK-NEXT:    ld1sw { z1.d }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 3 x i32>, ptr %a
   %c.sext = sext <vscale x 3 x i32> %c to <vscale x 3 x i64>
@@ -2323,25 +2201,15 @@ define <vscale x 8 x i16> @sve_zextload_nxv8i8(ptr %a, ptr %b) {
 define <vscale x 9 x i16> @sve_zextload_nxv9i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv9i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #9 // =0x9
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    whilelo p1.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0]
-; CHECK-NEXT:    st1h { z0.h }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1h { z1.h }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.h, xzr, x8
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 9 x i8>, ptr %a
   %c.zext = sext <vscale x 9 x i8> %c to <vscale x 9 x i16>
@@ -2351,25 +2219,12 @@ define <vscale x 9 x i16> @sve_zextload_nxv9i8(ptr %a, ptr %b) {
 define <vscale x 10 x i16> @sve_zextload_nxv10i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv10i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    cntd x8, all, mul #5
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    whilelo p0.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z1.h }, p0/z, [x0]
-; CHECK-NEXT:    ptrue p0.d
-; CHECK-NEXT:    uunpklo z0.s, z0.h
-; CHECK-NEXT:    str z1, [sp]
-; CHECK-NEXT:    uunpklo z0.d, z0.s
-; CHECK-NEXT:    st1h { z0.d }, p0, [sp, #4, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 10 x i8>, ptr %a
   %c.zext = sext <vscale x 10 x i8> %c to <vscale x 10 x i16>
@@ -2379,25 +2234,15 @@ define <vscale x 10 x i16> @sve_zextload_nxv10i8(ptr %a, ptr %b) {
 define <vscale x 11 x i16> @sve_zextload_nxv11i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv11i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #11 // =0xb
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    whilelo p1.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0]
-; CHECK-NEXT:    st1h { z0.h }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1h { z1.h }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.h, xzr, x8
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 11 x i8>, ptr %a
   %c.zext = sext <vscale x 11 x i8> %c to <vscale x 11 x i16>
@@ -2407,24 +2252,12 @@ define <vscale x 11 x i16> @sve_zextload_nxv11i8(ptr %a, ptr %b) {
 define <vscale x 12 x i16> @sve_zextload_nxv12i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv12i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    cntw x8, all, mul #3
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    ptrue p1.s
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    whilelo p0.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z1.h }, p0/z, [x0]
-; CHECK-NEXT:    uunpklo z0.s, z0.h
-; CHECK-NEXT:    str z1, [sp]
-; CHECK-NEXT:    st1h { z0.s }, p1, [sp, #2, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 12 x i8>, ptr %a
   %c.zext = sext <vscale x 12 x i8> %c to <vscale x 12 x i16>
@@ -2434,25 +2267,15 @@ define <vscale x 12 x i16> @sve_zextload_nxv12i8(ptr %a, ptr %b) {
 define <vscale x 13 x i16> @sve_zextload_nxv13i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv13i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #13 // =0xd
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    whilelo p1.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0]
-; CHECK-NEXT:    st1h { z0.h }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1h { z1.h }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.h, xzr, x8
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 13 x i8>, ptr %a
   %c.zext = sext <vscale x 13 x i8> %c to <vscale x 13 x i16>
@@ -2462,27 +2285,12 @@ define <vscale x 13 x i16> @sve_zextload_nxv13i8(ptr %a, ptr %b) {
 define <vscale x 14 x i16> @sve_zextload_nxv14i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv14i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    cntd x8, all, mul #7
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    ptrue p1.s
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    whilelo p0.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z2.h }, p0/z, [x0]
-; CHECK-NEXT:    uunpkhi z1.s, z0.h
-; CHECK-NEXT:    uunpklo z0.s, z0.h
-; CHECK-NEXT:    str z2, [sp]
-; CHECK-NEXT:    uunpklo z1.d, z1.s
-; CHECK-NEXT:    st1h { z0.s }, p1, [sp, #2, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    st1h { z1.d }, p1, [sp, #6, mul vl]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 14 x i8>, ptr %a
   %c.zext = sext <vscale x 14 x i8> %c to <vscale x 14 x i16>
@@ -2492,25 +2300,15 @@ define <vscale x 14 x i16> @sve_zextload_nxv14i8(ptr %a, ptr %b) {
 define <vscale x 15 x i16> @sve_zextload_nxv15i8(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv15i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #15 // =0xf
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cnth x9
-; CHECK-NEXT:    whilelo p0.h, x9, x8
-; CHECK-NEXT:    whilelo p1.h, xzr, x8
-; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0]
-; CHECK-NEXT:    st1h { z0.h }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1h { z1.h }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.h, xzr, x8
+; CHECK-NEXT:    whilelo p1.h, x9, x8
+; CHECK-NEXT:    ld1sb { z0.h }, p0/z, [x0]
+; CHECK-NEXT:    ld1sb { z1.h }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 15 x i8>, ptr %a
   %c.zext = sext <vscale x 15 x i8> %c to <vscale x 15 x i16>
@@ -2582,25 +2380,15 @@ define <vscale x 4 x i32> @sve_zextload_nxv4i16(ptr %a, ptr %b) {
 define <vscale x 5 x i32> @sve_zextload_nxv5i16(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv5i16:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #5 // =0x5
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cntw x9
-; CHECK-NEXT:    whilelo p0.s, x9, x8
-; CHECK-NEXT:    whilelo p1.s, xzr, x8
-; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sh { z1.s }, p1/z, [x0]
-; CHECK-NEXT:    st1w { z0.s }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1w { z1.s }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.s, xzr, x8
+; CHECK-NEXT:    whilelo p1.s, x9, x8
+; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0]
+; CHECK-NEXT:    ld1sh { z1.s }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 5 x i16>, ptr %a
   %c.zext = sext <vscale x 5 x i16> %c to <vscale x 5 x i32>
@@ -2610,24 +2398,12 @@ define <vscale x 5 x i32> @sve_zextload_nxv5i16(ptr %a, ptr %b) {
 define <vscale x 6 x i32> @sve_zextload_nxv6i16(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv6i16:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    cntd x8, all, mul #3
 ; CHECK-NEXT:    cntw x9
-; CHECK-NEXT:    ptrue p1.d
-; CHECK-NEXT:    whilelo p0.s, x9, x8
-; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    whilelo p0.s, xzr, x8
-; CHECK-NEXT:    ld1sh { z1.s }, p0/z, [x0]
-; CHECK-NEXT:    uunpklo z0.d, z0.s
-; CHECK-NEXT:    str z1, [sp]
-; CHECK-NEXT:    st1w { z0.d }, p1, [sp, #2, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p1.s, x9, x8
+; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0]
+; CHECK-NEXT:    ld1sh { z1.s }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 6 x i16>, ptr %a
   %c.zext = sext <vscale x 6 x i16> %c to <vscale x 6 x i32>
@@ -2637,25 +2413,15 @@ define <vscale x 6 x i32> @sve_zextload_nxv6i16(ptr %a, ptr %b) {
 define <vscale x 7 x i32> @sve_zextload_nxv7i16(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv7i16:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #7 // =0x7
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cntw x9
-; CHECK-NEXT:    whilelo p0.s, x9, x8
-; CHECK-NEXT:    whilelo p1.s, xzr, x8
-; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sh { z1.s }, p1/z, [x0]
-; CHECK-NEXT:    st1w { z0.s }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1w { z1.s }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.s, xzr, x8
+; CHECK-NEXT:    whilelo p1.s, x9, x8
+; CHECK-NEXT:    ld1sh { z0.s }, p0/z, [x0]
+; CHECK-NEXT:    ld1sh { z1.s }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 7 x i16>, ptr %a
   %c.zext = sext <vscale x 7 x i16> %c to <vscale x 7 x i32>
@@ -2701,25 +2467,15 @@ define <vscale x 2 x i64> @sve_zextload_nxv2i32(ptr %a, ptr %b) {
 define <vscale x 3 x i64> @sve_zextload_nxv3i32(ptr %a, ptr %b) {
 ; CHECK-LABEL: sve_zextload_nxv3i32:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    str x29, [sp, #-16]! // 8-byte Folded Spill
-; CHECK-NEXT:    addvl sp, sp, #-2
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x08, 0x8f, 0x10, 0x92, 0x2e, 0x00, 0x40, 0x1e, 0x22 // sp + 16 + 16 * VG
-; CHECK-NEXT:    .cfi_offset w29, -16
 ; CHECK-NEXT:    rdvl x8, #1
 ; CHECK-NEXT:    mov w9, #3 // =0x3
 ; CHECK-NEXT:    lsr x8, x8, #4
 ; CHECK-NEXT:    mul x8, x8, x9
 ; CHECK-NEXT:    cntd x9
-; CHECK-NEXT:    whilelo p0.d, x9, x8
-; CHECK-NEXT:    whilelo p1.d, xzr, x8
-; CHECK-NEXT:    ld1sw { z0.d }, p0/z, [x0, #1, mul vl]
-; CHECK-NEXT:    ld1sw { z1.d }, p1/z, [x0]
-; CHECK-NEXT:    st1d { z0.d }, p0, [sp, #1, mul vl]
-; CHECK-NEXT:    st1d { z1.d }, p1, [sp]
-; CHECK-NEXT:    ldr z1, [sp, #1, mul vl]
-; CHECK-NEXT:    ldr z0, [sp]
-; CHECK-NEXT:    addvl sp, sp, #2
-; CHECK-NEXT:    ldr x29, [sp], #16 // 8-byte Folded Reload
+; CHECK-NEXT:    whilelo p0.d, xzr, x8
+; CHECK-NEXT:    whilelo p1.d, x9, x8
+; CHECK-NEXT:    ld1sw { z0.d }, p0/z, [x0]
+; CHECK-NEXT:    ld1sw { z1.d }, p1/z, [x0, #1, mul vl]
 ; CHECK-NEXT:    ret
   %c = load <vscale x 3 x i32>, ptr %a
   %c.zext = sext <vscale x 3 x i32> %c to <vscale x 3 x i64>
